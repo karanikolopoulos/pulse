@@ -91,11 +91,12 @@ class VLLMConnection(ModelServer):
         return {"Authorization": f"Bearer {self.token}"} if self.token else {}
 
     def get_models(self) -> tuple[ModelCard]:
-        resp = requests.get(
-            f"{self.base_url}/v1/models",
-            headers=self.headers,
-        )
-        resp.raise_for_status()
+        """Raises ConnectionError if the server doesn't list its models, e.g. a wrong API key."""
+        try:
+            resp = requests.get(f"{self.base_url}/v1/models", headers=self.headers, timeout=10)
+            resp.raise_for_status()
+        except requests.RequestException as error:
+            raise ConnectionError(f"Could not list the models at {self.base_url}: {error}") from error
 
         data = resp.json().get("data", {})
         return tuple(ModelCard.from_dict(m) for m in data)
@@ -143,17 +144,25 @@ class VLLMConnection(ModelServer):
 
     @classmethod
     def connect(cls, url: str, token: str | None = None) -> "VLLMConnection":
-        """A connection to a running server; raises ConnectionError if /health doesn't answer OK."""
-        if (code := cls.is_alive(url=url)) != HTTPStatus.OK:
-            raise ConnectionError(f"{url} - {code}")
-        return cls(base_url=url, token=token)
-
-    @staticmethod
-    def is_alive(url: str) -> int:
-        health_endpoint = url.rstrip("/") + "/health"
-
+        """A connection to a running server; raises ConnectionError saying why if /health doesn't answer OK."""
+        base_url = normalize_url(url)
         try:
-            resp = requests.get(url=health_endpoint, timeout=5)
-            return resp.status_code
-        except requests.RequestException:
-            return HTTPStatus.NOT_FOUND
+            resp = requests.get(f"{base_url}/health", timeout=5)
+        except (requests.exceptions.InvalidURL, requests.exceptions.MissingSchema, requests.exceptions.InvalidSchema):
+            raise ConnectionError(f"Invalid URL: {url}.") from None
+        except requests.exceptions.Timeout:
+            raise ConnectionError(f"{base_url} did not answer in time.") from None
+        except requests.exceptions.ConnectionError:
+            raise ConnectionError(f"No server is answering at {base_url}.") from None
+        except requests.RequestException as error:
+            raise ConnectionError(f"Could not reach {base_url}: {error}") from None
+
+        if resp.status_code != HTTPStatus.OK:
+            raise ConnectionError(f"{base_url} answered {resp.status_code}: is it a vLLM server?")
+        return cls(base_url=base_url, token=token)
+
+
+def normalize_url(url: str) -> str:
+    """The server's base URL: "localhost:8000", "http://localhost:8000/" and ".../v1" all give "http://localhost:8000"."""
+    url = url.strip().rstrip("/").removesuffix("/v1")
+    return url if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", url) else f"http://{url}"

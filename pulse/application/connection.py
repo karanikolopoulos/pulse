@@ -15,9 +15,10 @@ class ModelConnection:
 
     def connect(self, url: str, token: str | None = None) -> None:
         """Raises ConnectionError if the server doesn't answer. Reconnect to see newly served models."""
-        self.server = self._connect(url, token)
-        self.model = None
-        self._models = self.server.models()  # once per connection, not on every page rerun
+        server = self._connect(url, token)
+        models = server.models()  # once per connection, not on every page rerun
+        # only now: a failed connect keeps the previous server and model
+        self.server, self.model, self._models = server, None, models
 
     def models(self) -> list[str]:
         return self._models

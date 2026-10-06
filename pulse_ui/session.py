@@ -65,7 +65,9 @@ class SessionGroup:
 
 
 class ConnectionForm(SessionGroup):
-    credentials: dict[str, str] | None = None  # last connection form values
+    url: str | None = None  # connection form inputs: keyed, so a changed default never replaces the widget
+    api_key: str | None = None
+    credentials: dict[str, str] | None = None  # the last successful connection
     model_choice: str | None = None  # model selectbox
 
 

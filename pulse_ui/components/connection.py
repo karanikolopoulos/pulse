@@ -7,15 +7,16 @@ from pulse_ui.session import pulse, connection
 
 def show() -> None:
     with st.form("connection_form"):
-        credentials = connection.credentials or {}
-        url = st.text_input(label="URL", value=credentials.get("base_url"), placeholder="http://localhost:8000")
-        api_key = st.text_input(label="API key", value=credentials.get("token"), placeholder="EMPTY", type="password")
+        url = st.text_input(label="URL", placeholder="http://localhost:8000", **connection.bind("url"))
+        api_key = st.text_input(label="API key", placeholder="EMPTY", type="password", **connection.bind("api_key"))
 
         if st.form_submit_button("Connect") and url:
             _connect(url=url, api_key=api_key)
 
     app = pulse()
     if app.is_connected:
+        if connection.credentials:
+            st.caption(f"Connected to {connection.credentials['base_url']}")
         models = app.models()
         st.selectbox(
             label="Select a model",
@@ -30,10 +31,12 @@ def _connect(url: str, api_key: str) -> None:
     try:
         pulse().connect(url, api_key or None)
     except ConnectionError as error:
-        st.toast(str(error))
+        still = f" Still connected to {connection.credentials['base_url']}." if connection.credentials else ""
+        st.toast(f"{error}{still}")
         return
 
     connection.credentials = {"base_url": url, "token": api_key}
+    connection.model_choice = None  # the new connection has no model selected yet
     st.toast(f"Connected to {url}")
 
 
