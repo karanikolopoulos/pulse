@@ -83,6 +83,9 @@ class PollForm(SessionGroup):
 
 class Analysis(SessionGroup):
     view: str = "Rank"  # inspector: "Rank" or "Next token"
+    render_persona: bool = False  # off: the inspectors send no persona (the baseline)
+    persona_value: str | None = None  # fills the persona template's placeholders
+    rank_requested: bool = False  # Ctrl+R, consumed by the inspector in the same run
     ranker: Ranker | None = None  # kept so ranking the same poll again is instant
     rankings: tuple[pd.DataFrame, pd.DataFrame] | None = None
 

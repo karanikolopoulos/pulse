@@ -43,7 +43,6 @@ def picker(kind: TableKind) -> None:
         )
 
 
-@st.fragment
 def completions() -> None:
     picker("completions")
 

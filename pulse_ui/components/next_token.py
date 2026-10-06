@@ -3,11 +3,11 @@
 import streamlit as st
 
 from pulse_ui.session import pulse, explorer
-from pulse_ui.components.poll_form import draft_poll
+from pulse_ui.components.persona import inspected_poll
 
 
 def show() -> None:
-    """Samples on submit with the prompt from the form; the persona is optional here."""
+    """Samples on submit with the prompt from the form and the chosen persona."""
     if clause := pulse().check_connection():
         st.info(clause.msg)
         return
@@ -30,7 +30,7 @@ def show() -> None:
 
 
 def _sample() -> None:
-    poll = draft_poll()
+    poll = inspected_poll()
     if clause := pulse().check_explore(poll):
         st.toast(clause.msg)
         explorer.sample_df = None

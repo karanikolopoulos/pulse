@@ -53,15 +53,24 @@ def selector() -> None:
 
 
 @st.fragment
+def editor() -> None:
+    """The whole poll form: choosing polls and tables reruns only this panel."""
+    selector()
+    prompts()
+    with st.container(border=True):
+        tables.completions()
+
+
 def prompts() -> None:
     """Persona (optionally a template filled from a personas table), question and answer."""
     st.markdown("**Prompts**")
     with st.container(border=True):
-        st.text_input(label="Persona", placeholder="You are {{ persona }}.", **form.bind("persona"))
+        # typing reruns nothing: the values are read when ranking, sampling, saving or running
+        st.text_input(label="Persona", placeholder="You are {{ persona }}.", on_change="ignore", **form.bind("persona"))
         with st.expander("Batch personas"):
             tables.picker("personas")
-        st.text_input(label="Question", placeholder=ph.question, **form.bind("question"))
-        st.text_input(label="Answer", placeholder=ph.answer, **form.bind("answer"))
+        st.text_input(label="Question", placeholder=ph.question, on_change="ignore", **form.bind("question"))
+        st.text_input(label="Answer", placeholder=ph.answer, on_change="ignore", **form.bind("answer"))
 
 
 def save() -> None:

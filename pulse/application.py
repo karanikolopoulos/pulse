@@ -44,15 +44,17 @@ class Pulse:
         self._connect = connect
         self.server: ModelServer | None = None
         self.model: ChatModel | None = None
+        self._models: list[str] = []
 
     # connection
     def connect(self, url: str, token: str | None = None) -> None:
         """Raises ConnectionError if the server doesn't answer."""
         self.server = self._connect(url, token)
         self.model = None
+        self._models = self.server.models()  # once per connection, not on every page rerun
 
     def models(self) -> list[str]:
-        return self.server.models() if self.server else []
+        return self._models
 
     def use_model(self, model: str) -> ChatModel:
         self.model = self.server.open(model)

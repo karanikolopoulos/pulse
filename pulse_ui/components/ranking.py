@@ -8,16 +8,18 @@ import streamlit as st
 from pulse_ui.session import pulse, analysis
 from pulse.application import Ranker
 from pulse_ui.utils.tools import align, get_position_table
-from pulse_ui.components.poll_form import draft_poll
+from pulse_ui.components.persona import inspected_poll
 
 
-def show(rank_now: bool = False) -> None:
-    """Ranks on the Rank button or Ctrl+R (`rank_now`), then shows the latest rankings."""
+def show() -> None:
+    """Ranks on the Rank button or Ctrl+R, then shows the latest rankings."""
     with st.container(horizontal=True, vertical_alignment="center"):
         clicked = st.button("Rank", icon=":material/leaderboard:", key="rank_completions")
         st.caption("or press Ctrl+R")
 
-    if clicked or rank_now:
+    requested = analysis.rank_requested
+    analysis.rank_requested = False
+    if clicked or requested:
         _rank()
 
     if rankings := analysis.rankings:
@@ -27,7 +29,7 @@ def show(rank_now: bool = False) -> None:
 
 
 def _rank() -> None:
-    poll = draft_poll()
+    poll = inspected_poll()
     if clause := pulse().check_ranking(poll):
         analysis.rankings = None
         st.warning(clause.msg)

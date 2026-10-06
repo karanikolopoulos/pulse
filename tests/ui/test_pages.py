@@ -35,3 +35,13 @@ def test_sample_next_tokens_without_a_persona(at):
 
     assert at.session_state["Explorer.sample_df"] is not None
     assert not at.exception
+
+
+def test_rank_one_persona_of_a_batch_poll(at):
+    load(at, "batch")
+    at.toggle(key="Analysis.render_persona").set_value(True).run()
+    at.text_input(key="Analysis.persona_value").input("a farmer").run()
+    at.button(key="rank_completions").click().run()
+
+    assert at.session_state["Analysis.rankings"] is not None
+    assert not at.exception
