@@ -16,7 +16,7 @@ import streamlit as st
 
 from pulse.bootstrap import bootstrap
 from pulse_ui.storage import shared_storage
-from pulse.application import Pulse, Ranker
+from pulse.application import Pulse
 
 _PULSE = "pulse"
 
@@ -90,7 +90,6 @@ class Analysis(SessionGroup):
     render_persona: bool = False  # off: the inspectors send no persona (the baseline)
     persona_value: str | None = None  # fills the persona template's placeholders
     rank_requested: bool = False  # Ctrl+R, consumed by the inspector in the same run
-    ranker: Ranker | None = None  # kept so ranking the same poll again is instant
     rankings: tuple[pd.DataFrame, pd.DataFrame] | None = None
 
 

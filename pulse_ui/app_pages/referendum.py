@@ -34,5 +34,5 @@ if shortcuts.pressed("save"):
 if shortcuts.pressed("run"):
     poll_form.run()
 
-_, cap = inspect_col.columns((2.75, 1))
-cap.caption("Press Ctrl+K to open the legend")
+_, cap = inspect_col.columns((2.5, 1.25))
+cap.caption("Press Ctrl+K for keyboard shortcuts")

@@ -31,7 +31,7 @@ def task_summary(results) -> None:
         label="Selected completions",
         options=choices["alias"],
         default=choices["alias"],
-        key=results_view.key("columns"),
+        **results_view.bind("columns"),  # kept when leaving and returning to the page
     )
 
     menu_df = pd.DataFrame(
@@ -53,6 +53,10 @@ def _escape_dollar(label):
 
 
 def results_section(task: str, model: str) -> None:
+    if clause := pulse().check_summarize(results_view.columns):
+        st.info(clause.msg)
+        return
+
     chart_summary = pulse().summarize(task=task, model=model, aliases=results_view.columns)
     summary = replace(  # the markdown tables need `$` escaped; the chart does not
         chart_summary,

@@ -32,6 +32,7 @@ class Pulse:
     def __init__(self, storage: Storage, connect: Callable[[str, str | None], ModelServer]):
         self._storage = storage
         self._connection = ModelConnection(connect)
+        self._ranker: Ranker | None = None  # the last ranking; ranking the same poll again is instant
         self.validate = Validator(storage, self._connection)
 
     # connection
@@ -99,8 +100,12 @@ class Pulse:
     def results(self) -> list[PulseResults]:
         return self._storage.results()
 
+    def check_summarize(self, aliases: list[str] | None) -> Clause | None:
+        return self.validate.summarize(aliases)
+
     def summarize(self, task: str, model: str, aliases: list[str] | None = None) -> PollSummary:
         """The saved run of `task` with `model`, summarized per persona group."""
+        self._require(self.check_summarize(aliases))
         results = next(r for r in self.results() if r.task == task and r.model == model)
         return summarize(results, aliases=aliases)
 
@@ -117,6 +122,10 @@ class Pulse:
     def check_run(self, name: str | None) -> Clause | None:
         return self.validate.run(name)
 
+    def unsaved_changes(self, name: str, draft: PulseConfig) -> Clause | None:
+        """A warning before running `name` while the form differs from it."""
+        return self.validate.unsaved_changes(name, draft)
+
     def run_poll(self, name: str) -> PulseResults:
         self._require(self.check_run(name))
         return run_poll(runner=self.model, storage=self._storage, poll_name=name)
@@ -128,7 +137,7 @@ class Pulse:
     def ranker(self, poll: PulseConfig, v_pct: float = V_PCT, min_p: float = MIN_P) -> Ranker:
         self._require(self.check_ranking(poll))
         completions = self._storage.get_table(kind="completions", name=poll.completions).to_dict(orient="list")
-        return Ranker(
+        ranker = Ranker(
             model=self.model,
             chat=poll_chat(poll),
             group_a=completions["A"],
@@ -136,6 +145,9 @@ class Pulse:
             v_pct=v_pct,
             min_p=min_p,
         )
+        if ranker != self._ranker:  # same chat, completions and model: keep the computed one
+            self._ranker = ranker
+        return self._ranker
 
     # next-token explorer
     def check_explore(self, poll: PulseConfig) -> Clause | None:

@@ -35,11 +35,7 @@ def _rank() -> None:
         st.warning(clause.msg)
         return
 
-    ranker = pulse().ranker(poll)
-    if ranker != analysis.ranker:  # same poll and model: reuse the computed ranking
-        analysis.ranker = ranker
-
-    analysis.rankings = _with_progress(ranker=analysis.ranker)
+    analysis.rankings = _with_progress(ranker=pulse().ranker(poll))
 
 
 def _with_progress(ranker: Ranker, delay: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame]:

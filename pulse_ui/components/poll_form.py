@@ -49,6 +49,7 @@ def selector() -> None:
             run()
         if st.button("Delete", icon=":material/delete:", disabled=disabled, key="delete_task", width="stretch"):
             pulse().delete_poll(form.selected_task)
+            notify(f"Poll '{form.selected_task}' deleted.")
             st.rerun()
 
 
@@ -158,8 +159,8 @@ def _save_new() -> None:
 def _run(name: str) -> None:
     saved, _ = pulse().load_poll(name)
     st.info(saved.question)
-    if draft_poll() != saved:  # PulseConfig equality compares content, not the name
-        st.caption("The form has unsaved changes; this run uses the saved poll.")
+    if warning := pulse().unsaved_changes(name, draft_poll()):
+        st.caption(warning.msg)
 
     with st.spinner(f"Running {name} poll"):
         results = pulse().run_poll(name)

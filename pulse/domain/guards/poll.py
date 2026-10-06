@@ -1,4 +1,4 @@
-"""A poll that can be saved, and a saved poll that can be run."""
+"""A poll that can be saved, a saved poll that can be run, and the form compared with its saved version."""
 
 from dataclasses import dataclass
 from collections.abc import Iterator
@@ -81,3 +81,28 @@ class RunGuards(Guards):
     def __iter__(self) -> Iterator[Clause]:
         yield self.has_selected_poll
         yield from PollGuards(self.poll)
+
+
+@dataclass(frozen=True)
+class SavedPollGuards(Guards):
+    """The poll in the form against the saved poll it edits; equality compares content, not the name."""
+
+    draft: PulseConfig
+    saved: PulseConfig
+
+    @property
+    def has_changes(self) -> Clause:
+        return Clause(ok=self.draft != self.saved, code="NO_CHANGES", msg="No changes to save.")
+
+    @property
+    def in_sync(self) -> Clause:
+        return Clause(
+            ok=self.draft == self.saved,
+            code="UNSAVED_CHANGES",
+            msg="The form has unsaved changes; this run uses the saved poll.",
+            severity="warning",
+        )
+
+    def __iter__(self) -> Iterator[Clause]:
+        """Saving needs changes; `in_sync` is checked on its own, as a warning before a run."""
+        yield self.has_changes

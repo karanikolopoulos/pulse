@@ -22,6 +22,9 @@ ClauseCode = Literal[
     "INVALID_NAME",
     "INVALID_TABLE",
     "TABLE_EXISTS",
+    "NO_CHANGES",
+    "UNSAVED_CHANGES",
+    "NO_COMPLETIONS_SELECTED",
 ]
 
 

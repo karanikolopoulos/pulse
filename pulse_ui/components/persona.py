@@ -1,11 +1,9 @@
 """Which persona the inspectors send: none (the baseline), or the form's persona with its template rendered."""
 
-from dataclasses import replace
-
 import streamlit as st
 
 from pulse_ui.session import analysis
-from pulse.domain.poll import PulseConfig, fill_persona, template_fields
+from pulse.domain.poll import PulseConfig, with_persona
 from pulse_ui.components.poll_form import draft_poll
 
 
@@ -26,11 +24,4 @@ def controls() -> None:
 
 def inspected_poll() -> PulseConfig:
     """The form's poll with the persona the controls choose."""
-    poll = draft_poll()
-    if not analysis.render_persona:
-        return replace(poll, persona=None)
-
-    fields = template_fields(poll.persona)
-    if fields and analysis.persona_value:
-        return replace(poll, persona=fill_persona(poll.persona, dict.fromkeys(fields, analysis.persona_value)))
-    return poll  # a plain persona as is; an unfilled template is caught by the guards
+    return with_persona(draft_poll(), render=analysis.render_persona, value=analysis.persona_value)

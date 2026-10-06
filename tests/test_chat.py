@@ -1,4 +1,4 @@
-from pulse.domain.poll import PulseConfig, poll_chat, fill_persona
+from pulse.domain.poll import PulseConfig, poll_chat, fill_persona, with_persona
 from pulse.adapters.vllm.completions import merge_system_message
 
 
@@ -19,3 +19,9 @@ def test_poll_chat_without_a_persona_has_no_system_message():
 
 def test_fill_persona_from_a_table_row():
     assert fill_persona("You are {{ persona }}.", {"persona": "a farmer", "group": "Rural"}) == "You are a farmer."
+
+
+def test_with_persona():
+    poll = PulseConfig(persona="You are {{ persona }}.", question="Who?", answer="I will vote for")
+    assert with_persona(poll, render=False, value="a farmer").persona is None
+    assert with_persona(poll, render=True, value="a farmer").persona == "You are a farmer."

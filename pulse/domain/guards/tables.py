@@ -82,7 +82,7 @@ class NewTableGuards(Guards):
     @property
     def is_new(self) -> Clause:
         return Clause(
-            ok=self.name not in self.existing,
+            ok=(self.name or "").casefold() not in {name.casefold() for name in self.existing},
             code="TABLE_EXISTS",
             msg=f"{self.kind.capitalize()} '{self.name}' already exists.",
         )

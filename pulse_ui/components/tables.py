@@ -56,8 +56,8 @@ def _create(kind: TableKind, default_columns: list[str] | None = None, column_pl
         try:
             df = _read_upload(uploaded_file)
         except Exception as e:
-            st.error(f"Failed to read file: {e}")
-            st.stop()
+            st.error(f"Failed to read file: {e}. Upload another file, or type the rows below.")
+            df = pd.DataFrame(columns=default_columns or [])
     else:
         if default_columns:
             columns = default_columns

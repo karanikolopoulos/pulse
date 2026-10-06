@@ -14,7 +14,9 @@ from pulse.domain.guards import (
     TableGuards,
     ExploreGuards,
     RankingGuards,
+    SummaryGuards,
     NewTableGuards,
+    SavedPollGuards,
     TableDataGuards,
     ConnectionGuards,
     first_error,
@@ -31,7 +33,21 @@ class Validator:
         return first_error(self._connection_guards())
 
     def save(self, poll: PulseConfig) -> Clause | None:
-        return first_error(PollGuards(poll))
+        """Includes "no changes" when the poll overwrites a saved one with the same content."""
+        groups = [PollGuards(poll)]
+        if poll.name in self._storage.poll_names():
+            groups.append(SavedPollGuards(poll, self._storage.get_poll(poll.name)))
+        return first_error(*groups)
+
+    def unsaved_changes(self, name: str, draft: PulseConfig) -> Clause | None:
+        """A warning, not a block: running uses the saved poll, not the form."""
+        if name not in self._storage.poll_names():
+            return None
+        clause = SavedPollGuards(draft, self._storage.get_poll(name)).in_sync
+        return None if clause.ok else clause
+
+    def summarize(self, aliases: list[str] | None) -> Clause | None:
+        return first_error(SummaryGuards(aliases))
 
     def run(self, name: str | None) -> Clause | None:
         saved = name in self._storage.poll_names()

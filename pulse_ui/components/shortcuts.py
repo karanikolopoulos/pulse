@@ -7,7 +7,7 @@ SHORTCUTS = {
             "key": "k",
             "ctrl": True,
             "prevent_default": True,
-            "help": "Open command palette",
+            "help": "Show keyboard shortcuts",
         },
     ],
     "save": [
@@ -43,7 +43,7 @@ def _shortcuts():
 
 
 def activate() -> None:
-    """Listen for the shortcuts; Ctrl+K opens the legend."""
+    """Listen for the shortcuts; Ctrl+K shows them."""
     hotkeys.activate(SHORTCUTS, key="global")
     if hotkeys.pressed("palette"):
         _shortcuts()

@@ -1,7 +1,14 @@
 import pandas as pd
 
 from pulse.domain.poll import PulseConfig
-from pulse.domain.guards import PollGuards, ExploreGuards, RankingGuards, NewTableGuards, ConnectionGuards
+from pulse.domain.guards import (
+    PollGuards,
+    ExploreGuards,
+    RankingGuards,
+    NewTableGuards,
+    SavedPollGuards,
+    ConnectionGuards,
+)
 
 POLL = PulseConfig(persona="You are a voter.", question="Who?", answer="I will vote for", completions="elections")
 TEMPLATE = PulseConfig(**{**vars(POLL), "persona": "You are {{ persona }}."})
@@ -39,3 +46,11 @@ def test_new_table_guards():
         "TABLE_EXISTS"
     ]
     assert not NewTableGuards("completions", "new", table[["A"]], existing=[]).passes
+    assert not NewTableGuards("completions", "Elections", table, existing=["elections"]).passes
+
+
+def test_saved_poll_guards():
+    edited = PulseConfig(**{**vars(POLL), "question": "Who now?"})
+    assert [c.code for c in SavedPollGuards(POLL, POLL).errors] == ["NO_CHANGES"]
+    assert SavedPollGuards(edited, POLL).passes
+    assert not SavedPollGuards(edited, POLL).in_sync.ok
