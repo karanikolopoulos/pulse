@@ -7,10 +7,11 @@ import streamlit as st
 
 from pulse_ui import app
 from pulse_ui.session import form
-from pulse.domain.poll import Status, PulseConfig
+from pulse.application import Blocked
+from pulse.domain.poll import PulseConfig
 from pulse_ui.components import tables
 from pulse_ui.utils.tools import Placeholder as ph
-from pulse_ui.utils.notify import notify
+from pulse_ui.utils.notify import notify, attempt
 
 
 def draft_poll() -> PulseConfig:
@@ -48,8 +49,8 @@ def selector() -> None:
             save()
         if st.button("Run", icon=":material/play_arrow:", disabled=disabled, key="run_task", width="stretch"):
             run()
-        if st.button("Delete", icon=":material/delete:", disabled=disabled, key="delete_task", width="stretch"):
-            app.delete_poll(form.selected_task)
+        delete = st.button("Delete", icon=":material/delete:", disabled=disabled, key="delete_task", width="stretch")
+        if delete and attempt(app.delete_poll, form.selected_task):
             notify(f"Poll '{form.selected_task}' deleted.")
             st.rerun()
 
@@ -127,10 +128,10 @@ def _store(poll: PulseConfig, op: Literal["saved", "updated"]) -> str | None:
 
     Draws nothing, so it can run as a callback inside a fragment or dialog.
     """
-    if clause := app.check_save(poll):
-        return clause.msg
-    if (status := app.save_poll(poll)) != Status.OK:
-        return f"Save failed: {status}"
+    try:
+        app.save_poll(poll)
+    except Blocked as blocked:
+        return blocked.clause.msg
 
     notify(f"Poll {op}.")
     if op == "saved":

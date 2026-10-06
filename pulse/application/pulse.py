@@ -2,6 +2,7 @@
 
 Each use case has a check, which returns the first failing guard for the UI to show, and an action,
 which runs the same check and raises `Blocked` if it fails. The checks live in `Validator`.
+A write that storage refuses (e.g. a table another session deleted) raises `Blocked` too; actions return no `Status`.
 """
 
 from dataclasses import replace
@@ -71,8 +72,8 @@ class Pulse:
         )
         return poll, tables.errors
 
-    def delete_poll(self, name: str) -> Status:
-        return self._storage.delete_poll(name)
+    def delete_poll(self, name: str) -> None:
+        self._stored(self._storage.delete_poll(name))
 
     def tables(self, kind: TableKind) -> list[str]:
         return self._storage.table_names(kind=kind)
@@ -83,19 +84,19 @@ class Pulse:
     def check_add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Clause | None:
         return self.validate.add_table(kind, name.strip(), df)
 
-    def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
+    def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> None:
         self._require(self.check_add_table(kind, name, df))
-        return self._storage.add_table(kind=kind, name=name.strip(), df=df)
+        self._stored(self._storage.add_table(kind=kind, name=name.strip(), df=df))
 
     def check_update_table(self, kind: TableKind, df: pd.DataFrame) -> Clause | None:
         return self.validate.update_table(kind, df)
 
-    def update_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
+    def update_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> None:
         self._require(self.check_update_table(kind, df))
-        return self._storage.update_table(kind=kind, name=name, df=df)
+        self._stored(self._storage.update_table(kind=kind, name=name, df=df))
 
-    def delete_table(self, kind: TableKind, name: str) -> Status:
-        return self._storage.delete_table(kind=kind, name=name)
+    def delete_table(self, kind: TableKind, name: str) -> None:
+        self._stored(self._storage.delete_table(kind=kind, name=name))
 
     def results(self) -> list[PulseResults]:
         return self._storage.results()
@@ -113,10 +114,10 @@ class Pulse:
     def check_save(self, poll: PulseConfig) -> Clause | None:
         return self.validate.save(poll)
 
-    def save_poll(self, poll: PulseConfig) -> Status:
+    def save_poll(self, poll: PulseConfig) -> None:
         poll = replace(poll, name=poll.name.strip() if poll.name else poll.name)
         self._require(self.check_save(poll))
-        return self._storage.save_poll(poll)
+        self._stored(self._storage.save_poll(poll))
 
     # running a saved poll
     def check_run(self, name: str | None) -> Clause | None:
@@ -161,3 +162,9 @@ class Pulse:
     def _require(failure: Clause | None) -> None:
         if failure is not None:
             raise Blocked(failure)
+
+    @staticmethod
+    def _stored(status: Status) -> None:
+        """Storage refused a write the guards allowed, e.g. a poll with another poll's content."""
+        if status != Status.OK:
+            raise Blocked(Clause(ok=False, code="STORAGE_REFUSED", msg=status.value))

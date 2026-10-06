@@ -25,6 +25,7 @@ ClauseCode = Literal[
     "NO_CHANGES",
     "UNSAVED_CHANGES",
     "NO_COMPLETIONS_SELECTED",
+    "STORAGE_REFUSED",
 ]
 
 

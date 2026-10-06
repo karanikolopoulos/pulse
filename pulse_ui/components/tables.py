@@ -7,8 +7,8 @@ from streamlit.runtime.uploaded_file_manager import UploadedFile
 
 from pulse_ui import app
 from pulse_ui.session import form
-from pulse.domain.poll import Status, TableKind
-from pulse_ui.utils.notify import notify
+from pulse.domain.poll import TableKind
+from pulse_ui.utils.notify import notify, attempt
 
 # the form field holding each kind's selected table
 FIELD: dict[TableKind, str] = {"personas": "selected_persona", "completions": "selected_completions"}
@@ -69,40 +69,25 @@ def _create(kind: TableKind, default_columns: list[str] | None = None, column_pl
 
     changed = st.data_editor(df, num_rows="dynamic")
 
-    if st.button("Save"):
-        df = changed.reset_index(drop=True)
-        if clause := app.check_add_table(kind=kind, name=name, df=df):
-            st.error(clause.msg)
-            st.stop()
-
-        status = app.add_table(kind=kind, name=name, df=df)
-        if status == Status.OK:
-            notify(f"Created {kind} '{name}'")
-            st.rerun()
-        else:
-            st.error(f"Failed with status: {status.value}")
+    if st.button("Save") and attempt(
+        app.add_table, kind=kind, name=name, df=changed.reset_index(drop=True), show=st.error
+    ):
+        notify(f"Created {kind} '{name}'")
+        st.rerun()
 
 
 def _edit(kind: TableKind, name: str) -> None:
     st.markdown(f"**{name.capitalize()}**")
     changed = st.data_editor(app.table(kind=kind, name=name), num_rows="dynamic")
 
-    if st.button("Save"):
-        if clause := app.check_update_table(kind=kind, df=changed):
-            st.error(clause.msg)
-            st.stop()
-        if (status := app.update_table(kind=kind, name=name, df=changed)) != Status.OK:
-            st.error(f"Failed with status: {status.value}")
-            st.stop()
-
+    if st.button("Save") and attempt(app.update_table, kind=kind, name=name, df=changed, show=st.error):
         notify(f"Updated {kind} '{name}'")
         st.rerun()
 
 
 def _delete(kind: TableKind, name: str) -> None:
     st.error(f"Confirm: Delete {kind} '{name}'?")
-    if st.button("Confirm"):
-        app.delete_table(kind=kind, name=name)
+    if st.button("Confirm") and attempt(app.delete_table, kind=kind, name=name, show=st.error):
         setattr(form, FIELD[kind], None)
         notify(f"Deleted {kind} '{name}'")
         st.rerun()
