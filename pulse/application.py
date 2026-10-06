@@ -135,7 +135,9 @@ class Pulse:
     def check_run(self, name: str | None) -> Clause | None:
         saved = name in self._storage.poll_names()
         poll = self._storage.get_poll(name) if saved else PulseConfig()
-        return first_error(self.connection, RunGuards(poll, selected_poll=name if saved else None))
+        return first_error(
+            self.connection, RunGuards(poll, selected_poll=name if saved else None), self._tables_of(poll)
+        )
 
     def run_poll(self, name: str) -> PulseResults:
         self._require(self.check_run(name))
@@ -143,7 +145,7 @@ class Pulse:
 
     # completion analysis of one persona
     def check_ranking(self, poll: PulseConfig) -> Clause | None:
-        return first_error(self.connection, RankingGuards(poll))
+        return first_error(self.connection, RankingGuards(poll), [self._tables_of(poll).completions_exist])
 
     def ranker(self, poll: PulseConfig, v_pct: float = V_PCT, min_p: float = MIN_P) -> Ranker:
         self._require(self.check_ranking(poll))
@@ -156,6 +158,10 @@ class Pulse:
             v_pct=v_pct,
             min_p=min_p,
         )
+
+    def _tables_of(self, poll: PulseConfig) -> TableGuards:
+        """The poll's tables still exist: another session may have deleted them since it was loaded."""
+        return TableGuards(poll=poll, personas=self.tables("personas"), completions=self.tables("completions"))
 
     # next-token explorer
     def check_explore(self, poll: PulseConfig) -> Clause | None:

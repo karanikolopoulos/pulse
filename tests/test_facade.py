@@ -24,3 +24,7 @@ def test_use_cases_are_guarded(tmp_path):
 
     assert pulse.run_poll("p").metrics == [{"x/y": 0.5}]
     assert len(pulse.results()) == 1
+
+    pulse.delete_table(kind="completions", name="c")
+    assert pulse.check_run("p").code == "COMPLETIONS_NOT_FOUND"
+    assert pulse.check_ranking(POLL).code == "COMPLETIONS_NOT_FOUND"
