@@ -15,7 +15,7 @@ def show() -> None:
             _connect(url=url, api_key=api_key)
 
     app = pulse()
-    if app.connection.is_connected.ok:
+    if app.is_connected:
         models = app.models()
         st.selectbox(
             label="Select a model",

@@ -1,7 +1,7 @@
-"""The core's public API: everything a front end can do with PULSE; pages only present it.
+"""The facade: PULSE's use cases for one session.
 
-Each use case has a check, which returns the first failing guard for the UI to show, and an
-action, which runs the same check and raises `Blocked` if it fails.
+Each use case has a check, which returns the first failing guard for the UI to show, and an action,
+which runs the same check and raises `Blocked` if it fails. The checks live in `Validator`.
 """
 
 from dataclasses import replace
@@ -11,24 +11,13 @@ import pandas as pd
 
 from pulse.ports import Storage, ChatModel, ModelServer
 from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults, poll_chat
-from pulse.domain.guards import (
-    Clause,
-    RunGuards,
-    PollGuards,
-    TableGuards,
-    ExploreGuards,
-    RankingGuards,
-    NewTableGuards,
-    TableDataGuards,
-    ConnectionGuards,
-    first_error,
-)
+from pulse.domain.guards import Clause
 from pulse.services.polling import run_poll
 from pulse.services.ranking import MIN_P, V_PCT, Ranker
 from pulse.services.results import PollSummary, summarize
 from pulse.services.explorer import next_token_table
-
-__all__ = ["Blocked", "PollSummary", "Pulse", "Ranker", "Storage"]  # types the UI may hold
+from pulse.application.validator import Validator
+from pulse.application.connection import ModelConnection
 
 
 class Blocked(Exception):
@@ -41,37 +30,30 @@ class Blocked(Exception):
 
 class Pulse:
     def __init__(self, storage: Storage, connect: Callable[[str, str | None], ModelServer]):
-        """`connect(url, token)` opens a model server, e.g. `VLLMConnection.connect`."""
         self._storage = storage
-        self._connect = connect
-        self.server: ModelServer | None = None
-        self.model: ChatModel | None = None
-        self._models: list[str] = []
+        self._connection = ModelConnection(connect)
+        self.validate = Validator(storage, self._connection)
 
     # connection
     def connect(self, url: str, token: str | None = None) -> None:
-        """Raises ConnectionError if the server doesn't answer."""
-        self.server = self._connect(url, token)
-        self.model = None
-        self._models = self.server.models()  # once per connection, not on every page rerun
+        self._connection.connect(url, token)
 
     def models(self) -> list[str]:
-        return self._models
+        return self._connection.models()
 
     def use_model(self, model: str) -> ChatModel:
-        self.model = self.server.open(model)
-        return self.model
+        return self._connection.use_model(model)
 
     @property
-    def connection(self) -> ConnectionGuards:
-        return ConnectionGuards(
-            connected=self.server is not None,
-            model=self.model.model if self.model else None,
-            chat_template=self.model is not None and self.model.has_chat_template,
-        )
+    def model(self) -> ChatModel | None:
+        return self._connection.model
+
+    @property
+    def is_connected(self) -> bool:
+        return self._connection.is_connected
 
     def check_connection(self) -> Clause | None:
-        return first_error(self.connection)
+        return self.validate.connection()
 
     # catalogue: polls, personas and completions tables, results
     def polls(self) -> list[str]:
@@ -80,7 +62,7 @@ class Pulse:
     def load_poll(self, name: str) -> tuple[PulseConfig, list[Clause]]:
         """The saved poll, with references to missing tables cleared, and what was missing."""
         poll = self._storage.get_poll(name)
-        tables = TableGuards(poll=poll, personas=self.tables("personas"), completions=self.tables("completions"))
+        tables = self.validate.tables_of(poll)
         poll = replace(
             poll,
             docs=poll.docs if tables.personas_exist.ok else None,
@@ -98,14 +80,14 @@ class Pulse:
         return self._storage.get_table(kind=kind, name=name)
 
     def check_add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Clause | None:
-        return first_error(NewTableGuards(kind=kind, name=name.strip(), df=df, existing=self.tables(kind)))
+        return self.validate.add_table(kind, name.strip(), df)
 
     def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
         self._require(self.check_add_table(kind, name, df))
         return self._storage.add_table(kind=kind, name=name.strip(), df=df)
 
     def check_update_table(self, kind: TableKind, df: pd.DataFrame) -> Clause | None:
-        return first_error(TableDataGuards(kind=kind, df=df))
+        return self.validate.update_table(kind, df)
 
     def update_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
         self._require(self.check_update_table(kind, df))
@@ -124,7 +106,7 @@ class Pulse:
 
     # saving
     def check_save(self, poll: PulseConfig) -> Clause | None:
-        return first_error(PollGuards(poll))
+        return self.validate.save(poll)
 
     def save_poll(self, poll: PulseConfig) -> Status:
         poll = replace(poll, name=poll.name.strip() if poll.name else poll.name)
@@ -133,11 +115,7 @@ class Pulse:
 
     # running a saved poll
     def check_run(self, name: str | None) -> Clause | None:
-        saved = name in self._storage.poll_names()
-        poll = self._storage.get_poll(name) if saved else PulseConfig()
-        return first_error(
-            self.connection, RunGuards(poll, selected_poll=name if saved else None), self._tables_of(poll)
-        )
+        return self.validate.run(name)
 
     def run_poll(self, name: str) -> PulseResults:
         self._require(self.check_run(name))
@@ -145,7 +123,7 @@ class Pulse:
 
     # completion analysis of one persona
     def check_ranking(self, poll: PulseConfig) -> Clause | None:
-        return first_error(self.connection, RankingGuards(poll), [self._tables_of(poll).completions_exist])
+        return self.validate.rank(poll)
 
     def ranker(self, poll: PulseConfig, v_pct: float = V_PCT, min_p: float = MIN_P) -> Ranker:
         self._require(self.check_ranking(poll))
@@ -159,13 +137,9 @@ class Pulse:
             min_p=min_p,
         )
 
-    def _tables_of(self, poll: PulseConfig) -> TableGuards:
-        """The poll's tables still exist: another session may have deleted them since it was loaded."""
-        return TableGuards(poll=poll, personas=self.tables("personas"), completions=self.tables("completions"))
-
     # next-token explorer
     def check_explore(self, poll: PulseConfig) -> Clause | None:
-        return first_error(self.connection, ExploreGuards(poll))
+        return self.validate.explore(poll)
 
     def next_tokens(self, poll: PulseConfig, prefix: str, k: int) -> pd.DataFrame:
         self._require(self.check_explore(poll))
