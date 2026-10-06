@@ -34,5 +34,5 @@ def test_use_cases_are_guarded():
     assert list(a.index) == ["x"] and list(b.index) == ["y"]
 
     assert pulse.check_ranking(PulseConfig(**{**vars(POLL), "persona": "You are {{ persona }}."})).code == (
-        "PERSONA_TEMPLATE"
+        "PROMPT_TEMPLATE"
     )

@@ -30,7 +30,9 @@ def test_batch_poll_cannot_be_ranked(at):
     load(at, "batch")
     rank(at)
 
-    assert [warning.value for warning in at.warning] == ["Persona prompt contains placeholder."]
+    assert [warning.value for warning in at.warning] == [
+        "The prompt contains a template placeholder; inspect one concrete persona."
+    ]
 
 
 def test_update_a_saved_poll(at, pulse):

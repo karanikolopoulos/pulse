@@ -18,7 +18,8 @@ ClauseCode = Literal[
     "PERSONAS_WITHOUT_PLACEHOLDER",
     "NO_COMPLETIONS",
     "NO_POLL_SELECTED",
-    "PERSONA_TEMPLATE",
+    "PROMPT_TEMPLATE",
+    "NO_PERSONA",
     "PERSONAS_NOT_FOUND",
     "COMPLETIONS_NOT_FOUND",
 ]
@@ -165,24 +166,51 @@ class RunGuards(Guards):
 
 
 @dataclass(frozen=True)
-class RankingGuards(Guards):
-    """A poll whose completions can be ranked: ranking needs one concrete persona."""
+class ExploreGuards(Guards):
+    """A prompt the next-token explorer can send as is: concrete text, the persona optional."""
 
     poll: PulseConfig
 
     @property
-    def single_persona(self) -> Clause:
+    def has_question_and_answer(self) -> Clause:
         return Clause(
-            ok=not has_placeholder(self.poll.persona),
-            code="PERSONA_TEMPLATE",
-            msg="Persona prompt contains placeholder.",
+            ok=bool(self.poll.question and self.poll.answer),
+            code="INCOMPLETE_PROMPTS",
+            msg="Enter a question and an answer.",
+        )
+
+    @property
+    def no_template(self) -> Clause:
+        prompts = (self.poll.persona, self.poll.question, self.poll.answer)
+        return Clause(
+            ok=not any(map(has_placeholder, prompts)),
+            code="PROMPT_TEMPLATE",
+            msg="The prompt contains a template placeholder; inspect one concrete persona.",
         )
 
     def __iter__(self) -> Iterator[Clause]:
-        poll = PollGuards(self.poll)
-        yield poll.has_prompts
-        yield self.single_persona
-        yield poll.has_completions
+        yield self.has_question_and_answer
+        yield self.no_template
+
+
+@dataclass(frozen=True)
+class RankingGuards(Guards):
+    """A poll whose completions can be ranked: an explorable prompt, a persona and completions."""
+
+    poll: PulseConfig
+
+    @property
+    def has_persona(self) -> Clause:
+        return Clause(
+            ok=bool(self.poll.persona),
+            code="NO_PERSONA",
+            msg="Enter a persona to rank completions.",
+        )
+
+    def __iter__(self) -> Iterator[Clause]:
+        yield self.has_persona
+        yield from ExploreGuards(self.poll)
+        yield PollGuards(self.poll).has_completions
 
 
 @dataclass(frozen=True)

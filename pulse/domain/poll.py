@@ -64,9 +64,13 @@ def has_placeholder(template: str | None) -> bool:
 
 
 def poll_chat(poll: PulseConfig) -> Chat:
-    """The conversation a poll asks: persona, question, and the answer the model continues."""
+    """The conversation a poll asks: persona, question, and the answer the model continues.
+
+    Without a persona there is no system message.
+    """
+    persona = [{"role": "system", "content": poll.persona}] if poll.persona else []
     return [
-        {"role": "system", "content": poll.persona},
+        *persona,
         {"role": "user", "content": poll.question},
         {"role": "assistant", "content": poll.answer},
     ]

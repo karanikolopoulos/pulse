@@ -16,6 +16,7 @@ from pulse.domain.guards import (
     RunGuards,
     PollGuards,
     TableGuards,
+    ExploreGuards,
     RankingGuards,
     ConnectionGuards,
     first_error,
@@ -145,7 +146,7 @@ class Pulse:
 
     # next-token explorer
     def check_explore(self, poll: PulseConfig) -> Clause | None:
-        return first_error(self.connection, [PollGuards(poll).has_prompts])
+        return first_error(self.connection, ExploreGuards(poll))
 
     def next_tokens(self, poll: PulseConfig, prefix: str, k: int) -> pd.DataFrame:
         self._require(self.check_explore(poll))

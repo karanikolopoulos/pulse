@@ -7,6 +7,7 @@ from pulse.domain.guards import (
     RunGuards,
     PollGuards,
     TableGuards,
+    ExploreGuards,
     RankingGuards,
     ConnectionGuards,
 )
@@ -19,6 +20,7 @@ GROUPS = [
     ConnectionGuards(connected=True, model="Qwen/Qwen3.8-27B", chat_template=True),
     PollGuards(POLL),
     RunGuards(POLL, selected_poll="poll"),
+    ExploreGuards(POLL),
     RankingGuards(POLL),
     TableGuards(BATCH, personas=["demographics"], completions=["elections"]),
 ]
@@ -49,8 +51,16 @@ def test_poll_guards():
     assert codes(PollGuards(PulseConfig(**{**vars(BATCH), "docs": None})).errors) == ["PLACEHOLDER_WITHOUT_PERSONAS"]
 
 
-def test_ranking_needs_a_concrete_persona():
-    assert codes(RankingGuards(BATCH).errors) == ["PERSONA_TEMPLATE"]
+def test_inspectors_reject_templates_and_only_ranking_needs_a_persona():
+    templated_question = PulseConfig(**{**vars(POLL), "question": "Who, {{ name }}?"})
+    no_persona = PulseConfig(**{**vars(POLL), "persona": None})
+
+    for guards in (ExploreGuards, RankingGuards):
+        assert codes(guards(BATCH).errors) == ["PROMPT_TEMPLATE"]
+        assert codes(guards(templated_question).errors) == ["PROMPT_TEMPLATE"]
+
+    assert ExploreGuards(no_persona).passes
+    assert codes(RankingGuards(no_persona).errors) == ["NO_PERSONA"]
 
 
 def test_table_guards():
