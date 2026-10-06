@@ -6,7 +6,7 @@ from itertools import chain
 from dataclasses import dataclass
 from collections.abc import Iterable, Iterator
 
-from pulse.domain.poll import PulseConfig, has_placeholder
+from pulse.domain.poll import PulseConfig, template_error, has_placeholder
 
 Severity = Literal["error", "warning"]
 ClauseCode = Literal[
@@ -19,7 +19,7 @@ ClauseCode = Literal[
     "NO_COMPLETIONS",
     "NO_POLL_SELECTED",
     "PROMPT_TEMPLATE",
-    "NO_PERSONA",
+    "INVALID_TEMPLATE",
     "PERSONAS_NOT_FOUND",
     "COMPLETIONS_NOT_FOUND",
 ]
@@ -53,6 +53,16 @@ class Guards(ABC):
     @property
     def warnings(self) -> list[Clause]:
         return [clause for clause in self if not clause.ok and clause.severity == "warning"]
+
+
+def valid_templates(poll: PulseConfig) -> Clause:
+    """Persona, question and answer parse as Jinja, so nothing downstream raises on them."""
+    errors = [
+        f"{name}: {error.rstrip('.')}"
+        for name in ("persona", "question", "answer")
+        if (error := template_error(getattr(poll, name)))
+    ]
+    return Clause(ok=not errors, code="INVALID_TEMPLATE", msg=f"Invalid template ({'; '.join(errors)}).")
 
 
 def first_error(*groups: Iterable[Clause]) -> Clause | None:
@@ -138,7 +148,12 @@ class PollGuards(Guards):
             msg="No completions selected.",
         )
 
+    @property
+    def valid_templates(self) -> Clause:
+        return valid_templates(self.poll)
+
     def __iter__(self) -> Iterator[Clause]:
+        yield self.valid_templates
         yield self.has_prompts
         yield self.placeholder_has_personas
         yield self.personas_have_placeholder
@@ -188,27 +203,26 @@ class ExploreGuards(Guards):
             msg="The prompt contains a template placeholder; inspect one concrete persona.",
         )
 
+    @property
+    def valid_templates(self) -> Clause:
+        return valid_templates(self.poll)
+
     def __iter__(self) -> Iterator[Clause]:
+        yield self.valid_templates
         yield self.has_question_and_answer
         yield self.no_template
 
 
 @dataclass(frozen=True)
 class RankingGuards(Guards):
-    """A poll whose completions can be ranked: an explorable prompt, a persona and completions."""
+    """A poll whose completions can be ranked: an explorable prompt and a completions table.
+
+    Without a persona, the ranking is the no-persona baseline.
+    """
 
     poll: PulseConfig
 
-    @property
-    def has_persona(self) -> Clause:
-        return Clause(
-            ok=bool(self.poll.persona),
-            code="NO_PERSONA",
-            msg="Enter a persona to rank completions.",
-        )
-
     def __iter__(self) -> Iterator[Clause]:
-        yield self.has_persona
         yield from ExploreGuards(self.poll)
         yield PollGuards(self.poll).has_completions
 

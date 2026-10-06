@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from jinja2 import Environment, meta
+from jinja2 import Environment, TemplateError, StrictUndefined, TemplateSyntaxError, meta
 
 from pulse.domain.types import Chat
 
@@ -58,9 +58,40 @@ class PulseConfig:
         return all(getattr(self, attr) == getattr(other, attr) for attr in attrs)
 
 
+# as lm-eval fills a poll's persona for each row of its personas table
+_JINJA = Environment(undefined=StrictUndefined, keep_trailing_newline=True)
+
+
+def template_error(template: str | None) -> str | None:
+    """Why a prompt isn't a valid Jinja template, e.g. "unexpected end of template", or None."""
+    try:
+        _JINJA.parse(template or "")
+    except TemplateSyntaxError as error:
+        return error.message
+    return None
+
+
+def template_fields(template: str | None) -> list[str]:
+    """The columns a prompt template reads, e.g. ["persona"] for "You are {{ persona }}.".
+
+    A broken template has no usable fields; the guards report it.
+    """
+    if template_error(template):
+        return []
+    return sorted(meta.find_undeclared_variables(_JINJA.parse(template or "")))
+
+
 def has_placeholder(template: str | None) -> bool:
-    """Whether a prompt is a Jinja template, e.g. "You are {{ persona }}."."""
-    return any(meta.find_undeclared_variables(Environment().parse(template or "")))
+    """Whether a prompt is a Jinja template."""
+    return bool(template_fields(template))
+
+
+def fill_persona(template: str, row: dict[str, Any]) -> str:
+    """The persona for one row of a personas table; a template that can't be filled is returned as is."""
+    try:
+        return _JINJA.from_string(template).render(**row)
+    except TemplateError:
+        return template
 
 
 def poll_chat(poll: PulseConfig) -> Chat:

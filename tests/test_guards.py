@@ -11,11 +11,17 @@ def test_poll_guards():
     assert not PollGuards(TEMPLATE).passes  # a template needs a personas table
 
 
+def test_broken_template_is_reported_not_raised():
+    broken = PulseConfig(**{**vars(POLL), "persona": "You are {{ persona"})
+    for guards in (PollGuards, ExploreGuards, RankingGuards):
+        assert [clause.code for clause in guards(broken).errors] == ["INVALID_TEMPLATE"]
+
+
 def test_inspector_guards():
     assert not ExploreGuards(TEMPLATE).passes
     assert not RankingGuards(TEMPLATE).passes
     assert ExploreGuards(NO_PERSONA).passes
-    assert not RankingGuards(NO_PERSONA).passes
+    assert RankingGuards(NO_PERSONA).passes  # the no-persona baseline
 
 
 def test_connection_guards():
