@@ -64,6 +64,7 @@ class PollForm(SessionGroup):
     poll_name: str | None = None  # saved poll the form edits
     new_poll_name: str | None = None  # save dialog input
     save_error: str | None = None  # why the save dialog's last attempt failed
+    saved: bool = False  # the save dialog's poll was saved: close it
     persona: str | None = None
     question: str | None = None
     answer: str | None = None

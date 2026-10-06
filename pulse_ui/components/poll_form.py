@@ -1,6 +1,5 @@
 """The poll being edited: choose a saved poll, edit its prompts, save, run or delete it."""
 
-from typing import Literal
 from dataclasses import replace
 
 import streamlit as st
@@ -76,19 +75,14 @@ def prompts() -> None:
 
 
 def save() -> None:
-    """Update the selected poll, or save the form as a new poll."""
-    poll = draft_poll()
-    if failure := app.check_save(poll):
-        st.toast(failure.msg)
-        return
-
-    if not is_update():
-        form.new_poll_name, form.save_error = None, None  # a fresh dialog
-        _save_as()
-    elif (error := _store(poll=poll, op="updated")) is not None:
-        st.toast(error)  # not a callback here, so a toast is fine
+    """Update the selected poll, or open the dialog that saves the form as a new poll."""
+    if is_update():
+        _update(draft_poll())
+    elif failure := app.check_save(draft_poll()):
+        st.toast(failure.msg)  # e.g. incomplete prompts: no point asking for a name
     else:
-        st.rerun()
+        form.new_poll_name, form.save_error, form.saved = None, None, False  # a fresh dialog
+        _save_as()
 
 
 def run() -> None:
@@ -123,38 +117,34 @@ def _load() -> None:
         st.toast(clause.msg)
 
 
-def _store(poll: PulseConfig, op: Literal["saved", "updated"]) -> str | None:
-    """Add or update a poll in storage; a new poll becomes the selected one. Returns why it failed, if it did.
-
-    Draws nothing, so it can run as a callback inside a fragment or dialog.
-    """
-    try:
-        app.save_poll(poll)
-    except Blocked as blocked:
-        return blocked.clause.msg
-
-    notify(f"Poll {op}.")
-    if op == "saved":
-        form.poll_name = poll.name
-        form.selected_task = poll.name  # a widget key: settable here because this runs as a callback
-    return None
+def _update(poll: PulseConfig) -> None:
+    if attempt(app.save_poll, poll):
+        notify("Poll updated.")
+        st.rerun()
 
 
 @st.dialog("Save poll", width="small")
 def _save_as() -> None:
     st.text_input(label="Poll name", key=form.key("new_poll_name"))
-    st.button("Save", on_click=_save_new)  # always enabled: the click itself carries the typed name
+    st.button("Save", on_click=_create)  # always enabled: the click itself carries the typed name
 
-    if form.save_error:
+    if form.saved:
+        st.rerun()  # close the dialog
+    elif form.save_error:
         st.error(form.save_error)
-    elif form.poll_name and form.poll_name == form.new_poll_name:
-        st.rerun()  # saved: close the dialog
 
 
-def _save_new() -> None:
-    """Reads the name when clicked, not when the dialog was drawn."""
+def _create() -> None:
+    """The dialog's on_click: reads the name typed at click time, and may set the polls selectbox's key."""
     poll = replace(draft_poll(), name=(form.new_poll_name or "").strip())
-    form.save_error = _store(poll=poll, op="saved")
+    try:
+        app.save_poll(poll)
+    except Blocked as blocked:
+        form.save_error = blocked.clause.msg
+        return
+
+    form.saved, form.poll_name, form.selected_task = True, poll.name, poll.name
+    notify("Poll saved.")
 
 
 @st.dialog("Run poll", width="large")
