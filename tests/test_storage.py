@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from pulse.domain.poll import Status, PulseConfig
-from pulse.adapters.file_storage import FileStorage
+from pulse.adapters.storage import FileStorage
 
 COMPLETIONS = pd.DataFrame({"A": ["Biden"], "B": ["Trump"], "alias": ["lastname"]})
 POLL = PulseConfig(name="poll", persona="You are a voter.", question="Who?", answer="I vote", completions="c")

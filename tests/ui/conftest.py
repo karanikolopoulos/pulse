@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 from pulse.bootstrap import bootstrap
 from pulse.application import Pulse
 from pulse.domain.poll import PulseConfig
-from pulse.adapters.file_storage import FileStorage
+from pulse.adapters.storage import FileStorage
 
 ENTRYPOINT = str(Path(__file__).resolve().parents[2] / "pulse_ui" / "app.py")
 

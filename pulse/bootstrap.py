@@ -8,8 +8,8 @@ from collections.abc import Callable
 from pulse.ports import Storage, ModelServer
 from pulse.application import Pulse
 from pulse.utils.paths import DATA
+from pulse.adapters.storage import FileStorage
 from pulse.adapters.vllm.client import VLLMConnection
-from pulse.adapters.file_storage import FileStorage
 
 
 def bootstrap(

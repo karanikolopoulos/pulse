@@ -6,7 +6,7 @@ from fakes import FakeServer
 from pulse.bootstrap import bootstrap
 from pulse.application import Blocked
 from pulse.domain.poll import PulseConfig
-from pulse.adapters.file_storage import FileStorage
+from pulse.adapters.storage import FileStorage
 
 POLL = PulseConfig(name="p", persona="You are a voter.", question="Who?", answer="I vote", completions="c")
 
