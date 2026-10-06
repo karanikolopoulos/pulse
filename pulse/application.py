@@ -96,7 +96,7 @@ class Pulse:
         return self._storage.get_table(kind=kind, name=name)
 
     def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
-        return self._storage.add_table(kind=kind, name=name, df=df)
+        return self._storage.add_table(kind=kind, name=name.strip(), df=df)
 
     def update_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
         return self._storage.update_table(kind=kind, name=name, df=df)
@@ -118,7 +118,7 @@ class Pulse:
 
     def save_poll(self, poll: PulseConfig) -> Status:
         self._require(self.check_save(poll))
-        return self._storage.save_poll(poll)
+        return self._storage.save_poll(replace(poll, name=(poll.name or "").strip()))
 
     # running a saved poll
     def check_run(self, name: str | None) -> Clause | None:

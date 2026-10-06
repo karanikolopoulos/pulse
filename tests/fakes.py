@@ -7,7 +7,7 @@ from copy import copy
 import pandas as pd
 
 from pulse.ports import Storage, ChatModel, ModelServer
-from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults, check_table
+from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults, name_error, check_table
 from pulse.domain.types import Token, Sequence
 
 
@@ -53,6 +53,8 @@ class InMemoryStorage(Storage):
         return copy(self._polls[name])
 
     def save_poll(self, poll: PulseConfig) -> Status:
+        if name_error(poll.name):
+            return Status.INVALID_NAME
         if any(poll == saved for saved in self._polls.values()):
             return Status.DUPLICATE_POLL
         self._polls[poll.name] = copy(poll)
@@ -68,6 +70,8 @@ class InMemoryStorage(Storage):
         return self._tables[kind][name]
 
     def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
+        if name_error(name):
+            return Status.INVALID_NAME
         if name in self._tables[kind]:
             return Status.DUPLICATE
         return self._put(kind, name, df)

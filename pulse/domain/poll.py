@@ -25,6 +25,25 @@ class Status(StrEnum):
     DUPLICATE_POLL = "A poll with the same configuration already exists"
     INVALID_SCHEMA = "Invalid schema (required fields: 'A', 'B', 'alias')"
     MISSING_VALUES = "File contains missing values"
+    INVALID_NAME = "Invalid name: no slashes, no leading dot, at most 100 characters"
+
+
+MAX_NAME_LENGTH = 100
+
+
+def name_error(name: str | None) -> str | None:
+    """Why a poll or table name can't name a file, or None. Storage checks it before writing."""
+    if not name or not name.strip():
+        return "Enter a name."
+    if "/" in name or "\\" in name:
+        return "A name can't contain slashes."
+    if name.startswith("."):
+        return "A name can't start with a dot."
+    if not name.isprintable():
+        return "A name can't contain control characters."
+    if len(name) > MAX_NAME_LENGTH:
+        return f"A name can be at most {MAX_NAME_LENGTH} characters."
+    return None
 
 
 def check_table(kind: TableKind, df: pd.DataFrame) -> Status:

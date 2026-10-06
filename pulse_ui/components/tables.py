@@ -6,7 +6,7 @@ import streamlit as st
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 
 from pulse_ui.session import form, pulse
-from pulse.domain.poll import Status, TableKind
+from pulse.domain.poll import Status, TableKind, name_error
 from pulse_ui.utils.notify import notify
 
 # the form field holding each kind's selected table
@@ -117,11 +117,11 @@ def _validate_new(
     has_default_columns: bool,
 ) -> None:
     """Stops the dialog with an error if the new table can't be created."""
-    if not name:
-        st.error(f"Please provide a name for the {kind}.")
+    if error := name_error(name.strip()):
+        st.error(error)
         st.stop()
 
-    if name in pulse().tables(kind=kind):
+    if name.strip() in pulse().tables(kind=kind):
         st.error(f"{kind.capitalize()} '{name}' already exists.")
         st.stop()
 

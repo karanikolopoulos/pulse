@@ -23,7 +23,7 @@ import pandas as pd
 from fsspec.core import url_to_fs
 
 from pulse.ports import Storage
-from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults, check_table
+from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults, name_error, check_table
 
 _LOGGER: Final = logging.getLogger(__name__)
 
@@ -73,6 +73,8 @@ class FileStorage(Storage):
         return copy(self._polls[name])
 
     def save_poll(self, poll: PulseConfig) -> Status:
+        if name_error(poll.name):
+            return Status.INVALID_NAME
         if any(poll == saved for saved in self._polls.values()):
             return Status.DUPLICATE_POLL
 
@@ -98,6 +100,8 @@ class FileStorage(Storage):
         return df
 
     def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
+        if name_error(name):
+            return Status.INVALID_NAME
         if name in self._tables[kind]:
             return Status.DUPLICATE
         if (status := check_table(kind=kind, df=df)) != Status.OK:

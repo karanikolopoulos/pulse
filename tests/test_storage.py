@@ -20,6 +20,8 @@ def test_storage_contract(storage):
     assert storage.add_table(kind="completions", name="c", df=COMPLETIONS) == Status.OK
     assert storage.add_table(kind="completions", name="c", df=COMPLETIONS) == Status.DUPLICATE
     assert storage.add_table(kind="completions", name="bad", df=COMPLETIONS[["A"]]) == Status.INVALID_SCHEMA
+    assert storage.add_table(kind="completions", name="../escape", df=COMPLETIONS) == Status.INVALID_NAME
+    assert storage.save_poll(PulseConfig(**{**vars(POLL), "name": "a/b"})) == Status.INVALID_NAME
 
     assert storage.save_poll(POLL) == Status.OK
     assert storage.get_poll("poll") == POLL
