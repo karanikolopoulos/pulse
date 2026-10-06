@@ -28,7 +28,7 @@ from pulse.services.ranking import MIN_P, V_PCT, Ranker
 from pulse.services.results import PollSummary, summarize
 from pulse.services.explorer import next_token_table
 
-__all__ = ["Blocked", "PollSummary", "Pulse", "Ranker"]  # results the UI may hold
+__all__ = ["Blocked", "PollSummary", "Pulse", "Ranker", "Storage"]  # types the UI may hold
 
 
 class Blocked(Exception):

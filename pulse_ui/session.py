@@ -15,15 +15,16 @@ import pandas as pd
 import streamlit as st
 
 from pulse.bootstrap import bootstrap
+from pulse_ui.storage import shared_storage
 from pulse.application import Pulse, Ranker
 
 _PULSE = "pulse"
 
 
 def pulse() -> Pulse:
-    """This browser session's `Pulse`, built by `bootstrap()` on first use."""
+    """This browser session's `Pulse`, built by `bootstrap()` on first use over the server's shared storage."""
     if _PULSE not in st.session_state:
-        st.session_state[_PULSE] = bootstrap()
+        st.session_state[_PULSE] = bootstrap(storage=shared_storage())
     return st.session_state[_PULSE]
 
 
