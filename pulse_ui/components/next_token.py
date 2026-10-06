@@ -1,0 +1,39 @@
+"""Next-token explorer: the model's likeliest next tokens after the poll's prompt and a prefix."""
+
+import streamlit as st
+
+from pulse_ui.session import pulse, explorer
+from pulse_ui.components.poll_form import draft_poll
+
+
+def show() -> None:
+    """Samples on submit with the prompt from the form; the persona is optional here."""
+    if clause := pulse().check_connection():
+        st.info(clause.msg)
+        return
+
+    max_logprobs = pulse().model.max_logprobs
+    with st.form("next_token_form", border=False), st.container(horizontal=True, vertical_alignment="bottom"):
+        st.text_input(label="Completion prefix", help="Mind the leading whitespace!", key=explorer.key("completion"))
+        st.number_input(
+            label=f"Tokens (max {max_logprobs})",
+            min_value=5,
+            max_value=max_logprobs,
+            value=min(128, max_logprobs),
+            key=explorer.key("k"),
+            width=160,
+        )
+        st.form_submit_button("Sample", icon=":material/play_arrow:", on_click=_sample)
+
+    if explorer.sample_df is not None:
+        st.dataframe(explorer.sample_df)
+
+
+def _sample() -> None:
+    poll = draft_poll()
+    if clause := pulse().check_explore(poll):
+        st.toast(clause.msg)
+        explorer.sample_df = None
+        return
+
+    explorer.sample_df = pulse().next_tokens(poll, prefix=explorer.completion or "", k=explorer.k)

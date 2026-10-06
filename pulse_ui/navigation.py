@@ -5,7 +5,6 @@ import streamlit as st
 PAGES = [
     st.Page("app_pages/referendum.py", title="Polling", icon=":material/how_to_vote:"),
     st.Page("app_pages/results.py", title="Results", icon=":material/bar_chart:"),
-    st.Page("app_pages/explorer.py", title="Explorer", icon=":material/manage_search:"),
 ]
 
 

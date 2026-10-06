@@ -82,13 +82,14 @@ class PollForm(SessionGroup):
 
 
 class Analysis(SessionGroup):
-    rank_flag: bool = True
+    view: str = "Rank"  # inspector: "Rank" or "Next token"
     ranker: Ranker | None = None  # kept so ranking the same poll again is instant
     rankings: tuple[pd.DataFrame, pd.DataFrame] | None = None
 
 
 class Explorer(SessionGroup):
-    completion: str | None = None
+    completion: str | None = None  # prefix the next token follows
+    k: int | None = None  # number of next tokens
     sample_df: pd.DataFrame | None = None
 
 

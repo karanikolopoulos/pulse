@@ -4,8 +4,7 @@ def load(at, poll: str) -> None:
 
 def test_load_and_rank_a_poll(at):
     load(at, "single")
-    at.session_state["Analysis.rank_flag"] = True  # what Ctrl+R does
-    at.run()
+    at.button(key="rank_completions").click().run()
 
     side_a, side_b = at.session_state["Analysis.rankings"]
     assert list(side_a.index) == ["the Democrat", "Biden"]
@@ -25,4 +24,14 @@ def test_results_page_shows_a_run(at):
     at.switch_page("app_pages/results.py").run()
 
     assert len(at.get("vega_lite_chart")) == 1
+    assert not at.exception
+
+
+def test_sample_next_tokens_without_a_persona(at):
+    load(at, "single")
+    at.text_input(key="PollForm.persona").input("").run()
+    at.segmented_control(key="Analysis.view").set_value("Next token").run()
+    next(b for b in at.button if b.label == "Sample").click().run()
+
+    assert at.session_state["Explorer.sample_df"] is not None
     assert not at.exception

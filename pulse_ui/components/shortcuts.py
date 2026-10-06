@@ -42,15 +42,13 @@ def _shortcuts():
     hotkeys.legend()
 
 
-def activate_shortcuts(fn_map: dict[str, callable]) -> None:
-    hotkeys.activate(
-        SHORTCUTS,
-        key="global",
-    )
-
+def activate() -> None:
+    """Listen for the shortcuts; Ctrl+K opens the legend."""
+    hotkeys.activate(SHORTCUTS, key="global")
     if hotkeys.pressed("palette"):
         _shortcuts()
 
-    for name, fn in fn_map.items():
-        if hotkeys.pressed(name):
-            fn()
+
+def pressed(name: str) -> bool:
+    """Whether a shortcut was pressed for this run; call after `activate`."""
+    return hotkeys.pressed(name)
