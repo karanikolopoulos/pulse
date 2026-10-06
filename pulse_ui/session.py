@@ -1,10 +1,9 @@
-"""What the UI keeps between Streamlit reruns: this session's `Pulse`, and screen state grouped by concern.
+"""What the UI keeps between Streamlit reruns: screen state grouped by concern.
 
     form.persona = "You are a voter."          # st.session_state["PollForm.persona"]
     st.text_input("Persona", **form.bind("persona"))
-    pulse().check_run(form.selected_task)
 
-State only: pages decide what to do with it, the facade does it.
+State only: pages decide what to do with it, `pulse_ui.app` (the session's Pulse) does it.
 """
 
 import inspect
@@ -13,19 +12,6 @@ from typing import Any, ClassVar
 
 import pandas as pd
 import streamlit as st
-
-from pulse.bootstrap import bootstrap
-from pulse_ui.storage import shared_storage
-from pulse.application import Pulse
-
-_PULSE = "pulse"
-
-
-def pulse() -> Pulse:
-    """This browser session's `Pulse`, built by `bootstrap()` on first use over the server's shared storage."""
-    if _PULSE not in st.session_state:
-        st.session_state[_PULSE] = bootstrap(storage=shared_storage())
-    return st.session_state[_PULSE]
 
 
 class SessionGroup:

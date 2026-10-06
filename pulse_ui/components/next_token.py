@@ -2,17 +2,18 @@
 
 import streamlit as st
 
-from pulse_ui.session import pulse, explorer
+from pulse_ui import app
+from pulse_ui.session import explorer
 from pulse_ui.components.persona import inspected_poll
 
 
 def show() -> None:
     """Samples on submit with the prompt from the form and the chosen persona."""
-    if clause := pulse().check_connection():
+    if clause := app.check_connection():
         st.info(clause.msg)
         return
 
-    max_logprobs = pulse().model.max_logprobs
+    max_logprobs = app.model.max_logprobs
     with st.form("next_token_form", border=False), st.container(horizontal=True, vertical_alignment="bottom"):
         st.text_input(label="Completion prefix", help="Mind the leading whitespace!", key=explorer.key("completion"))
         st.number_input(
@@ -31,9 +32,9 @@ def show() -> None:
 
 def _sample() -> None:
     poll = inspected_poll()
-    if clause := pulse().check_explore(poll):
+    if clause := app.check_explore(poll):
         st.toast(clause.msg)
         explorer.sample_df = None
         return
 
-    explorer.sample_df = pulse().next_tokens(poll, prefix=explorer.completion or "", k=explorer.k)
+    explorer.sample_df = app.next_tokens(poll, prefix=explorer.completion or "", k=explorer.k)

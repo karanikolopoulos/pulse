@@ -2,7 +2,8 @@
 
 import streamlit as st
 
-from pulse_ui.session import pulse, connection
+from pulse_ui import app
+from pulse_ui.session import connection
 
 
 def show() -> None:
@@ -13,7 +14,6 @@ def show() -> None:
         if st.form_submit_button("Connect") and url:
             _connect(url=url, api_key=api_key)
 
-    app = pulse()
     if app.is_connected:
         if connection.credentials:
             st.caption(f"Connected to {connection.credentials['base_url']}")
@@ -29,7 +29,7 @@ def show() -> None:
 
 def _connect(url: str, api_key: str) -> None:
     try:
-        pulse().connect(url, api_key or None)
+        app.connect(url, api_key or None)
     except ConnectionError as error:
         still = f" Still connected to {connection.credentials['base_url']}." if connection.credentials else ""
         st.toast(f"{error}{still}")
@@ -41,7 +41,7 @@ def _connect(url: str, api_key: str) -> None:
 
 
 def _use_model() -> None:
-    model = pulse().use_model(connection.model_choice)
+    model = app.use_model(connection.model_choice)
     if not model.max_logprobs_known:
         st.toast(f"Could not read max_logprobs for '{model.model}', using {model.max_logprobs}.")
 

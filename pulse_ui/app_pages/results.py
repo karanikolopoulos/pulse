@@ -3,7 +3,8 @@ from dataclasses import replace
 import pandas as pd
 import streamlit as st
 
-from pulse_ui.session import pulse, results_view
+from pulse_ui import app
+from pulse_ui.session import results_view
 from pulse.application import PollSummary
 from pulse_ui.utils.plot import prediction_chart
 from pulse_ui.utils.tools import Latex, styler
@@ -53,11 +54,11 @@ def _escape_dollar(label):
 
 
 def results_section(task: str, model: str) -> None:
-    if clause := pulse().check_summarize(results_view.columns):
+    if clause := app.check_summarize(results_view.columns):
         st.info(clause.msg)
         return
 
-    chart_summary = pulse().summarize(task=task, model=model, aliases=results_view.columns)
+    chart_summary = app.summarize(task=task, model=model, aliases=results_view.columns)
     summary = replace(  # the markdown tables need `$` escaped; the chart does not
         chart_summary,
         scores=chart_summary.scores.rename(index=_escape_dollar),
@@ -111,7 +112,7 @@ def chart_section(summary: PollSummary) -> None:
 
 
 runs = pd.DataFrame(
-    [(r.task, r.model, r.metrics, r.docs, r.completions) for r in pulse().results()],
+    [(r.task, r.model, r.metrics, r.docs, r.completions) for r in app.results()],
     columns=["task", "model", "metrics", "docs", "choices"],
 )
 

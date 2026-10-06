@@ -5,7 +5,8 @@ from dataclasses import replace
 
 import streamlit as st
 
-from pulse_ui.session import form, pulse
+from pulse_ui import app
+from pulse_ui.session import form
 from pulse.domain.poll import Status, PulseConfig
 from pulse_ui.components import tables
 from pulse_ui.utils.tools import Placeholder as ph
@@ -34,7 +35,7 @@ def selector() -> None:
     t_col, btn_col = st.columns((0.4, 0.6), vertical_alignment="bottom")
     t_col.selectbox(
         label="Polls",
-        options=pulse().polls(),
+        options=app.polls(),
         index=None,
         placeholder="Select a poll",
         **form.bind("selected_task"),
@@ -48,7 +49,7 @@ def selector() -> None:
         if st.button("Run", icon=":material/play_arrow:", disabled=disabled, key="run_task", width="stretch"):
             run()
         if st.button("Delete", icon=":material/delete:", disabled=disabled, key="delete_task", width="stretch"):
-            pulse().delete_poll(form.selected_task)
+            app.delete_poll(form.selected_task)
             notify(f"Poll '{form.selected_task}' deleted.")
             st.rerun()
 
@@ -76,7 +77,7 @@ def prompts() -> None:
 def save() -> None:
     """Update the selected poll, or save the form as a new poll."""
     poll = draft_poll()
-    if failure := pulse().check_save(poll):
+    if failure := app.check_save(poll):
         st.toast(failure.msg)
         return
 
@@ -91,7 +92,7 @@ def save() -> None:
 
 def run() -> None:
     """Run the selected saved poll with the chosen model."""
-    if clause := pulse().check_run(form.selected_task):
+    if clause := app.check_run(form.selected_task):
         st.toast(clause.msg)
         return
 
@@ -109,7 +110,7 @@ def _load() -> None:
         _reset()
         return
 
-    poll, problems = pulse().load_poll(task_name)
+    poll, problems = app.load_poll(task_name)
     form.poll_name = poll.name
     form.persona = poll.persona
     form.question = poll.question
@@ -126,9 +127,9 @@ def _store(poll: PulseConfig, op: Literal["saved", "updated"]) -> str | None:
 
     Draws nothing, so it can run as a callback inside a fragment or dialog.
     """
-    if clause := pulse().check_save(poll):
+    if clause := app.check_save(poll):
         return clause.msg
-    if (status := pulse().save_poll(poll)) != Status.OK:
+    if (status := app.save_poll(poll)) != Status.OK:
         return f"Save failed: {status}"
 
     notify(f"Poll {op}.")
@@ -157,13 +158,13 @@ def _save_new() -> None:
 
 @st.dialog("Run poll", width="large")
 def _run(name: str) -> None:
-    saved, _ = pulse().load_poll(name)
+    saved, _ = app.load_poll(name)
     st.info(saved.question)
-    if warning := pulse().unsaved_changes(name, draft_poll()):
+    if warning := app.unsaved_changes(name, draft_poll()):
         st.caption(warning.msg)
 
     with st.spinner(f"Running {name} poll"):
-        results = pulse().run_poll(name)
+        results = app.run_poll(name)
 
     notify(f"Run completed for poll '{name}' with model '{results.model}'")
     st.rerun()

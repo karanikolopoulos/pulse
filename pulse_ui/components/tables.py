@@ -5,7 +5,8 @@ import streamlit as st
 
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 
-from pulse_ui.session import form, pulse
+from pulse_ui import app
+from pulse_ui.session import form
 from pulse.domain.poll import Status, TableKind
 from pulse_ui.utils.notify import notify
 
@@ -18,7 +19,7 @@ def picker(kind: TableKind) -> None:
     create, edit, delete = _DIALOGS[kind]
     field = FIELD[kind]
 
-    st.selectbox(label=f"Select {kind}", options=pulse().tables(kind=kind), index=None, **form.bind(field))
+    st.selectbox(label=f"Select {kind}", options=app.tables(kind=kind), index=None, **form.bind(field))
 
     selected = getattr(form, field)
     with st.container(horizontal=True):
@@ -70,11 +71,11 @@ def _create(kind: TableKind, default_columns: list[str] | None = None, column_pl
 
     if st.button("Save"):
         df = changed.reset_index(drop=True)
-        if clause := pulse().check_add_table(kind=kind, name=name, df=df):
+        if clause := app.check_add_table(kind=kind, name=name, df=df):
             st.error(clause.msg)
             st.stop()
 
-        status = pulse().add_table(kind=kind, name=name, df=df)
+        status = app.add_table(kind=kind, name=name, df=df)
         if status == Status.OK:
             notify(f"Created {kind} '{name}'")
             st.rerun()
@@ -84,13 +85,13 @@ def _create(kind: TableKind, default_columns: list[str] | None = None, column_pl
 
 def _edit(kind: TableKind, name: str) -> None:
     st.markdown(f"**{name.capitalize()}**")
-    changed = st.data_editor(pulse().table(kind=kind, name=name), num_rows="dynamic")
+    changed = st.data_editor(app.table(kind=kind, name=name), num_rows="dynamic")
 
     if st.button("Save"):
-        if clause := pulse().check_update_table(kind=kind, df=changed):
+        if clause := app.check_update_table(kind=kind, df=changed):
             st.error(clause.msg)
             st.stop()
-        if (status := pulse().update_table(kind=kind, name=name, df=changed)) != Status.OK:
+        if (status := app.update_table(kind=kind, name=name, df=changed)) != Status.OK:
             st.error(f"Failed with status: {status.value}")
             st.stop()
 
@@ -101,7 +102,7 @@ def _edit(kind: TableKind, name: str) -> None:
 def _delete(kind: TableKind, name: str) -> None:
     st.error(f"Confirm: Delete {kind} '{name}'?")
     if st.button("Confirm"):
-        pulse().delete_table(kind=kind, name=name)
+        app.delete_table(kind=kind, name=name)
         setattr(form, FIELD[kind], None)
         notify(f"Deleted {kind} '{name}'")
         st.rerun()

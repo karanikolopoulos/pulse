@@ -11,7 +11,7 @@ from pulse.application import Pulse
 from pulse.domain.poll import PulseConfig
 from pulse.adapters.storage import FileStorage
 
-ENTRYPOINT = str(Path(__file__).resolve().parents[2] / "pulse_ui" / "app.py")
+ENTRYPOINT = str(Path(__file__).resolve().parents[2] / "pulse_ui" / "streamlit_app.py")
 
 QUESTION = "Who will you vote for?"
 ANSWER = "I will vote for"
