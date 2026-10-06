@@ -4,8 +4,6 @@ from enum import StrEnum
 from typing import Any, Literal
 from dataclasses import dataclass
 
-import pandas as pd
-
 from jinja2 import Environment, TemplateError, StrictUndefined, TemplateSyntaxError, meta
 
 from pulse.domain.types import Chat
@@ -23,36 +21,8 @@ class Status(StrEnum):
     NOT_FOUND = "Not found"
     DUPLICATE = "Name already exists"
     DUPLICATE_POLL = "A poll with the same configuration already exists"
-    INVALID_SCHEMA = "Invalid schema (required fields: 'A', 'B', 'alias')"
-    MISSING_VALUES = "File contains missing values"
     INVALID_NAME = "Invalid name: no slashes, no leading dot, at most 100 characters"
-
-
-MAX_NAME_LENGTH = 100
-
-
-def name_error(name: str | None) -> str | None:
-    """Why a poll or table name can't name a file, or None. Storage checks it before writing."""
-    if not name or not name.strip():
-        return "Enter a name."
-    if "/" in name or "\\" in name:
-        return "A name can't contain slashes."
-    if name.startswith("."):
-        return "A name can't start with a dot."
-    if not name.isprintable():
-        return "A name can't contain control characters."
-    if len(name) > MAX_NAME_LENGTH:
-        return f"A name can be at most {MAX_NAME_LENGTH} characters."
-    return None
-
-
-def check_table(kind: TableKind, df: pd.DataFrame) -> Status:
-    """Validation every storage applies before saving a personas or completions table."""
-    if not REQUIRED_COLUMNS[kind].issubset(df.columns):
-        return Status.INVALID_SCHEMA
-    if df.isnull().any().any():
-        return Status.MISSING_VALUES
-    return Status.OK
+    INVALID_TABLE = "Invalid table: missing required columns, empty, or with missing values"
 
 
 @dataclass

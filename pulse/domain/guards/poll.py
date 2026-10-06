@@ -5,6 +5,7 @@ from collections.abc import Iterator
 
 from pulse.domain.poll import PulseConfig, has_placeholder
 from pulse.domain.guards.base import Clause, Guards
+from pulse.domain.guards.names import NameGuards
 from pulse.domain.guards.prompts import valid_templates
 
 
@@ -53,6 +54,8 @@ class PollGuards(Guards):
         return valid_templates(self.poll)
 
     def __iter__(self) -> Iterator[Clause]:
+        if self.poll.name is not None:  # a new poll is named in the save dialog
+            yield from NameGuards(self.poll.name)
         yield self.valid_templates
         yield self.has_prompts
         yield self.placeholder_has_personas

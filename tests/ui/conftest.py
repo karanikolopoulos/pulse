@@ -3,12 +3,13 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from fakes import FakeServer, InMemoryStorage
+from fakes import FakeServer
 from streamlit.testing.v1 import AppTest
 
 from pulse.bootstrap import bootstrap
 from pulse.application import Pulse
 from pulse.domain.poll import PulseConfig
+from pulse.adapters.file_storage import FileStorage
 
 ENTRYPOINT = str(Path(__file__).resolve().parents[2] / "pulse_ui" / "app.py")
 
@@ -17,9 +18,9 @@ ANSWER = "I will vote for"
 
 
 @pytest.fixture
-def pulse() -> Pulse:
+def pulse(tmp_path) -> Pulse:
     """A Pulse connected to the fake server, with two polls, their tables and one saved run."""
-    storage = InMemoryStorage()
+    storage = FileStorage(root=tmp_path)
     storage.add_table(
         kind="completions",
         name="elections",

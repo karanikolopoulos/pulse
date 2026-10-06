@@ -23,7 +23,8 @@ import pandas as pd
 from fsspec.core import url_to_fs
 
 from pulse.ports import Storage
-from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults, name_error, check_table
+from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults
+from pulse.domain.guards import NameGuards, TableDataGuards
 
 _LOGGER: Final = logging.getLogger(__name__)
 
@@ -50,8 +51,8 @@ class FileStorage(Storage):
         for kind, folder in TABLE_DIRS.items():
             for path in self._glob(folder, "*.json") + self._glob(folder, "*.csv"):
                 df = self._read_table(path)
-                if (status := check_table(kind=kind, df=df)) != Status.OK:
-                    _LOGGER.warning("Skipping %s: %s", path, status)
+                if not (content := TableDataGuards(kind, df)).passes:
+                    _LOGGER.warning("Skipping %s: %s", path, content.errors[0].msg)
                     continue
                 self._tables[kind][_stem(path)] = (path, df)
 
@@ -73,7 +74,7 @@ class FileStorage(Storage):
         return copy(self._polls[name])
 
     def save_poll(self, poll: PulseConfig) -> Status:
-        if name_error(poll.name):
+        if not NameGuards(poll.name).passes:
             return Status.INVALID_NAME
         if any(poll == saved for saved in self._polls.values()):
             return Status.DUPLICATE_POLL
@@ -100,12 +101,12 @@ class FileStorage(Storage):
         return df
 
     def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
-        if name_error(name):
+        if not NameGuards(name).passes:
             return Status.INVALID_NAME
         if name in self._tables[kind]:
             return Status.DUPLICATE
-        if (status := check_table(kind=kind, df=df)) != Status.OK:
-            return status
+        if not TableDataGuards(kind, df).passes:
+            return Status.INVALID_TABLE
 
         path = self._path(TABLE_DIRS[kind], f"{name}.json")
         self._write_table(path, df)
@@ -115,8 +116,8 @@ class FileStorage(Storage):
     def update_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
         if name not in self._tables[kind]:
             return Status.NOT_FOUND
-        if (status := check_table(kind=kind, df=df)) != Status.OK:
-            return status
+        if not TableDataGuards(kind, df).passes:
+            return Status.INVALID_TABLE
 
         path, _ = self._tables[kind][name]
         self._write_table(path, df)

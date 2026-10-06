@@ -18,6 +18,8 @@ from pulse.domain.guards import (
     TableGuards,
     ExploreGuards,
     RankingGuards,
+    NewTableGuards,
+    TableDataGuards,
     ConnectionGuards,
     first_error,
 )
@@ -95,10 +97,18 @@ class Pulse:
     def table(self, kind: TableKind, name: str) -> pd.DataFrame:
         return self._storage.get_table(kind=kind, name=name)
 
+    def check_add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Clause | None:
+        return first_error(NewTableGuards(kind=kind, name=name.strip(), df=df, existing=self.tables(kind)))
+
     def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
+        self._require(self.check_add_table(kind, name, df))
         return self._storage.add_table(kind=kind, name=name.strip(), df=df)
 
+    def check_update_table(self, kind: TableKind, df: pd.DataFrame) -> Clause | None:
+        return first_error(TableDataGuards(kind=kind, df=df))
+
     def update_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
+        self._require(self.check_update_table(kind, df))
         return self._storage.update_table(kind=kind, name=name, df=df)
 
     def delete_table(self, kind: TableKind, name: str) -> Status:
@@ -117,8 +127,9 @@ class Pulse:
         return first_error(PollGuards(poll))
 
     def save_poll(self, poll: PulseConfig) -> Status:
+        poll = replace(poll, name=poll.name.strip() if poll.name else poll.name)
         self._require(self.check_save(poll))
-        return self._storage.save_poll(replace(poll, name=(poll.name or "").strip()))
+        return self._storage.save_poll(poll)
 
     # running a saved poll
     def check_run(self, name: str | None) -> Clause | None:

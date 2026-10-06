@@ -1,17 +1,18 @@
 import pandas as pd
 import pytest
 
-from fakes import FakeServer, InMemoryStorage
+from fakes import FakeServer
 
 from pulse.bootstrap import bootstrap
 from pulse.application import Blocked
 from pulse.domain.poll import PulseConfig
+from pulse.adapters.file_storage import FileStorage
 
 POLL = PulseConfig(name="p", persona="You are a voter.", question="Who?", answer="I vote", completions="c")
 
 
-def test_use_cases_are_guarded():
-    pulse = bootstrap(storage=InMemoryStorage(), connect=lambda url, token: FakeServer())
+def test_use_cases_are_guarded(tmp_path):
+    pulse = bootstrap(storage=FileStorage(root=tmp_path), connect=lambda url, token: FakeServer())
     pulse.add_table(kind="completions", name="c", df=pd.DataFrame({"A": ["x"], "B": ["y"], "alias": ["x/y"]}))
     pulse.save_poll(POLL)
 

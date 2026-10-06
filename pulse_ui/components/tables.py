@@ -6,7 +6,7 @@ import streamlit as st
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 
 from pulse_ui.session import form, pulse
-from pulse.domain.poll import Status, TableKind, name_error
+from pulse.domain.poll import Status, TableKind
 from pulse_ui.utils.notify import notify
 
 # the form field holding each kind's selected table
@@ -63,15 +63,18 @@ def _create(kind: TableKind, default_columns: list[str] | None = None, column_pl
             columns = default_columns
         else:
             columns_input = st.text_input("Columns (comma-separated)", placeholder=column_placeholder)
-            columns = list(map(str.strip, columns_input.split(",")))
+            columns = list(dict.fromkeys(c.strip() for c in columns_input.split(",") if c.strip()))  # unique, non-empty
         df = pd.DataFrame(columns=columns)
 
     changed = st.data_editor(df, num_rows="dynamic")
 
     if st.button("Save"):
-        _validate_new(name=name, kind=kind, df=changed, columns=columns, has_default_columns=bool(default_columns))
+        df = changed.reset_index(drop=True)
+        if clause := pulse().check_add_table(kind=kind, name=name, df=df):
+            st.error(clause.msg)
+            st.stop()
 
-        status = pulse().add_table(kind=kind, name=name, df=changed.reset_index(drop=True))
+        status = pulse().add_table(kind=kind, name=name, df=df)
         if status == Status.OK:
             notify(f"Created {kind} '{name}'")
             st.rerun()
@@ -84,6 +87,9 @@ def _edit(kind: TableKind, name: str) -> None:
     changed = st.data_editor(pulse().table(kind=kind, name=name), num_rows="dynamic")
 
     if st.button("Save"):
+        if clause := pulse().check_update_table(kind=kind, df=changed):
+            st.error(clause.msg)
+            st.stop()
         if (status := pulse().update_table(kind=kind, name=name, df=changed)) != Status.OK:
             st.error(f"Failed with status: {status.value}")
             st.stop()
@@ -107,31 +113,6 @@ def _read_upload(uploaded_file: UploadedFile) -> pd.DataFrame:
     if uploaded_file.name.endswith(".csv"):
         return pd.read_csv(uploaded_file)
     raise ValueError("Unsupported file type. Use CSV or JSON.")
-
-
-def _validate_new(
-    name: str,
-    kind: TableKind,
-    df: pd.DataFrame,
-    columns: list[str] | None,
-    has_default_columns: bool,
-) -> None:
-    """Stops the dialog with an error if the new table can't be created."""
-    if error := name_error(name.strip()):
-        st.error(error)
-        st.stop()
-
-    if name.strip() in pulse().tables(kind=kind):
-        st.error(f"{kind.capitalize()} '{name}' already exists.")
-        st.stop()
-
-    if not has_default_columns and columns and not any(columns):
-        st.error("Please provide at least one column name.")
-        st.stop()
-
-    if df.empty:
-        st.error("Empty dataframe. Add some rows.")
-        st.stop()
 
 
 @st.dialog("Create persona table", width="large")

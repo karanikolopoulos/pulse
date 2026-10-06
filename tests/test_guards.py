@@ -1,5 +1,7 @@
+import pandas as pd
+
 from pulse.domain.poll import PulseConfig
-from pulse.domain.guards import PollGuards, ExploreGuards, RankingGuards, ConnectionGuards
+from pulse.domain.guards import PollGuards, ExploreGuards, RankingGuards, NewTableGuards, ConnectionGuards
 
 POLL = PulseConfig(persona="You are a voter.", question="Who?", answer="I will vote for", completions="elections")
 TEMPLATE = PulseConfig(**{**vars(POLL), "persona": "You are {{ persona }}."})
@@ -27,3 +29,13 @@ def test_inspector_guards():
 def test_connection_guards():
     assert ConnectionGuards(connected=True, model="m", chat_template=True).passes
     assert not ConnectionGuards(connected=False, model=None, chat_template=False).passes
+
+
+def test_new_table_guards():
+    table = pd.DataFrame({"A": ["x"], "B": ["y"], "alias": ["x/y"]})
+    assert NewTableGuards("completions", "elections", table, existing=[]).passes
+    assert [c.code for c in NewTableGuards("completions", "../x", table, existing=[]).errors][:1] == ["INVALID_NAME"]
+    assert [c.code for c in NewTableGuards("completions", "elections", table, existing=["elections"]).errors] == [
+        "TABLE_EXISTS"
+    ]
+    assert not NewTableGuards("completions", "new", table[["A"]], existing=[]).passes

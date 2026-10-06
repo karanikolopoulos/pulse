@@ -19,6 +19,9 @@ ClauseCode = Literal[
     "INVALID_TEMPLATE",
     "PERSONAS_NOT_FOUND",
     "COMPLETIONS_NOT_FOUND",
+    "INVALID_NAME",
+    "INVALID_TABLE",
+    "TABLE_EXISTS",
 ]
 
 

@@ -120,6 +120,10 @@ def _load() -> None:
 
 def _store(poll: PulseConfig, op: Literal["saved", "updated"]) -> bool:
     """Add or update a poll in storage; a new poll becomes the selected one."""
+    if clause := pulse().check_save(poll):
+        st.toast(clause.msg)
+        return False
+
     status = pulse().save_poll(poll)
     if status != Status.OK:
         st.toast(f"Save failed: {status}")
