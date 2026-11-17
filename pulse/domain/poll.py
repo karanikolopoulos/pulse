@@ -2,7 +2,7 @@
 
 from enum import StrEnum
 from typing import Any, Literal
-from dataclasses import replace, dataclass
+from dataclasses import field, replace, dataclass
 
 from jinja2 import Environment, TemplateError, StrictUndefined, TemplateSyntaxError, meta
 
@@ -25,26 +25,26 @@ class Status(StrEnum):
     INVALID_TABLE = "Invalid table: missing required columns, empty, or with missing values"
 
 
+@dataclass(frozen=True)
+class PollTables:
+    """The tables a poll reads, by name."""
+
+    personas: str | None = None  # fills the persona template, one poll per row
+    completions: str | None = None
+
+
 @dataclass
 class PulseConfig:
-    """Poll configuration, updated by the UI."""
+    """A poll: the chat it asks, and the tables it reads.
 
-    name: str | None = None
-    persona: str | None = None
-    docs: str | None = None  # name of the personas table
+    Equality compares content, not the name: two polls that ask the same are the same poll.
+    """
+
+    name: str | None = field(default=None, compare=False)
+    persona: str | None = None  # system prompt; a template when a personas table fills it
     question: str | None = None
     answer: str | None = None
-    completions: str | None = None  # name of the completions table
-
-    __hash__ = None
-
-    def __eq__(self, other: object) -> bool:
-        """Same poll content, regardless of its name."""
-        attrs = ("persona", "question", "answer", "docs", "completions")
-        if not isinstance(other, PulseConfig):
-            return False
-
-        return all(getattr(self, attr) == getattr(other, attr) for attr in attrs)
+    tables: PollTables = PollTables()
 
 
 # as lm-eval fills a poll's persona for each row of its personas table
@@ -118,7 +118,7 @@ class PulseResults:
     dataset: dict[str, Any]
 
     def __post_init__(self) -> None:
-        self.has_docs = bool(self.docs)
+        self.has_personas = bool(self.personas)
 
     def __repr__(self) -> str:
         return f"PulseResults(model={self.model}, task={self.task})"
@@ -127,8 +127,8 @@ class PulseResults:
         return repr(self)
 
     @property
-    def docs(self) -> dict[str, Any]:
-        return self.dataset.get("docs", {})
+    def personas(self) -> dict[str, Any]:
+        return self.dataset.get("personas", {})
 
     @property
     def completions(self) -> dict[str, Any]:

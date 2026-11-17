@@ -11,6 +11,15 @@ def test_load_and_rank_a_poll(at):
     assert not at.exception
 
 
+def test_form_round_trips_a_saved_poll(at):
+    """fill() and draft_poll() map the same fields: saving a just-loaded poll finds nothing to save."""
+    load(at, "batch")
+    assert at.session_state["PollForm.personas_table"] == "groups"
+
+    at.button(key="save_task").click().run()
+    assert [toast.value for toast in at.toast] == ["No changes to save."]
+
+
 def test_update_a_saved_poll(at, pulse):
     load(at, "single")
     at.text_input(key="PollForm.question").input("Who will you vote for in 2028?").run()

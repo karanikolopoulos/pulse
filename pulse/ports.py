@@ -43,7 +43,7 @@ class PollRunner(Protocol):
     def run_poll(
         self,
         poll: PulseConfig,
-        docs: list[dict[str, Any]] | None,
+        personas: list[dict[str, Any]] | None,
         completions: dict[str, list[str]],
     ) -> list[dict[str, float]]:
         """P(A) - P(B) per completion alias, one dict per persona (a single one without personas)."""

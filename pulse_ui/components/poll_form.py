@@ -7,7 +7,7 @@ import streamlit as st
 from pulse_ui import app
 from pulse_ui.session import form
 from pulse.application import Blocked
-from pulse.domain.poll import PulseConfig
+from pulse.domain.poll import PollTables, PulseConfig
 from pulse_ui.components import tables
 from pulse_ui.utils.tools import Placeholder as ph
 from pulse_ui.utils.notify import notify, attempt
@@ -16,18 +16,23 @@ from pulse_ui.utils.notify import notify, attempt
 def draft_poll() -> PulseConfig:
     """The poll as currently entered in the form."""
     return PulseConfig(
-        name=form.poll_name,
+        name=form.name,
         persona=form.persona,
-        docs=form.selected_persona,
         question=form.question,
         answer=form.answer,
-        completions=form.selected_completions,
+        tables=PollTables(personas=form.personas_table, completions=form.completions_table),
     )
+
+
+def fill(poll: PulseConfig) -> None:
+    """Show `poll` in the form, the inverse of `draft_poll`; only before its widgets render, e.g. in a callback."""
+    form.name, form.persona, form.question, form.answer = poll.name, poll.persona, poll.question, poll.answer
+    form.personas_table, form.completions_table = poll.tables.personas, poll.tables.completions
 
 
 def is_update() -> bool:
     """The form edits the selected, saved poll rather than a new one."""
-    return bool(form.selected_task) and form.poll_name == form.selected_task
+    return bool(form.selected_task) and form.name == form.selected_task
 
 
 def selector() -> None:
@@ -94,25 +99,10 @@ def run() -> None:
     _run(name=form.selected_task)
 
 
-def _reset() -> None:
-    for field in ("poll_name", "persona", "question", "answer", "selected_persona", "selected_completions"):
-        setattr(form, field, None)
-
-
 def _load() -> None:
-    """Fill the form with the selected saved poll."""
-    if not (task_name := form.selected_task):
-        _reset()
-        return
-
-    poll, problems = app.load_poll(task_name)
-    form.poll_name = poll.name
-    form.persona = poll.persona
-    form.question = poll.question
-    form.answer = poll.answer
-    form.selected_persona = poll.docs
-    form.selected_completions = poll.completions
-
+    """Fill the form with the selected saved poll, or clear it."""
+    poll, problems = app.load_poll(form.selected_task) if form.selected_task else (PulseConfig(), [])
+    fill(poll)
     for clause in problems:
         st.toast(clause.msg)
 
@@ -143,7 +133,7 @@ def _create() -> None:
         form.save_error = blocked.clause.msg
         return
 
-    form.saved, form.poll_name, form.selected_task = True, poll.name, poll.name
+    form.saved, form.name, form.selected_task = True, poll.name, poll.name
     notify("Poll saved.")
 
 

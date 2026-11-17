@@ -8,7 +8,7 @@ from streamlit.testing.v1 import AppTest
 
 from pulse.bootstrap import bootstrap
 from pulse.application import Pulse
-from pulse.domain.poll import PulseConfig
+from pulse.domain.poll import PollTables, PulseConfig
 from pulse.adapters.storage import FileStorage
 
 ENTRYPOINT = str(Path(__file__).resolve().parents[2] / "pulse_ui" / "streamlit_app.py")
@@ -35,17 +35,20 @@ def pulse(tmp_path) -> Pulse:
     )
     storage.save_poll(
         PulseConfig(
-            name="single", persona="You are a voter.", question=QUESTION, answer=ANSWER, completions="elections"
+            name="single",
+            persona="You are a voter.",
+            question=QUESTION,
+            answer=ANSWER,
+            tables=PollTables(completions="elections"),
         )
     )
     storage.save_poll(
         PulseConfig(
             name="batch",
             persona="You are {{ persona }}.",
-            docs="groups",
             question=QUESTION,
             answer=ANSWER,
-            completions="elections",
+            tables=PollTables(personas="groups", completions="elections"),
         )
     )
 

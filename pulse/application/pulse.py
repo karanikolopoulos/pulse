@@ -11,7 +11,7 @@ from collections.abc import Callable
 import pandas as pd
 
 from pulse.ports import Storage, ChatModel, ModelServer
-from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults, poll_chat
+from pulse.domain.poll import Status, TableKind, PollTables, PulseConfig, PulseResults, poll_chat
 from pulse.domain.guards import Clause
 from pulse.services.polling import run_poll
 from pulse.services.ranking import MIN_P, V_PCT, Ranker
@@ -65,11 +65,11 @@ class Pulse:
         """The saved poll, with references to missing tables cleared, and what was missing."""
         poll = self._storage.get_poll(name)
         tables = self.validate.tables_of(poll)
-        poll = replace(
-            poll,
-            docs=poll.docs if tables.personas_exist.ok else None,
-            completions=poll.completions if tables.completions_exist.ok else None,
+        found = PollTables(
+            personas=poll.tables.personas if tables.personas_exist.ok else None,
+            completions=poll.tables.completions if tables.completions_exist.ok else None,
         )
+        poll = replace(poll, tables=found)
         return poll, tables.errors
 
     def delete_poll(self, name: str) -> None:
@@ -81,18 +81,12 @@ class Pulse:
     def table(self, kind: TableKind, name: str) -> pd.DataFrame:
         return self._storage.get_table(kind=kind, name=name)
 
-    def check_add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Clause | None:
-        return self.validate.add_table(kind, name.strip(), df)
-
     def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> None:
-        self._require(self.check_add_table(kind, name, df))
+        self._require(self.validate.add_table(kind, name.strip(), df))
         self._stored(self._storage.add_table(kind=kind, name=name.strip(), df=df))
 
-    def check_update_table(self, kind: TableKind, df: pd.DataFrame) -> Clause | None:
-        return self.validate.update_table(kind, df)
-
     def update_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> None:
-        self._require(self.check_update_table(kind, df))
+        self._require(self.validate.update_table(kind, df))
         self._stored(self._storage.update_table(kind=kind, name=name, df=df))
 
     def delete_table(self, kind: TableKind, name: str) -> None:
@@ -137,7 +131,7 @@ class Pulse:
 
     def ranker(self, poll: PulseConfig, v_pct: float = V_PCT, min_p: float = MIN_P) -> Ranker:
         self._require(self.check_ranking(poll))
-        completions = self._storage.get_table(kind="completions", name=poll.completions).to_dict(orient="list")
+        completions = self._storage.get_table(kind="completions", name=poll.tables.completions).to_dict(orient="list")
         ranker = Ranker(
             model=self.model,
             chat=poll_chat(poll),

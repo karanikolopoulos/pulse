@@ -1,6 +1,6 @@
 import pandas as pd
 
-from pulse.domain.poll import PulseConfig
+from pulse.domain.poll import PollTables, PulseConfig
 from pulse.domain.guards import (
     PollGuards,
     ExploreGuards,
@@ -10,7 +10,9 @@ from pulse.domain.guards import (
     ConnectionGuards,
 )
 
-POLL = PulseConfig(persona="You are a voter.", question="Who?", answer="I will vote for", completions="elections")
+POLL = PulseConfig(
+    persona="You are a voter.", question="Who?", answer="I will vote for", tables=PollTables(completions="elections")
+)
 TEMPLATE = PulseConfig(**{**vars(POLL), "persona": "You are {{ persona }}."})
 NO_PERSONA = PulseConfig(**{**vars(POLL), "persona": None})
 

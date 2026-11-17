@@ -10,14 +10,11 @@ from pulse_ui.session import form
 from pulse.domain.poll import TableKind
 from pulse_ui.utils.notify import notify, attempt
 
-# the form field holding each kind's selected table
-FIELD: dict[TableKind, str] = {"personas": "selected_persona", "completions": "selected_completions"}
-
 
 def picker(kind: TableKind) -> None:
     """Select a table of this kind for the poll, or create, edit or delete one."""
     create, edit, delete = _DIALOGS[kind]
-    field = FIELD[kind]
+    field = f"{kind}_table"
 
     st.selectbox(label=f"Select {kind}", options=app.tables(kind=kind), index=None, **form.bind(field))
 
@@ -88,7 +85,7 @@ def _edit(kind: TableKind, name: str) -> None:
 def _delete(kind: TableKind, name: str) -> None:
     st.error(f"Confirm: Delete {kind} '{name}'?")
     if st.button("Confirm") and attempt(app.delete_table, kind=kind, name=name, show=st.error):
-        setattr(form, FIELD[kind], None)
+        setattr(form, f"{kind}_table", None)
         notify(f"Deleted {kind} '{name}'")
         st.rerun()
 

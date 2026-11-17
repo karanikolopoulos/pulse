@@ -112,8 +112,8 @@ def chart_section(summary: PollSummary) -> None:
 
 
 runs = pd.DataFrame(
-    [(r.task, r.model, r.metrics, r.docs, r.completions) for r in app.results()],
-    columns=["task", "model", "metrics", "docs", "choices"],
+    [(r.task, r.model, r.metrics, r.personas, r.completions) for r in app.results()],
+    columns=["task", "model", "metrics", "personas", "choices"],
 )
 
 with st.sidebar:

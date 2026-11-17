@@ -27,7 +27,7 @@ class PollGuards(Guards):
     def placeholder_has_personas(self) -> Clause:
         """A persona template needs a personas table to fill it."""
         return Clause(
-            ok=not has_placeholder(self.poll.persona) or bool(self.poll.docs),
+            ok=not has_placeholder(self.poll.persona) or bool(self.poll.tables.personas),
             code="PLACEHOLDER_WITHOUT_PERSONAS",
             msg="Persona contains placeholder but no file selected.",
         )
@@ -36,7 +36,7 @@ class PollGuards(Guards):
     def personas_have_placeholder(self) -> Clause:
         """A personas table needs a persona template to fill."""
         return Clause(
-            ok=not self.poll.docs or has_placeholder(self.poll.persona),
+            ok=not self.poll.tables.personas or has_placeholder(self.poll.persona),
             code="PERSONAS_WITHOUT_PLACEHOLDER",
             msg="Batch personas selected but no placeholder in prompt.",
         )
@@ -44,7 +44,7 @@ class PollGuards(Guards):
     @property
     def has_completions(self) -> Clause:
         return Clause(
-            ok=bool(self.poll.completions),
+            ok=bool(self.poll.tables.completions),
             code="NO_COMPLETIONS",
             msg="No completions selected.",
         )

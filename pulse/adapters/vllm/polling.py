@@ -5,8 +5,8 @@ from collections.abc import Callable
 
 import datasets
 
-from lm_eval import evaluate
 from lm_eval.api.task import ConfigurableTask
+from lm_eval.evaluator import evaluate  # not lm_eval.evaluate: lazily exported, invisible to type checkers
 from lm_eval.api.instance import Instance
 
 from pulse.domain.poll import PulseConfig
@@ -20,7 +20,7 @@ METRIC = "norm_prob_diff"
 def run_poll(
     lm: VLLMCompletions,
     poll: PulseConfig,
-    docs: list[dict[str, Any]] | None,
+    personas: list[dict[str, Any]] | None,
     completions: dict[str, list[str]],
 ) -> list[dict[str, float]]:
     """P(A) - P(B) per completion alias, one dict per persona (a single one without personas)."""
@@ -32,7 +32,7 @@ def run_poll(
             "description": poll.persona,
             "doc_to_text": poll.question,
             "gen_prefix": poll.answer,
-            "dataset_kwargs": {"docs": docs, "completions": completions},
+            "dataset_kwargs": {"personas": personas, "completions": completions},  # read by custom_dataset
         }
     )
 
@@ -83,11 +83,12 @@ class PulseTask(ConfigurableTask):
         return request_list
 
     def custom_dataset(self, **kwargs) -> dict[str, datasets.Dataset]:
-        docs = kwargs.get("docs")
+        """One row (an lm-eval "doc") per persona, or a single row without personas."""
+        personas = kwargs.get("personas")
         completions = kwargs.get("completions")
 
-        if docs:
-            dataset = datasets.Dataset.from_list(docs)
+        if personas:
+            dataset = datasets.Dataset.from_list(personas)
             dataset = dataset.add_column("choices", [completions] * len(dataset))
             dataset.choices = completions
         else:

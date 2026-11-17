@@ -20,18 +20,20 @@ class TableGuards(Guards):
 
     @property
     def personas_exist(self) -> Clause:
+        name = self.poll.tables.personas
         return Clause(
-            ok=not self.poll.docs or self.poll.docs in self.personas,
+            ok=not name or name in self.personas,
             code="PERSONAS_NOT_FOUND",
-            msg=f"Persona file '{self.poll.docs}' not found.",
+            msg=f"Persona file '{name}' not found.",
         )
 
     @property
     def completions_exist(self) -> Clause:
+        name = self.poll.tables.completions
         return Clause(
-            ok=self.poll.completions in self.completions,
+            ok=name in self.completions,
             code="COMPLETIONS_NOT_FOUND",
-            msg=f"Completions file '{self.poll.completions}' not found.",
+            msg=f"Completions file '{name}' not found.",
         )
 
     def __iter__(self) -> Iterator[Clause]:

@@ -70,10 +70,10 @@ class VLLMModel(ChatModel):
     def run_poll(
         self,
         poll: PulseConfig,
-        docs: list[dict[str, Any]] | None,
+        personas: list[dict[str, Any]] | None,
         completions: dict[str, list[str]],
     ) -> list[dict[str, float]]:
-        return run_poll(lm=self.lm, poll=poll, docs=docs, completions=completions)
+        return run_poll(lm=self.lm, poll=poll, personas=personas, completions=completions)
 
     def _sample(self, chat: Chat, continuations: list[str], logprobs: int) -> list[Prompt]:
         requests = [SampleRequest(context=chat, continuation=continuation) for continuation in continuations]

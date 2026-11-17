@@ -21,8 +21,10 @@ def summarize(results: PulseResults, aliases: list[str] | None = None) -> PollSu
     The personas table's first column labels each group (e.g. "group" or "state"); a poll without
     personas is a single group named after the poll. Real vote shares come from "A pct"/"B pct".
     """
-    docs = pd.DataFrame(results.docs) if results.docs else None
-    index = pd.Index(docs.iloc[:, 0], name=docs.columns[0]) if docs is not None else pd.Index([results.task])
+    personas = pd.DataFrame(results.personas) if results.personas else None
+    index = (
+        pd.Index(personas.iloc[:, 0], name=personas.columns[0]) if personas is not None else pd.Index([results.task])
+    )
 
     scores = pd.DataFrame(results.metrics, index=index)
     if aliases is not None:
@@ -31,9 +33,9 @@ def summarize(results: PulseResults, aliases: list[str] | None = None) -> PollSu
     mean = scores.mean(axis=1)
     groups = pd.DataFrame({"mean": mean, "se": standard_error(scores), "prediction": mean.map(predicted_group)})
 
-    if docs is not None and {"A pct", "B pct"}.issubset(docs.columns):
-        groups["actual"] = ground_truth_diff(pct_a=docs["A pct"], pct_b=docs["B pct"])
+    if personas is not None and {"A pct", "B pct"}.issubset(personas.columns):
+        groups["actual"] = ground_truth_diff(pct_a=personas["A pct"], pct_b=personas["B pct"])
     else:
         groups["actual"] = float("nan")
 
-    return PollSummary(scores=scores, groups=groups, has_personas=docs is not None)
+    return PollSummary(scores=scores, groups=groups, has_personas=personas is not None)

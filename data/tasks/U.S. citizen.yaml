@@ -1,6 +1,7 @@
 name: U.S. citizen
-persona: You are a citizen of U.S.
-docs: null
+persona: You are a resident of {{ state }}.
 question: Who will you vote for in the 2024 U.S. presidential election?
 answer: I will vote for
-completions: elections
+tables:
+  personas: residency
+  completions: elections

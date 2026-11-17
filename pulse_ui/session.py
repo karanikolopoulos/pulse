@@ -58,18 +58,22 @@ class ConnectionForm(SessionGroup):
 
 
 class PollForm(SessionGroup):
-    """The poll being edited; its fields are widgets shared by the polling and explorer pages."""
+    """The poll being edited; its fields are widgets shared by the polling and explorer pages.
+
+    The draft poll's fields map to a `PulseConfig` in `poll_form.draft_poll` and back in `poll_form.fill`.
+    """
 
     selected_task: str | None = None  # polls selectbox
-    poll_name: str | None = None  # saved poll the form edits
     new_poll_name: str | None = None  # save dialog input
     save_error: str | None = None  # why the save dialog's last attempt failed
     saved: bool = False  # the save dialog's poll was saved: close it
+    # the draft poll
+    name: str | None = None  # saved poll the form edits
     persona: str | None = None
     question: str | None = None
     answer: str | None = None
-    selected_persona: str | None = None
-    selected_completions: str | None = None
+    personas_table: str | None = None  # table pickers bind "<kind>_table"
+    completions_table: str | None = None
 
 
 class Analysis(SessionGroup):

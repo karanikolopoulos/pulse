@@ -5,10 +5,12 @@ from fakes import FakeServer
 
 from pulse.bootstrap import bootstrap
 from pulse.application import Blocked
-from pulse.domain.poll import PulseConfig
+from pulse.domain.poll import PollTables, PulseConfig
 from pulse.adapters.storage import FileStorage
 
-POLL = PulseConfig(name="p", persona="You are a voter.", question="Who?", answer="I vote", completions="c")
+POLL = PulseConfig(
+    name="p", persona="You are a voter.", question="Who?", answer="I vote", tables=PollTables(completions="c")
+)
 
 
 def test_use_cases_are_guarded(tmp_path):

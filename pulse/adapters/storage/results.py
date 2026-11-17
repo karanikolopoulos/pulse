@@ -23,7 +23,7 @@ class ResultRepository:
                 task=data["task"],
                 model=data["model"],
                 metrics=data["metrics"],
-                dataset={"docs": data.get("docs", {}), "completions": data.get("completions", {})},
+                dataset={"personas": data.get("personas", {}), "completions": data.get("completions", {})},
             )
 
     def all(self) -> list[PulseResults]:
@@ -36,7 +36,7 @@ class ResultRepository:
         payload = {
             "task": results.task,
             "model": results.model,
-            "docs": results.docs,
+            "personas": results.personas,
             "completions": results.completions,
             "metrics": results.metrics,
         }

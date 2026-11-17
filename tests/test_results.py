@@ -10,7 +10,7 @@ def test_summarize_per_persona_group():
         model="m",
         metrics=[{"x": 0.2, "y": 0.6}, {"x": -0.5, "y": -0.1}],
         dataset={
-            "docs": [
+            "personas": [
                 {"group": "Men", "persona": "a man", "A pct": 0.4, "B pct": 0.6},
                 {"group": "Women", "persona": "a woman", "A pct": 0.6, "B pct": 0.4},
             ],

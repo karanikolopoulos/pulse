@@ -1,12 +1,22 @@
-"""Polls, one YAML file each under tasks/."""
+"""Polls, one YAML file each under tasks/.
+
+The file layout is this adapter's own, mapped to and from `PulseConfig` explicitly:
+
+    name: U.S. demographics
+    persona: You are {{ persona }}.
+    question: Who will you vote for?
+    answer: I will vote for
+    tables:
+      personas: demographics
+      completions: elections
+"""
 
 from copy import copy
-from typing import Final
-from dataclasses import asdict
+from typing import Any, Final
 
 import yaml
 
-from pulse.domain.poll import Status, PulseConfig
+from pulse.domain.poll import Status, PollTables, PulseConfig
 from pulse.domain.guards import NameGuards
 from pulse.adapters.storage.files import Files
 
@@ -20,7 +30,7 @@ class PollRepository:
         self.files = files
         self._polls: dict[str, PulseConfig] = {}
         for path in files.glob(FOLDER, "*.yaml"):
-            poll = PulseConfig(**yaml.safe_load(files.read(path)))
+            poll = from_record(yaml.safe_load(files.read(path)))
             self._polls[poll.name] = poll
 
     def names(self) -> list[str]:
@@ -36,7 +46,7 @@ class PollRepository:
         if any(poll == saved for saved in self._polls.values()):
             return Status.DUPLICATE_POLL
 
-        text = yaml.safe_dump(asdict(poll), sort_keys=False, allow_unicode=True)
+        text = yaml.safe_dump(to_record(poll), sort_keys=False, allow_unicode=True)
         self.files.write(self._path(poll.name), text)
         self._polls[poll.name] = copy(poll)
         return Status.OK
@@ -51,3 +61,24 @@ class PollRepository:
 
     def _path(self, name: str) -> str:
         return self.files.path(FOLDER, f"{name}.yaml")
+
+
+def to_record(poll: PulseConfig) -> dict[str, Any]:
+    return {
+        "name": poll.name,
+        "persona": poll.persona,
+        "question": poll.question,
+        "answer": poll.answer,
+        "tables": {"personas": poll.tables.personas, "completions": poll.tables.completions},
+    }
+
+
+def from_record(record: dict[str, Any]) -> PulseConfig:
+    tables = record.get("tables") or {}
+    return PulseConfig(
+        name=record.get("name"),
+        persona=record.get("persona"),
+        question=record.get("question"),
+        answer=record.get("answer"),
+        tables=PollTables(personas=tables.get("personas"), completions=tables.get("completions")),
+    )

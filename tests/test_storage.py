@@ -1,11 +1,21 @@
 import pandas as pd
 import pytest
 
-from pulse.domain.poll import Status, PulseConfig
+from pulse.domain.poll import Status, PollTables, PulseConfig
 from pulse.adapters.storage import FileStorage
 
 COMPLETIONS = pd.DataFrame({"A": ["Biden"], "B": ["Trump"], "alias": ["lastname"]})
-POLL = PulseConfig(name="poll", persona="You are a voter.", question="Who?", answer="I vote", completions="c")
+POLL = PulseConfig(
+    name="poll", persona="You are a voter.", question="Who?", answer="I vote", tables=PollTables(completions="c")
+)
+# every field set, so a field the YAML mapping misses fails the round trip
+FULL = PulseConfig(
+    name="full",
+    persona="You are {{ persona }}.",
+    question="Who?",
+    answer="I vote",
+    tables=PollTables(personas="p", completions="c"),
+)
 
 
 @pytest.fixture
@@ -24,3 +34,10 @@ def test_storage_contract(storage):
     assert storage.get_poll("poll") == POLL
     assert storage.delete_poll("poll") == Status.OK
     assert storage.poll_names() == []
+
+
+def test_poll_round_trips_through_yaml(tmp_path):
+    FileStorage(root=tmp_path).save_poll(FULL)
+    loaded = FileStorage(root=tmp_path).get_poll("full")  # a new instance reads the file
+
+    assert (loaded, loaded.name) == (FULL, FULL.name)
