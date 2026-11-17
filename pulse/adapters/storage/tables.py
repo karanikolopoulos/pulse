@@ -1,4 +1,4 @@
-"""Personas or completions tables, one JSON or CSV file each under docs/<kind>/."""
+"""Personas or completions tables, one JSON or CSV file each under tables/<kind>/."""
 
 import logging
 
@@ -13,8 +13,8 @@ from pulse.adapters.storage.files import Files, stem
 _LOGGER: Final = logging.getLogger(__name__)
 
 FOLDERS: Final[dict[TableKind, str]] = {
-    "personas": "docs/personas",
-    "completions": "docs/completions",
+    "personas": "tables/personas",
+    "completions": "tables/completions",
 }
 
 

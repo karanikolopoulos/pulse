@@ -2,8 +2,8 @@
 
 Layout under the root:
     tasks/<poll>.yaml
-    docs/personas/<name>.json|csv
-    docs/completions/<name>.json|csv
+    tables/personas/<name>.json|csv
+    tables/completions/<name>.json|csv
     results/<poll>-<model>.json
 """
 
