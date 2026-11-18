@@ -5,6 +5,8 @@ import time
 import pandas as pd
 import streamlit as st
 
+from streamlit.delta_generator import DeltaGenerator
+
 from pulse_ui import app
 from pulse_ui.session import analysis
 from pulse.application import Ranker
@@ -42,18 +44,23 @@ def _rank() -> None:
 def _with_progress(ranker: Ranker, delay: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame]:
     pbar = st.progress(0, text="")
     _step(pbar, value=0.0, text="Ranking completions.", delay=delay)
+
     _step(pbar, value=0.2, text="Scoring completions.", delay=delay)
     _ = ranker.sequences  # trigger cached property
+
     _step(pbar, value=0.5, text="Calculating elbows.", delay=delay)
     _ = ranker.elbows  # trigger cached property
+
     _step(pbar, value=0.8, text="Gathering metrics.", delay=delay)
-    rankings = ranker.rankings  # trigger cached property
+    rankings = ranker.rankings
+
     _step(pbar, value=1.0, text="Rankings complete.", delay=delay)
     pbar.empty()
+
     return rankings
 
 
-def _step(p_bar, value: float, text: str, delay: float = 0.0) -> None:
+def _step(p_bar: DeltaGenerator, value: float, text: str, delay: float = 0.0) -> None:
     p_bar.progress(value=value, text=text)
     time.sleep(delay)
 
