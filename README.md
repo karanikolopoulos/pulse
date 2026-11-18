@@ -9,8 +9,8 @@ PULSE is built with [vLLM](https://github.com/vllm-project/vllm), [lm-eval](http
 uv sync
 
 # serve a model (separate environment with vLLM installed)
-# max_logprobs in the config sets how many tokens PULSE can rank
-vllm serve --config data/model/llama_3_1_8b_it.yaml
+# --max-logprobs -1 lets PULSE rank tokens over the whole vocabulary
+vllm serve meta-llama/Llama-3.1-8B-Instruct --max-logprobs -1
 
 # open PULSE at http://localhost:8501 and enter the vLLM server URL (http://localhost:8000) in the sidebar
 uv run pulse
