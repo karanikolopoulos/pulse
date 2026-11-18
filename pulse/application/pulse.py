@@ -37,14 +37,9 @@ class Pulse:
         self.validate = Validator(storage, self._connection)
 
     # connection
-    def connect(self, url: str, token: str | None = None) -> None:
-        self._connection.connect(url, token)
-
+    @property
     def models(self) -> list[str]:
-        return self._connection.models()
-
-    def use_model(self, model: str) -> ChatModel:
-        return self._connection.use_model(model)
+        return self._connection.models
 
     @property
     def model(self) -> ChatModel | None:
@@ -53,6 +48,12 @@ class Pulse:
     @property
     def is_connected(self) -> bool:
         return self._connection.is_connected
+
+    def connect(self, url: str, token: str | None = None) -> None:
+        self._connection.connect(url, token)
+
+    def use_model(self, model: str) -> ChatModel:
+        return self._connection.use_model(model)
 
     def check_connection(self) -> Clause | None:
         return self.validate.connection()

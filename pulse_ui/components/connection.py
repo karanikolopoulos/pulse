@@ -17,7 +17,7 @@ def show() -> None:
     if app.is_connected:
         if connection.credentials:
             st.caption(f"Connected to {connection.credentials['base_url']}")
-        models = app.models()
+        models = app.models
         st.selectbox(
             label="Select a model",
             options=models,

@@ -20,9 +20,11 @@ def test_use_cases_are_guarded(tmp_path):
 
     with pytest.raises(Blocked):
         pulse.run_poll("p")  # not connected yet
+    with pytest.raises(ConnectionError):
+        pulse.use_model("fake")
 
     pulse.connect("http://server")
-    pulse.use_model(pulse.models()[0])
+    pulse.use_model(pulse.models[0])
 
     assert pulse.run_poll("p").metrics == [{"x/y": 0.5}]
     assert len(pulse.results()) == 1
