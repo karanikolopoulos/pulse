@@ -54,11 +54,11 @@ def _escape_dollar(label):
 
 
 def results_section(task: str, model: str) -> None:
-    if clause := app.check_summarize(results_view.columns):
+    if clause := app.results.check_summarize(results_view.columns):
         st.info(clause.msg)
         return
 
-    chart_summary = app.summarize(task=task, model=model, aliases=results_view.columns)
+    chart_summary = app.results.summarize(task=task, model=model, aliases=results_view.columns)
     summary = replace(  # the markdown tables need `$` escaped; the chart does not
         chart_summary,
         scores=chart_summary.scores.rename(index=_escape_dollar),
@@ -112,7 +112,7 @@ def chart_section(summary: PollSummary) -> None:
 
 
 runs = pd.DataFrame(
-    [(r.task, r.model, r.metrics, r.personas, r.completions) for r in app.results()],
+    [(r.task, r.model, r.metrics, r.personas, r.completions) for r in app.results.saved()],
     columns=["task", "model", "metrics", "personas", "choices"],
 )
 

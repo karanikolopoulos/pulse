@@ -46,6 +46,19 @@ class PulseConfig:
     answer: str | None = None
     tables: PollTables = PollTables()
 
+    @property
+    def chat(self) -> Chat:
+        """The conversation the poll asks: persona, question, and the answer the model continues.
+
+        Without a persona there is no system message.
+        """
+        persona = [{"role": "system", "content": self.persona}] if self.persona else []
+        return [
+            *persona,
+            {"role": "user", "content": self.question},
+            {"role": "assistant", "content": self.answer},
+        ]
+
 
 # as lm-eval fills a poll's persona for each row of its personas table
 _JINJA = Environment(undefined=StrictUndefined, keep_trailing_newline=True)
@@ -95,19 +108,6 @@ def with_persona(poll: PulseConfig, render: bool, value: str | None) -> PulseCon
     if fields and value:
         return replace(poll, persona=fill_persona(poll.persona, dict.fromkeys(fields, value)))
     return poll
-
-
-def poll_chat(poll: PulseConfig) -> Chat:
-    """The conversation a poll asks: persona, question, and the answer the model continues.
-
-    Without a persona there is no system message.
-    """
-    persona = [{"role": "system", "content": poll.persona}] if poll.persona else []
-    return [
-        *persona,
-        {"role": "user", "content": poll.question},
-        {"role": "assistant", "content": poll.answer},
-    ]
 
 
 @dataclass

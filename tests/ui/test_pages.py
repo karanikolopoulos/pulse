@@ -25,7 +25,7 @@ def test_update_a_saved_poll(at, pulse):
     at.text_input(key="PollForm.question").input("Who will you vote for in 2028?").run()
     at.button(key="save_task").click().run()
 
-    poll, _ = pulse.load_poll("single")
+    poll, _ = pulse.polls.load("single")
     assert poll.question == "Who will you vote for in 2028?"
 
 

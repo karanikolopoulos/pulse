@@ -33,12 +33,12 @@ def show() -> None:
 
 def _rank() -> None:
     poll = inspected_poll()
-    if clause := app.check_ranking(poll):
+    if clause := app.inspection.check_ranking(poll):
         analysis.rankings = None
         st.warning(clause.msg)
         return
 
-    analysis.rankings = _with_progress(ranker=app.ranker(poll))
+    analysis.rankings = _with_progress(ranker=app.inspection.ranker(poll))
 
 
 def _with_progress(ranker: Ranker, delay: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame]:

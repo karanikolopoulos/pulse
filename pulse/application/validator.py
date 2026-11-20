@@ -12,9 +12,7 @@ from pulse.domain.guards import (
     RankingGuards,
     SummaryGuards,
     NewTableGuards,
-    ConnectionState,
     TableDataGuards,
-    ConnectionGuards,
     UnsavedChangesGuards,
 )
 from pulse.application.connection import ModelConnection
@@ -25,9 +23,6 @@ class Validator:
         self._storage = storage
         self._connection = connection
 
-    def connection(self) -> Clause | None:
-        return ConnectionGuards(self._connection_state()).first_error
-
     def save(self, poll: PulseConfig) -> Clause | None:
         """Includes "no changes" when the poll overwrites a saved one with the same content."""
         return SaveGuards(poll, saved=self._saved(poll.name)).first_error
@@ -37,13 +32,13 @@ class Validator:
         return UnsavedChangesGuards(draft, saved=self._saved(name)).first_warning
 
     def run(self, name: str | None) -> Clause | None:
-        return RunGuards(self._connection_state(), poll=self._saved(name), stored=self._stored()).first_error
+        return RunGuards(self._connection.state, poll=self._saved(name), stored=self._stored()).first_error
 
     def rank(self, poll: PulseConfig) -> Clause | None:
-        return RankingGuards(self._connection_state(), poll, stored=self._stored()).first_error
+        return RankingGuards(self._connection.state, poll, stored=self._stored()).first_error
 
     def explore(self, poll: PulseConfig) -> Clause | None:
-        return ExploreGuards(self._connection_state(), poll).first_error
+        return ExploreGuards(self._connection.state, poll).first_error
 
     def summarize(self, aliases: list[str] | None) -> Clause | None:
         return SummaryGuards(aliases).first_error
@@ -61,14 +56,6 @@ class Validator:
         return guards.found, guards.errors
 
     # the facts the guards check
-    def _connection_state(self) -> ConnectionState:
-        model = self._connection.model
-        return ConnectionState(
-            connected=self._connection.is_connected,
-            model=model.model if model else None,
-            chat_template=model is not None and model.has_chat_template,
-        )
-
     def _saved(self, name: str | None) -> PulseConfig | None:
         """The saved poll with this name, if any."""
         return self._storage.get_poll(name) if name in self._storage.poll_names() else None

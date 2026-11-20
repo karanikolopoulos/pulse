@@ -1,9 +1,9 @@
-from pulse.domain.poll import PulseConfig, poll_chat, fill_persona, with_persona
+from pulse.domain.poll import PulseConfig, fill_persona, with_persona
 from pulse.adapters.vllm.completions import merge_system_message
 
 
 def test_merge_system_message_does_not_modify_input():
-    chat = poll_chat(PulseConfig(persona="You are a voter.", question="Who?", answer="I will vote for"))
+    chat = PulseConfig(persona="You are a voter.", question="Who?", answer="I will vote for").chat
     original = [dict(message) for message in chat]
 
     merged = merge_system_message(chat)
@@ -12,8 +12,8 @@ def test_merge_system_message_does_not_modify_input():
     assert [message["role"] for message in merged] == ["user", "assistant"]
 
 
-def test_poll_chat_without_a_persona_has_no_system_message():
-    chat = poll_chat(PulseConfig(question="Who?", answer="I will vote for"))
+def test_chat_without_a_persona_has_no_system_message():
+    chat = PulseConfig(question="Who?", answer="I will vote for").chat
     assert [message["role"] for message in chat] == ["user", "assistant"]
 
 

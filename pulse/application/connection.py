@@ -3,6 +3,7 @@
 from collections.abc import Callable
 
 from pulse.ports import ChatModel, ModelServer
+from pulse.domain.guards import Clause, ConnectionState, ConnectionGuards
 
 
 class ModelConnection:
@@ -21,6 +22,17 @@ class ModelConnection:
     @property
     def is_connected(self) -> bool:
         return self._server is not None
+
+    @property
+    def state(self) -> ConnectionState:
+        return ConnectionState(
+            connected=self.is_connected,
+            model=self.model.model if self.model else None,
+            chat_template=self.model is not None and self.model.has_chat_template,
+        )
+
+    def check(self) -> Clause | None:
+        return ConnectionGuards(self.state).first_error
 
     def connect(self, url: str, token: str | None = None) -> None:
         """Raises ConnectionError if the server doesn't answer. Reconnect to see newly served models."""

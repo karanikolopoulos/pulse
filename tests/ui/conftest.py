@@ -53,9 +53,9 @@ def pulse(tmp_path) -> Pulse:
     )
 
     app = bootstrap(storage=storage, connect=lambda url, token: FakeServer())
-    app.connect("http://fake")
-    app.use_model("fake")
-    app.run_poll("batch")
+    app.connection.connect("http://fake")
+    app.connection.use_model("fake")
+    app.polls.run("batch")
     return app
 
 
