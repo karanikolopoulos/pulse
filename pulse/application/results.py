@@ -1,7 +1,7 @@
 from pulse.ports import Storage
 from pulse.domain.poll import PulseResults
 from pulse.domain.guards import Clause
-from pulse.services.results import PollSummary, summarize
+from pulse.services.results import PollSummary
 from pulse.application.blocked import require
 from pulse.application.validator import Validator
 
@@ -21,4 +21,4 @@ class Results:
         """The saved run of `task` with `model`, summarized per persona group."""
         require(self.check_summarize(aliases))
         results = next(r for r in self.saved() if r.task == task and r.model == model)
-        return summarize(results, aliases=aliases)
+        return PollSummary.from_results(results, aliases=aliases)

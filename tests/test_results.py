@@ -1,7 +1,7 @@
 import pytest
 
 from pulse.domain.poll import PulseResults
-from pulse.services.results import summarize
+from pulse.services.results import PollSummary
 
 
 def test_summarize_per_persona_group():
@@ -18,7 +18,7 @@ def test_summarize_per_persona_group():
         },
     )
 
-    groups = summarize(results).groups
+    groups = PollSummary.from_results(results).groups
 
     assert groups["mean"].tolist() == pytest.approx([0.4, -0.3])
     assert groups["se"].tolist() == pytest.approx([0.2, 0.2])  # sample std of 2 values / sqrt(2)

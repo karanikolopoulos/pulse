@@ -3,7 +3,7 @@
 import streamlit as st
 
 from pulse_ui.session import analysis
-from pulse.domain.poll import PulseConfig, with_persona
+from pulse.domain.poll import PulseConfig
 from pulse_ui.components.poll_form import draft_poll
 
 
@@ -24,4 +24,4 @@ def controls() -> None:
 
 def inspected_poll() -> PulseConfig:
     """The form's poll with the persona the controls choose."""
-    return with_persona(draft_poll(), render=analysis.render_persona, value=analysis.persona_value)
+    return draft_poll().with_persona(render=analysis.render_persona, value=analysis.persona_value)

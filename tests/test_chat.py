@@ -1,4 +1,4 @@
-from pulse.domain.poll import PulseConfig, fill_persona, with_persona
+from pulse.domain.poll import PulseConfig, fill_persona
 from pulse.adapters.vllm.completions import merge_system_message
 
 
@@ -23,5 +23,5 @@ def test_fill_persona_from_a_table_row():
 
 def test_with_persona():
     poll = PulseConfig(persona="You are {{ persona }}.", question="Who?", answer="I will vote for")
-    assert with_persona(poll, render=False, value="a farmer").persona is None
-    assert with_persona(poll, render=True, value="a farmer").persona == "You are a farmer."
+    assert poll.with_persona(render=False, value="a farmer").persona is None
+    assert poll.with_persona(render=True, value="a farmer").persona == "You are a farmer."

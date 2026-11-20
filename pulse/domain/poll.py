@@ -1,7 +1,7 @@
 """Polls, their inputs and results, independent of where they are stored."""
 
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Any, Self, Literal
 from dataclasses import field, replace, dataclass
 
 from jinja2 import Environment, TemplateError, StrictUndefined, TemplateSyntaxError, meta
@@ -59,6 +59,19 @@ class PulseConfig:
             {"role": "assistant", "content": self.answer},
         ]
 
+    def with_persona(self, render: bool, value: str | None) -> Self:
+        """The poll as the inspectors send it: no persona unless rendered, and a template filled with `value`.
+
+        A plain persona is kept as is; a template without a value stays unfilled, and the guards report it.
+        """
+        if not render:
+            return replace(self, persona=None)
+
+        fields = template_fields(self.persona)
+        if fields and value:
+            return replace(self, persona=fill_persona(self.persona, dict.fromkeys(fields, value)))
+        return self
+
 
 # as lm-eval fills a poll's persona for each row of its personas table
 _JINJA = Environment(undefined=StrictUndefined, keep_trailing_newline=True)
@@ -94,20 +107,6 @@ def fill_persona(template: str, row: dict[str, Any]) -> str:
         return _JINJA.from_string(template).render(**row)
     except TemplateError:
         return template
-
-
-def with_persona(poll: PulseConfig, render: bool, value: str | None) -> PulseConfig:
-    """The poll as the inspectors send it: no persona unless rendered, and a template filled with `value`.
-
-    A plain persona is kept as is; a template without a value stays unfilled, and the guards report it.
-    """
-    if not render:
-        return replace(poll, persona=None)
-
-    fields = template_fields(poll.persona)
-    if fields and value:
-        return replace(poll, persona=fill_persona(poll.persona, dict.fromkeys(fields, value)))
-    return poll
 
 
 @dataclass
