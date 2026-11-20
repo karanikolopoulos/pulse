@@ -2,12 +2,16 @@ import pandas as pd
 
 from pulse.domain.poll import PollTables, PulseConfig
 from pulse.domain.guards import (
+    RunGuards,
     PollGuards,
+    SaveGuards,
+    StoredTables,
     ExploreGuards,
     RankingGuards,
     NewTableGuards,
-    SavedPollGuards,
+    ConnectionState,
     ConnectionGuards,
+    UnsavedChangesGuards,
 )
 
 POLL = PulseConfig(
@@ -15,6 +19,9 @@ POLL = PulseConfig(
 )
 TEMPLATE = PulseConfig(**{**vars(POLL), "persona": "You are {{ persona }}."})
 NO_PERSONA = PulseConfig(**{**vars(POLL), "persona": None})
+
+CONNECTED = ConnectionState(connected=True, model="m", chat_template=True)
+STORED = StoredTables(personas=[], completions=["elections"])
 
 
 def test_poll_guards():
@@ -24,20 +31,26 @@ def test_poll_guards():
 
 def test_broken_template_is_reported_not_raised():
     broken = PulseConfig(**{**vars(POLL), "persona": "You are {{ persona"})
-    for guards in (PollGuards, ExploreGuards, RankingGuards):
-        assert [clause.code for clause in guards(broken).errors] == ["INVALID_TEMPLATE"]
+    for guards in (PollGuards(broken), ExploreGuards(CONNECTED, broken), RankingGuards(CONNECTED, broken, STORED)):
+        assert [clause.code for clause in guards.errors] == ["INVALID_TEMPLATE"]
 
 
 def test_inspector_guards():
-    assert not ExploreGuards(TEMPLATE).passes
-    assert not RankingGuards(TEMPLATE).passes
-    assert ExploreGuards(NO_PERSONA).passes
-    assert RankingGuards(NO_PERSONA).passes  # the no-persona baseline
+    assert not ExploreGuards(CONNECTED, TEMPLATE).passes
+    assert not RankingGuards(CONNECTED, TEMPLATE, STORED).passes
+    assert ExploreGuards(CONNECTED, NO_PERSONA).passes
+    assert RankingGuards(CONNECTED, NO_PERSONA, STORED).passes  # the no-persona baseline
 
 
 def test_connection_guards():
-    assert ConnectionGuards(connected=True, model="m", chat_template=True).passes
-    assert not ConnectionGuards(connected=False, model=None, chat_template=False).passes
+    assert ConnectionGuards(CONNECTED).passes
+    assert not ConnectionGuards(ConnectionState(connected=False, model=None, chat_template=False)).passes
+
+
+def test_run_guards():
+    assert RunGuards(CONNECTED, POLL, STORED).passes
+    assert RunGuards(CONNECTED, None, STORED).first_error.code == "NO_POLL_SELECTED"
+    assert RunGuards(CONNECTED, POLL, StoredTables([], [])).first_error.code == "COMPLETIONS_NOT_FOUND"
 
 
 def test_new_table_guards():
@@ -51,8 +64,10 @@ def test_new_table_guards():
     assert not NewTableGuards("completions", "Elections", table, existing=["elections"]).passes
 
 
-def test_saved_poll_guards():
+def test_save_guards():
     edited = PulseConfig(**{**vars(POLL), "question": "Who now?"})
-    assert [c.code for c in SavedPollGuards(POLL, POLL).errors] == ["NO_CHANGES"]
-    assert SavedPollGuards(edited, POLL).passes
-    assert not SavedPollGuards(edited, POLL).in_sync.ok
+    assert SaveGuards(POLL, saved=None).passes
+    assert [c.code for c in SaveGuards(POLL, saved=POLL).errors] == ["NO_CHANGES"]
+    assert SaveGuards(edited, saved=POLL).passes
+    assert UnsavedChangesGuards(edited, saved=POLL).first_warning.code == "UNSAVED_CHANGES"
+    assert UnsavedChangesGuards(edited, saved=None).first_warning is None

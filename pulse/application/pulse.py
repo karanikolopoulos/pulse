@@ -1,17 +1,10 @@
-"""The facade: PULSE's use cases for one session.
-
-Each use case has a check, which returns the first failing guard for the UI to show, and an action,
-which runs the same check and raises `Blocked` if it fails. The checks live in `Validator`.
-A write that storage refuses (e.g. a table another session deleted) raises `Blocked` too; actions return no `Status`.
-"""
-
 from dataclasses import replace
 from collections.abc import Callable
 
 import pandas as pd
 
 from pulse.ports import Storage, ChatModel, ModelServer
-from pulse.domain.poll import Status, TableKind, PollTables, PulseConfig, PulseResults, poll_chat
+from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults, poll_chat
 from pulse.domain.guards import Clause
 from pulse.services.polling import run_poll
 from pulse.services.ranking import MIN_P, V_PCT, Ranker
@@ -65,13 +58,8 @@ class Pulse:
     def load_poll(self, name: str) -> tuple[PulseConfig, list[Clause]]:
         """The saved poll, with references to missing tables cleared, and what was missing."""
         poll = self._storage.get_poll(name)
-        tables = self.validate.tables_of(poll)
-        found = PollTables(
-            personas=poll.tables.personas if tables.personas_exist.ok else None,
-            completions=poll.tables.completions if tables.completions_exist.ok else None,
-        )
-        poll = replace(poll, tables=found)
-        return poll, tables.errors
+        found, missing = self.validate.existing_tables(poll)
+        return replace(poll, tables=found), missing
 
     def delete_poll(self, name: str) -> None:
         self._stored(self._storage.delete_poll(name))
@@ -162,4 +150,10 @@ class Pulse:
     def _stored(status: Status) -> None:
         """Storage refused a write the guards allowed, e.g. a poll with another poll's content."""
         if status != Status.OK:
-            raise Blocked(Clause(ok=False, code="STORAGE_REFUSED", msg=status.value))
+            raise Blocked(
+                Clause(
+                    ok=False,
+                    code="STORAGE_REFUSED",
+                    msg=status.value,
+                )
+            )

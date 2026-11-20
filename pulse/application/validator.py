@@ -1,25 +1,21 @@
-"""Evaluates the domain guards against the current state: the session's connection and what storage holds now.
-
-The only application module that knows the guards; each method returns the first failing clause, or None.
-"""
-
 import pandas as pd
 
 from pulse.ports import Storage
-from pulse.domain.poll import TableKind, PulseConfig
+from pulse.domain.poll import TableKind, PollTables, PulseConfig
 from pulse.domain.guards import (
     Clause,
     RunGuards,
-    PollGuards,
+    SaveGuards,
     TableGuards,
+    StoredTables,
     ExploreGuards,
     RankingGuards,
     SummaryGuards,
     NewTableGuards,
-    SavedPollGuards,
+    ConnectionState,
     TableDataGuards,
     ConnectionGuards,
-    first_error,
+    UnsavedChangesGuards,
 )
 from pulse.application.connection import ModelConnection
 
@@ -30,56 +26,55 @@ class Validator:
         self._connection = connection
 
     def connection(self) -> Clause | None:
-        return first_error(self._connection_guards())
+        return ConnectionGuards(self._connection_state()).first_error
 
     def save(self, poll: PulseConfig) -> Clause | None:
         """Includes "no changes" when the poll overwrites a saved one with the same content."""
-        groups = [PollGuards(poll)]
-        if poll.name in self._storage.poll_names():
-            groups.append(SavedPollGuards(poll, self._storage.get_poll(poll.name)))
-        return first_error(*groups)
+        return SaveGuards(poll, saved=self._saved(poll.name)).first_error
 
     def unsaved_changes(self, name: str, draft: PulseConfig) -> Clause | None:
         """A warning, not a block: running uses the saved poll, not the form."""
-        if name not in self._storage.poll_names():
-            return None
-        clause = SavedPollGuards(draft, self._storage.get_poll(name)).in_sync
-        return None if clause.ok else clause
-
-    def summarize(self, aliases: list[str] | None) -> Clause | None:
-        return first_error(SummaryGuards(aliases))
+        return UnsavedChangesGuards(draft, saved=self._saved(name)).first_warning
 
     def run(self, name: str | None) -> Clause | None:
-        saved = name in self._storage.poll_names()
-        poll = self._storage.get_poll(name) if saved else PulseConfig()
-        selected = RunGuards(poll, selected_poll=name if saved else None)
-        return first_error(self._connection_guards(), selected, self.tables_of(poll))
+        return RunGuards(self._connection_state(), poll=self._saved(name), stored=self._stored()).first_error
 
     def rank(self, poll: PulseConfig) -> Clause | None:
-        return first_error(self._connection_guards(), RankingGuards(poll), [self.tables_of(poll).completions_exist])
+        return RankingGuards(self._connection_state(), poll, stored=self._stored()).first_error
 
     def explore(self, poll: PulseConfig) -> Clause | None:
-        return first_error(self._connection_guards(), ExploreGuards(poll))
+        return ExploreGuards(self._connection_state(), poll).first_error
+
+    def summarize(self, aliases: list[str] | None) -> Clause | None:
+        return SummaryGuards(aliases).first_error
 
     def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Clause | None:
         existing = self._storage.table_names(kind=kind)
-        return first_error(NewTableGuards(kind=kind, name=name, df=df, existing=existing))
+        return NewTableGuards(kind=kind, name=name, df=df, existing=existing).first_error
 
     def update_table(self, kind: TableKind, df: pd.DataFrame) -> Clause | None:
-        return first_error(TableDataGuards(kind=kind, df=df))
+        return TableDataGuards(kind=kind, df=df).first_error
 
-    def tables_of(self, poll: PulseConfig) -> TableGuards:
-        """The poll's tables exist now: another session may have deleted them since it was loaded."""
-        return TableGuards(
-            poll=poll,
-            personas=self._storage.table_names(kind="personas"),
-            completions=self._storage.table_names(kind="completions"),
-        )
+    def existing_tables(self, poll: PulseConfig) -> tuple[PollTables, list[Clause]]:
+        """The poll's tables that exist now, and why the others don't: another session may have deleted them."""
+        guards = TableGuards(poll, self._stored())
+        return guards.found, guards.errors
 
-    def _connection_guards(self) -> ConnectionGuards:
+    # the facts the guards check
+    def _connection_state(self) -> ConnectionState:
         model = self._connection.model
-        return ConnectionGuards(
+        return ConnectionState(
             connected=self._connection.is_connected,
             model=model.model if model else None,
             chat_template=model is not None and model.has_chat_template,
+        )
+
+    def _saved(self, name: str | None) -> PulseConfig | None:
+        """The saved poll with this name, if any."""
+        return self._storage.get_poll(name) if name in self._storage.poll_names() else None
+
+    def _stored(self) -> StoredTables:
+        return StoredTables(
+            personas=self._storage.table_names(kind="personas"),
+            completions=self._storage.table_names(kind="completions"),
         )

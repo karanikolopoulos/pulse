@@ -1,9 +1,6 @@
-"""The building blocks: a clause is one check, a group yields clauses in priority order."""
-
 from abc import ABC, abstractmethod
 from typing import Literal, NamedTuple
-from itertools import chain
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 
 Severity = Literal["error", "warning"]
 ClauseCode = Literal[
@@ -39,7 +36,7 @@ class Clause(NamedTuple):
 class Guards(ABC):
     """A group of clauses about one thing.
 
-    `__iter__` yields every clause property, in priority order: the UI reports the first failing error.
+    `__iter__` yields them in priority order, and the UI reports the first error.
     """
 
     @abstractmethod
@@ -47,18 +44,23 @@ class Guards(ABC):
 
     @property
     def passes(self) -> bool:
-        """No error fails; warnings don't block."""
         return not self.errors
 
     @property
     def errors(self) -> list[Clause]:
-        return [clause for clause in self if not clause.ok and clause.severity == "error"]
+        return self._failing("error")
 
     @property
     def warnings(self) -> list[Clause]:
-        return [clause for clause in self if not clause.ok and clause.severity == "warning"]
+        return self._failing("warning")
 
+    @property
+    def first_error(self) -> Clause | None:
+        return next(iter(self.errors), None)
 
-def first_error(*groups: Iterable[Clause]) -> Clause | None:
-    """The first failing error across groups, in order."""
-    return next((clause for clause in chain(*groups) if not clause.ok and clause.severity == "error"), None)
+    @property
+    def first_warning(self) -> Clause | None:
+        return next(iter(self.warnings), None)
+
+    def _failing(self, severity: Severity) -> list[Clause]:
+        return [clause for clause in self if not clause.ok and clause.severity == severity]
