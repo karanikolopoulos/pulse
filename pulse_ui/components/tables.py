@@ -97,32 +97,32 @@ def _read_upload(uploaded_file: UploadedFile) -> pd.DataFrame:
     raise ValueError("Unsupported file type. Use CSV or JSON.")
 
 
-@st.dialog("Create persona table", width="large")
+@st.dialog("Create persona table", width="large", on_dismiss=st.rerun)
 def _create_personas() -> None:
     _create(kind="personas", column_placeholder="demographic, group, persona")
 
 
-@st.dialog("Edit persona table", width="large")
+@st.dialog("Edit persona table", width="large", on_dismiss=st.rerun)
 def _edit_personas(name: str) -> None:
     _edit(kind="personas", name=name)
 
 
-@st.dialog("Delete persona table", width="small")
+@st.dialog("Delete persona table", width="small", on_dismiss=st.rerun)
 def _delete_personas(name: str) -> None:
     _delete(kind="personas", name=name)
 
 
-@st.dialog("Create completion table", width="large")
+@st.dialog("Create completion table", width="large", on_dismiss=st.rerun)
 def _create_completions() -> None:
     _create(kind="completions", default_columns=["A", "B", "alias"], column_placeholder="A, B, alias")
 
 
-@st.dialog("Edit completion table", width="large")
+@st.dialog("Edit completion table", width="large", on_dismiss=st.rerun)
 def _edit_completions(name: str) -> None:
     _edit(kind="completions", name=name)
 
 
-@st.dialog("Delete completion table", width="small")
+@st.dialog("Delete completion table", width="small", on_dismiss=st.rerun)
 def _delete_completions(name: str) -> None:
     _delete(kind="completions", name=name)
 
