@@ -3,7 +3,7 @@
     form.persona = "You are a voter."          # st.session_state["PollForm.persona"]
     st.text_input("Persona", **form.bind("persona"))
 
-State only: pages decide what to do with it, `pulse_ui.app` (the session's Pulse) does it.
+Pages decide what to do with it, and `app()`, the session's Pulse, does it.
 """
 
 import inspect
@@ -12,6 +12,10 @@ from typing import Any, ClassVar
 
 import pandas as pd
 import streamlit as st
+
+from pulse.bootstrap import bootstrap
+from pulse_ui.storage import shared_storage
+from pulse.application import Pulse
 
 
 class SessionGroup:
@@ -105,3 +109,10 @@ analysis = Analysis()
 explorer = Explorer()
 results_view = ResultsView()
 notices = Notices()
+
+
+def app() -> Pulse:
+    """This browser session's Pulse, built on first use over the server's shared storage."""
+    if "pulse" not in st.session_state:
+        st.session_state["pulse"] = bootstrap(storage=shared_storage())
+    return st.session_state["pulse"]

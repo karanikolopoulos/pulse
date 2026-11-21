@@ -7,10 +7,9 @@ import streamlit as st
 
 from streamlit.delta_generator import DeltaGenerator
 
-from pulse_ui import app
-from pulse_ui.session import analysis
+from pulse_ui.session import app, analysis
 from pulse.application import Ranker
-from pulse_ui.utils.tools import align, get_position_table
+from pulse_ui.views.ranking import position_table
 from pulse_ui.components.persona import inspected_poll
 
 
@@ -33,12 +32,12 @@ def show() -> None:
 
 def _rank() -> None:
     poll = inspected_poll()
-    if clause := app.inspection.check_ranking(poll):
+    if clause := app().inspection.check_ranking(poll):
         analysis.rankings = None
         st.warning(clause.msg)
         return
 
-    analysis.rankings = _with_progress(ranker=app.inspection.ranker(poll))
+    analysis.rankings = _with_progress(ranker=app().inspection.ranker(poll))
 
 
 def _with_progress(ranker: Ranker, delay: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -68,4 +67,4 @@ def _step(p_bar: DeltaGenerator, value: float, text: str, delay: float = 0.0) ->
 def _side(title: str, rankings: pd.DataFrame) -> None:
     st.markdown(f"**{title}**", text_alignment="center")
     with st.container(border=False, height=350):
-        st.table(align(get_position_table(rankings=rankings)))
+        st.table(position_table(rankings))

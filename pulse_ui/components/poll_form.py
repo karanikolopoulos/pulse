@@ -4,8 +4,7 @@ from dataclasses import replace
 
 import streamlit as st
 
-from pulse_ui import app
-from pulse_ui.session import form
+from pulse_ui.session import app, form
 from pulse.application import Blocked
 from pulse.domain.poll import PollTables, PulseConfig
 from pulse_ui.components import tables
@@ -40,7 +39,7 @@ def selector() -> None:
     t_col, btn_col = st.columns((0.4, 0.6), vertical_alignment="bottom")
     t_col.selectbox(
         label="Polls",
-        options=app.polls.names(),
+        options=app().polls.names(),
         index=None,
         placeholder="Select a poll",
         **form.bind("selected_task"),
@@ -54,7 +53,7 @@ def selector() -> None:
         if st.button("Run", icon=":material/play_arrow:", disabled=disabled, key="run_task", width="stretch"):
             run()
         delete = st.button("Delete", icon=":material/delete:", disabled=disabled, key="delete_task", width="stretch")
-        if delete and attempt(app.polls.delete, form.selected_task):
+        if delete and attempt(app().polls.delete, form.selected_task):
             notify(f"Poll '{form.selected_task}' deleted.")
             st.rerun()
 
@@ -83,7 +82,7 @@ def save() -> None:
     """Update the selected poll, or open the dialog that saves the form as a new poll."""
     if is_update():
         _update(draft_poll())
-    elif failure := app.polls.check_save(draft_poll()):
+    elif failure := app().polls.check_save(draft_poll()):
         st.toast(failure.msg)  # e.g. incomplete prompts: no point asking for a name
     else:
         form.new_poll_name, form.save_error, form.saved = None, None, False  # a fresh dialog
@@ -92,7 +91,7 @@ def save() -> None:
 
 def run() -> None:
     """Run the selected saved poll with the chosen model."""
-    if clause := app.polls.check_run(form.selected_task):
+    if clause := app().polls.check_run(form.selected_task):
         st.toast(clause.msg)
         return
 
@@ -101,14 +100,14 @@ def run() -> None:
 
 def _load() -> None:
     """Fill the form with the selected saved poll, or clear it."""
-    poll, problems = app.polls.load(form.selected_task) if form.selected_task else (PulseConfig(), [])
+    poll, problems = app().polls.load(form.selected_task) if form.selected_task else (PulseConfig(), [])
     fill(poll)
     for clause in problems:
         st.toast(clause.msg)
 
 
 def _update(poll: PulseConfig) -> None:
-    if attempt(app.polls.save, poll):
+    if attempt(app().polls.save, poll):
         notify("Poll updated.")
         st.rerun()
 
@@ -128,7 +127,7 @@ def _create() -> None:
     """The dialog's on_click: reads the name typed at click time, and may set the polls selectbox's key."""
     poll = replace(draft_poll(), name=(form.new_poll_name or "").strip())
     try:
-        app.polls.save(poll)
+        app().polls.save(poll)
     except Blocked as blocked:
         form.save_error = blocked.clause.msg
         return
@@ -139,13 +138,13 @@ def _create() -> None:
 
 @st.dialog("Run poll", width="large")
 def _run(name: str) -> None:
-    saved, _ = app.polls.load(name)
+    saved, _ = app().polls.load(name)
     st.info(saved.question)
-    if warning := app.polls.unsaved_changes(name, draft_poll()):
+    if warning := app().polls.unsaved_changes(name, draft_poll()):
         st.caption(warning.msg)
 
     with st.spinner(f"Running {name} poll"):
-        results = app.polls.run(name)
+        results = app().polls.run(name)
 
     notify(f"Run completed for poll '{name}' with model '{results.model}'")
     st.rerun()

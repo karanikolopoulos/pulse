@@ -2,8 +2,7 @@
 
 import streamlit as st
 
-from pulse_ui import app
-from pulse_ui.session import connection
+from pulse_ui.session import app, connection
 
 
 def show() -> None:
@@ -14,14 +13,14 @@ def show() -> None:
         if st.form_submit_button("Connect") and url:
             _connect(url=url, api_key=api_key)
 
-    if app.connection.is_connected:
+    if app().connection.is_connected:
         if connection.credentials:
             st.caption(f"Connected to {connection.credentials['base_url']}")
-        models = app.connection.models
+        models = app().connection.models
         st.selectbox(
             label="Select a model",
             options=models,
-            index=models.index(app.connection.model.model) if app.connection.model else None,
+            index=models.index(app().connection.model.model) if app().connection.model else None,
             on_change=_use_model,
             key=connection.key("model_choice"),
         )
@@ -29,7 +28,7 @@ def show() -> None:
 
 def _connect(url: str, api_key: str) -> None:
     try:
-        app.connection.connect(url, api_key or None)
+        app().connection.connect(url, api_key or None)
     except ConnectionError as error:
         still = f" Still connected to {connection.credentials['base_url']}." if connection.credentials else ""
         st.toast(f"{error}{still}")
@@ -41,7 +40,7 @@ def _connect(url: str, api_key: str) -> None:
 
 
 def _use_model() -> None:
-    model = app.connection.use_model(connection.model_choice)
+    model = app().connection.use_model(connection.model_choice)
     if not model.max_logprobs_known:
         st.toast(f"Could not read max_logprobs for '{model.model}', using {model.max_logprobs}.")
 

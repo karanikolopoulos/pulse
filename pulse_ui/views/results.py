@@ -1,27 +1,66 @@
-"""Results chart: each persona group's mean P(A) - P(B), with its 95% interval and the real vote-share difference."""
+from enum import StrEnum
 
 import altair as alt
 import pandas as pd
 
-from pulse.application import PollSummary
+from pandas.io.formats.style import Styler
 
-GROUP_COLORS = {"A": "#2563EB", "B": "#DC2626"}  # blue / red: stays distinct under red-green colour blindness
+from pulse.application import PollSummary
+from pulse_ui.views.style import Color, styler
+
+GROUP_COLORS = {"A": Color.CHART_A, "B": Color.CHART_B}
 ROW_HEIGHT = 32  # roughly one results-table row, so each group gets room for its label
 AXIS_PADDING = 0.15  # room beyond ±1 on the x axis, so clamped marks sit inside the plot
 # five-pointed star as a Vega SVG path, in the unit square
 STAR = "M0,-1L0.29,-0.4L0.95,-0.31L0.47,0.15L0.59,0.81L0,0.5L-0.59,0.81L-0.47,0.15L-0.95,-0.31L-0.29,-0.4Z"
 
 
+class Latex(StrEnum):
+    diff = r"$\overline{\mathrm{diff}}$"
+
+
+def completions_table(completions: dict[str, list[str]]) -> pd.DataFrame:
+    """Each completion's alias, and its group A and group B wording."""
+    return pd.DataFrame(
+        {
+            "Alias": completions["alias"],
+            "Group A": completions["A"],
+            "Group B": completions["B"],
+        }
+    )
+
+
+def groups_table(summary: PollSummary) -> Styler:
+    """Prediction, mean and SE per persona group, coloured by the predicted group."""
+    groups = summary.groups.rename(index=_escape_dollar)
+    table = pd.DataFrame(
+        {
+            "pred": groups["prediction"],
+            Latex.diff: groups["mean"].round(3).astype(str),
+            "SE": groups["se"].round(4).astype(str),
+        }
+    ).rename_axis("Target Group")
+    return styler(df=table, subset=["pred"], cond=lambda x: x == "A")
+
+
+def scores_table(summary: PollSummary) -> Styler:
+    """Each completion's P(A) - P(B) per persona group, coloured by the group it favours."""
+    scores = summary.scores.rename(index=_escape_dollar)
+    return styler(df=scores, subset=list(scores.columns))
+
+
 def prediction_chart(summary: PollSummary) -> alt.LayerChart:
-    """Mean with mean ± 1.96·SE per group, coloured by the predicted group; a star marks the real difference."""
+    """Mean and 95% interval per group, coloured by the predicted group; a star marks the real difference.
+
+    The labels go as they are: only markdown tables need `$` escaped.
+    """
     groups = summary.groups
     data = pd.DataFrame(
         {
             "group": groups.index.astype(str),
             "mean": groups["mean"],
-            # P(A) - P(B) is bounded by [-1, 1], so the interval is clamped to the axis
-            "low": (groups["mean"] - 1.96 * groups["se"]).clip(-1, 1),
-            "high": (groups["mean"] + 1.96 * groups["se"]).clip(-1, 1),
+            "low": groups["low"],
+            "high": groups["high"],
             "se": groups["se"],
             "prediction": groups["prediction"],
             "actual": groups["actual"],
@@ -82,3 +121,10 @@ def prediction_chart(summary: PollSummary) -> alt.LayerChart:
         layers.append(actual)
 
     return alt.layer(*layers).properties(height=ROW_HEIGHT * len(data))
+
+
+def _escape_dollar(label):
+    """Two `$` in a label would start LaTeX math in markdown tables."""
+    if isinstance(label, str) and label.count("$") >= 2:  # noqa: PLR2004
+        return label.replace("$", r"\$")
+    return label
