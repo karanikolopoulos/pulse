@@ -37,7 +37,7 @@ SHORTCUTS = {
 }
 
 
-@st.dialog("Keyboard shortcuts")
+@st.dialog("Keyboard shortcuts", on_dismiss=st.rerun)
 def _shortcuts():
     hotkeys.legend()
 

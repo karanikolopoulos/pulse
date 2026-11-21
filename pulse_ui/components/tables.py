@@ -19,25 +19,24 @@ def picker(kind: TableKind) -> None:
 
     selected = getattr(form, field)
     with st.container(horizontal=True):
-        st.button("Create", icon=":material/add:", on_click=create, key=f"{kind}_create", width="stretch")
-        st.button(
+        if st.button("Create", icon=":material/add:", key=f"{kind}_create", width="stretch"):
+            create()
+        if st.button(
             "View/edit",
             icon=":material/edit:",
-            on_click=edit,
-            args=(selected,),
             disabled=not selected,
             key=f"{kind}_edit",
             width="stretch",
-        )
-        st.button(
+        ):
+            edit(selected)
+        if st.button(
             "Delete",
             icon=":material/delete:",
-            on_click=delete,
-            args=(selected,),
             disabled=not selected,
             key=f"{kind}_delete",
             width="stretch",
-        )
+        ):
+            delete(selected)
 
 
 def completions() -> None:

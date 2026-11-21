@@ -112,7 +112,7 @@ def _update(poll: PulseConfig) -> None:
         st.rerun()
 
 
-@st.dialog("Save poll", width="small")
+@st.dialog("Save poll", width="small", on_dismiss=st.rerun)
 def _save_as() -> None:
     st.text_input(label="Poll name", key=form.key("new_poll_name"))
     st.button("Save", on_click=_create)  # always enabled: the click itself carries the typed name
@@ -135,15 +135,20 @@ def _create() -> None:
     st.rerun()  # close the dialog
 
 
-@st.dialog("Run poll", width="large")
+@st.dialog("Run poll", width="large", dismissible=False)  # closes itself when the run ends
 def _run(name: str) -> None:
     saved, _ = app().polls.load(name)
     st.info(saved.question)
     if warning := app().polls.unsaved_changes(name, draft_poll()):
         st.caption(warning.msg)
 
-    with st.spinner(f"Running {name} poll"):
-        results = app().polls.run(name)
+    try:
+        with st.spinner(f"Running {name} poll"):
+            results = app().polls.run(name)
+    except Exception as error:  # the model server can fail mid-run, and this dialog has no X
+        st.error(f"Run failed: {error}")
+        st.button("Close", on_click=st.rerun)  # a callback: a plain click would rerun the dialog, and the poll
+        return
 
     notify(f"Run completed for poll '{name}' with model '{results.model}'")
     st.rerun()
