@@ -22,4 +22,6 @@ def test_summarize_per_persona_group():
 
     assert groups["mean"].tolist() == pytest.approx([0.4, -0.3])
     assert groups["se"].tolist() == pytest.approx([0.2, 0.2])  # sample std of 2 values / sqrt(2)
+    assert groups["low"].tolist() == pytest.approx([0.008, -0.692])  # mean - 1.96 * SE
+    assert groups["high"].tolist() == pytest.approx([0.792, 0.092])
     assert groups["prediction"].tolist() == ["A", "B"]

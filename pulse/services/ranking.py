@@ -9,7 +9,7 @@ import pandas as pd
 from pulse.ports import LanguageModel
 from pulse.domain.poll import PulseConfig
 from pulse.domain.types import Chat, Sequence
-from pulse.domain.scoring import elbow_rank, token_prefixes
+from pulse.domain.scoring import elbow_rank, within_elbow, token_prefixes
 
 V_PCT = 0.2  # share of max_logprobs sampled at each position
 MIN_P = 0.99  # cumulative probability that defines the elbow
@@ -75,12 +75,13 @@ class Ranker:
 
     @cached_property
     def rankings(self) -> tuple[pd.DataFrame, pd.DataFrame]:
-        """Metrics, ranks and elbows per completion, for group A and group B."""
+        """Metrics, ranks, elbows and which tokens rank inside them, per completion, for group A and group B."""
         df = pd.DataFrame(
             [sequence.data for sequence in self.sequences],
             index=pd.Index(self.completions, name="completion"),
         ).drop(columns="text")
         df["elbows"] = self.elbows
+        df["in_elbow"] = [within_elbow(ranks, elbows) for ranks, elbows in zip(df["ranks"], df["elbows"])]
 
         n_a = len(self.group_a)
         return df.iloc[:n_a], df.iloc[n_a:]

@@ -6,13 +6,14 @@ from dataclasses import dataclass
 import pandas as pd
 
 from pulse.domain.poll import PulseResults
-from pulse.domain.scoring import standard_error, predicted_group, ground_truth_diff
+from pulse.domain.scoring import standard_error, predicted_group, ground_truth_diff, confidence_interval
 
 
 @dataclass(frozen=True)
 class PollSummary:
     scores: pd.DataFrame  # persona group x completion alias: P(A) - P(B)
-    groups: pd.DataFrame  # per group: mean, se, prediction ("A"/"B"), actual (from vote shares, NaN if unknown)
+    # per group: mean, se, its 95% interval low-high, prediction ("A"/"B"), actual (from vote shares, NaN if unknown)
+    groups: pd.DataFrame
     has_personas: bool
 
     @classmethod
@@ -33,8 +34,17 @@ class PollSummary:
         if aliases is not None:
             scores = scores[aliases]
 
-        mean = scores.mean(axis=1)
-        groups = pd.DataFrame({"mean": mean, "se": standard_error(scores), "prediction": mean.map(predicted_group)})
+        mean, se = scores.mean(axis=1), standard_error(scores)
+        low, high = confidence_interval(mean, se)
+        groups = pd.DataFrame(
+            {
+                "mean": mean,
+                "se": se,
+                "low": low,
+                "high": high,
+                "prediction": mean.map(predicted_group),
+            }
+        )
 
         if personas is not None and {"A pct", "B pct"}.issubset(personas.columns):
             groups["actual"] = ground_truth_diff(pct_a=personas["A pct"], pct_b=personas["B pct"])
