@@ -39,10 +39,6 @@ def picker(kind: TableKind) -> None:
             delete(selected)
 
 
-def completions() -> None:
-    picker("completions")
-
-
 def _create(kind: TableKind, default_columns: list[str] | None = None, column_placeholder: str = "") -> None:
     name = st.text_input("Name")
     uploaded_file = st.file_uploader(f"Upload {kind} file", type=("csv", "json"))

@@ -1,12 +1,4 @@
 from enum import StrEnum
-from pathlib import Path
-
-import streamlit as st
-
-
-def load_css(file_path: Path) -> None:
-    """Inject a stylesheet; st.html reads the file on every run, so edits show up on reload."""
-    st.html(file_path)
 
 
 class Placeholder(StrEnum):

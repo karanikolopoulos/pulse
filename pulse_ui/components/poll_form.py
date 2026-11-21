@@ -64,7 +64,7 @@ def editor() -> None:
     selector()
     prompts()
     with st.container(border=True):
-        tables.completions()
+        tables.picker("completions")
 
 
 def prompts() -> None:

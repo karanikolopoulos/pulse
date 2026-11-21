@@ -16,13 +16,12 @@ def show() -> None:
     if app().connection.is_connected:
         if connection.credentials:
             st.caption(f"Connected to {connection.credentials['base_url']}")
-        models = app().connection.models
         st.selectbox(
             label="Select a model",
-            options=models,
-            index=models.index(app().connection.model.model) if app().connection.model else None,
+            options=app().connection.models,
+            index=None,  # no default: a preselected model would show one the app isn't using yet
             on_change=_use_model,
-            key=connection.key("model_choice"),
+            **connection.bind("model_choice"),
         )
 
 
