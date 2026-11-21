@@ -70,7 +70,6 @@ class PollForm(SessionGroup):
     selected_task: str | None = None  # polls selectbox
     new_poll_name: str | None = None  # save dialog input
     save_error: str | None = None  # why the save dialog's last attempt failed
-    saved: bool = False  # the save dialog's poll was saved: close it
     # the draft poll
     name: str | None = None  # saved poll the form edits
     persona: str | None = None

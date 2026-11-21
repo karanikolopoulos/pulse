@@ -85,7 +85,7 @@ def save() -> None:
     elif failure := app().polls.check_save(draft_poll()):
         st.toast(failure.msg)  # e.g. incomplete prompts: no point asking for a name
     else:
-        form.new_poll_name, form.save_error, form.saved = None, None, False  # a fresh dialog
+        form.new_poll_name, form.save_error = None, None  # a fresh dialog
         _save_as()
 
 
@@ -117,9 +117,7 @@ def _save_as() -> None:
     st.text_input(label="Poll name", key=form.key("new_poll_name"))
     st.button("Save", on_click=_create)  # always enabled: the click itself carries the typed name
 
-    if form.saved:
-        st.rerun()  # close the dialog
-    elif form.save_error:
+    if form.save_error:
         st.error(form.save_error)
 
 
@@ -132,8 +130,9 @@ def _create() -> None:
         form.save_error = blocked.clause.msg
         return
 
-    form.saved, form.name, form.selected_task = True, poll.name, poll.name
+    form.name, form.selected_task = poll.name, poll.name
     notify("Poll saved.")
+    st.rerun()  # close the dialog
 
 
 @st.dialog("Run poll", width="large")
