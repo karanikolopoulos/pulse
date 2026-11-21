@@ -6,8 +6,9 @@ from pulse.domain.poll import PulseResults
 from pulse_ui.views.results import groups_table, scores_table, prediction_chart, completions_table
 
 
+@st.fragment
 def show(result: PulseResults) -> None:
-    """Choose the run's completions, then see its predictions per persona group and its scores."""
+    """Choose the run's completions, then see its predictions and scores; choosing reruns only this summary."""
     _completions(result.completions)
 
     if clause := app().results.check_summarize(results_view.columns):
