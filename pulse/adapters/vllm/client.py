@@ -104,6 +104,12 @@ class VLLMConnection(ModelServer):
     def models(self) -> list[str]:
         return [card.id for card in self.get_models()]
 
+    def alive(self) -> bool:
+        try:
+            return requests.get(f"{self.base_url}/health", timeout=2).status_code == HTTPStatus.OK
+        except requests.RequestException:
+            return False
+
     def open(self, model: str) -> VLLMModel:
         """The served model with this id, with the server's max_logprobs."""
         card = next(card for card in self.get_models() if card.id == model)

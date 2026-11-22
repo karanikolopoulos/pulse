@@ -23,6 +23,10 @@ class ModelConnection:
     def is_connected(self) -> bool:
         return self._server is not None
 
+    def alive(self) -> bool:
+        """Whether the connected server answers right now; False when not connected."""
+        return self._server is not None and self._server.alive()
+
     @property
     def state(self) -> ConnectionState:
         return ConnectionState(

@@ -31,3 +31,6 @@ class FakeServer(ModelServer):
 
     def open(self, model):
         return FakeModel()
+
+    def alive(self):
+        return True

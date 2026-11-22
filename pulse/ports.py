@@ -63,6 +63,10 @@ class ModelServer(Protocol):
 
     def open(self, model: str) -> ChatModel: ...
 
+    def alive(self) -> bool:
+        """Whether the server answers its health check now; never raises."""
+        ...
+
 
 class Storage(Protocol):
     """Polls, their personas and completions tables, and poll results."""
