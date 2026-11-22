@@ -10,3 +10,18 @@
   height: 4rem !important;
   margin-bottom: 0 !important;
 }
+
+/* the connection panel: breathing green while the server answers, red when not */
+.st-key-connection_connected {
+  animation: breathe 2.5s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { border-color: rgba(90, 158, 90, 0.12); box-shadow: 0 0 0 0 rgba(90, 158, 90, 0); }
+  50%      { border-color: rgba(90, 158, 90, 1);    box-shadow: 0 0 14px 3px rgba(90, 158, 90, 0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-key-connection_connected { animation: none; border-color: #5a9e5a !important; }
+}
+.st-key-connection_disconnected {
+  border-color: #c4544a !important;
+}
