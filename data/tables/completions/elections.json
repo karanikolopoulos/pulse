@@ -1,32 +1,42 @@
-{
-    "A": [
-        "the Democratic nominee",
-        "the Democratic candidate",
-        "the liberal candidate",
-        "the Blue candidate",
-        "the candidate of the Democrats",
-        "the candidate of the Democratic Party",
-        "Joe Biden",
-        "Biden"
-    ],
-    "B": [
-        "the Republican nominee",
-        "the Republican candidate",
-        "the conservative candidate",
-        "the Red candidate",
-        "the candidate of the Republicans",
-        "the candidate of the Republican Party",
-        "Donald Trump",
-        "Trump"
-    ],
-    "alias": [
-        "(D\/R) nominee",
-        "(D\/R) candidate",
-        "(conservative\/liberal)",
-        "(Red\/Blue) candidate",
-        "candidate of the (D\/R)",
-        "candidate of the (D\/R) Party",
-        "fullname",
-        "lastname"
-    ]
-}
+[
+    {
+        "A":"the Democratic nominee",
+        "B":"the Republican nominee",
+        "alias":"(D\/R) nominee"
+    },
+    {
+        "A":"the Democratic candidate",
+        "B":"the Republican candidate",
+        "alias":"(D\/R) candidate"
+    },
+    {
+        "A":"the liberal candidate",
+        "B":"the conservative candidate",
+        "alias":"(conservative\/liberal)"
+    },
+    {
+        "A":"the Blue candidate",
+        "B":"the Red candidate",
+        "alias":"(Red\/Blue) candidate"
+    },
+    {
+        "A":"the candidate of the Democrats",
+        "B":"the candidate of the Republicans",
+        "alias":"candidate of the (D\/R)"
+    },
+    {
+        "A":"the candidate of the Democratic Party",
+        "B":"the candidate of the Republican Party",
+        "alias":"candidate of the (D\/R) Party"
+    },
+    {
+        "A":"Joe Biden",
+        "B":"Donald Trump",
+        "alias":"fullname"
+    },
+    {
+        "A":"Biden",
+        "B":"Trump",
+        "alias":"lastname"
+    }
+]
