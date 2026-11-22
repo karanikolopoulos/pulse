@@ -14,7 +14,7 @@ def controls() -> None:
         st.toggle("Render persona", **analysis.bind("render_persona"))
         st.text_input(
             "Persona value",
-            placeholder="Fills {{ persona }}, e.g. a farmer",
+            placeholder="Fills the persona template",
             disabled=not analysis.render_persona,
             label_visibility="collapsed",
             on_change="ignore",  # read when ranking or sampling

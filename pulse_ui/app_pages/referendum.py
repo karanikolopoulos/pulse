@@ -6,7 +6,7 @@ import streamlit as st
 from pulse_ui.session import analysis
 from pulse_ui.components import persona, inspector, poll_form, shortcuts
 
-HEIGHT = 800
+HEIGHT = 705  # with the rows above, fits ~905px of browser height without scrolling
 
 if st.query_params.get("debug") == "True":
     st.sidebar.write(poll_form.draft_poll())
@@ -18,21 +18,20 @@ if shortcuts.pressed("rank"):  # set before the switch renders: Ctrl+R ranks, in
 
 # headers in their own row, bottom-aligned so the title text and the view switch line up
 title_col, switch_col = st.columns(2, vertical_alignment="bottom")
-title_col.subheader("Create a poll")
+with title_col.container(horizontal=True, vertical_alignment="bottom"):
+    st.subheader("Create a poll", width="content")
+    st.caption("Press Ctrl+K for keyboard shortcuts")
 with switch_col.container(horizontal=True, vertical_alignment="center"):
     inspector.switch()
     persona.controls()
 
 task_col, inspect_col = st.columns(2)
-with task_col.container(border=True, height=HEIGHT):
+with task_col.container(border=True, height=HEIGHT, gap=None):
     poll_form.editor()
-with inspect_col.container(border=True, height=HEIGHT):
-    inspector.panel()
+with inspect_col:
+    inspector.panel(height=HEIGHT)
 
 if shortcuts.pressed("save"):
     poll_form.save()
 if shortcuts.pressed("run"):
     poll_form.run()
-
-_, cap = inspect_col.columns((2.5, 1.25))
-cap.caption("Press Ctrl+K for keyboard shortcuts")

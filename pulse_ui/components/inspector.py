@@ -22,9 +22,11 @@ def switch() -> None:
 
 
 @st.fragment(key="inspector")
-def panel() -> None:
+def panel(height: int) -> None:
     """Ranking, sampling and switching rerun only this panel."""
-    if analysis.view == "Rank":
-        ranking.show()
-    else:
-        next_token.show()
+    # the fixed height lives inside the fragment, so it's the direct parent a stretch table fills
+    with st.container(border=True, height=height, gap="xsmall"):
+        if analysis.view == "Rank":
+            ranking.show()
+        else:
+            next_token.show()

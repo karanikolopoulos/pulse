@@ -63,14 +63,14 @@ def editor() -> None:
     """The whole poll form: choosing polls and tables reruns only this panel."""
     selector()
     prompts()
-    with st.container(border=True):
+    with st.container(border=True, gap=None):
         tables.picker("completions")
 
 
 def prompts() -> None:
     """Persona (optionally a template filled from a personas table), question and answer."""
     st.markdown("**Prompts**")
-    with st.container(border=True):
+    with st.container(border=True, gap=None):
         st.text_input(label="Persona", placeholder="You are {{ persona }}.", **form.bind("persona"))
         with st.expander("Batch personas"):
             tables.picker("personas")

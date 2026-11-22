@@ -15,28 +15,29 @@ def picker(kind: TableKind) -> None:
     create, edit, delete = _DIALOGS[kind]
     field = f"{kind}_table"
 
-    st.selectbox(label=f"Select {kind}", options=app().tables.names(kind=kind), index=None, **form.bind(field))
+    with st.container(gap="xxsmall"):  # the selectbox and its buttons, alike for both kinds
+        st.selectbox(label=f"Select {kind}", options=app().tables.names(kind=kind), index=None, **form.bind(field))
 
-    selected = getattr(form, field)
-    with st.container(horizontal=True):
-        if st.button("Create", icon=":material/add:", key=f"{kind}_create", width="stretch"):
-            create()
-        if st.button(
-            "View/edit",
-            icon=":material/edit:",
-            disabled=not selected,
-            key=f"{kind}_edit",
-            width="stretch",
-        ):
-            edit(selected)
-        if st.button(
-            "Delete",
-            icon=":material/delete:",
-            disabled=not selected,
-            key=f"{kind}_delete",
-            width="stretch",
-        ):
-            delete(selected)
+        selected = getattr(form, field)
+        with st.container(horizontal=True):
+            if st.button("Create", icon=":material/add:", key=f"{kind}_create", width="stretch"):
+                create()
+            if st.button(
+                "View/edit",
+                icon=":material/edit:",
+                disabled=not selected,
+                key=f"{kind}_edit",
+                width="stretch",
+            ):
+                edit(selected)
+            if st.button(
+                "Delete",
+                icon=":material/delete:",
+                disabled=not selected,
+                key=f"{kind}_delete",
+                width="stretch",
+            ):
+                delete(selected)
 
 
 def _create(kind: TableKind, default_columns: list[str] | None = None, column_placeholder: str = "") -> None:
