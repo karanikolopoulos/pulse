@@ -135,7 +135,7 @@ def _create() -> None:
     st.rerun()  # close the dialog
 
 
-@st.dialog("Run poll", width="large", dismissible=False)  # closes itself when the run ends
+@st.dialog("Run poll", width="large", dismissible=False)
 def _run(name: str) -> None:
     saved, _ = app().polls.load(name)
     st.info(saved.question)
@@ -145,9 +145,9 @@ def _run(name: str) -> None:
     try:
         with st.spinner(f"Running {name} poll"):
             results = app().polls.run(name)
-    except Exception as error:  # the model server can fail mid-run, and this dialog has no X
+    except Exception as error:
         st.error(f"Run failed: {error}")
-        st.button("Close", on_click=st.rerun)  # a callback: a plain click would rerun the dialog, and the poll
+        st.button("Close", on_click=st.rerun)
         return
 
     notify(f"Run completed for poll '{name}' with model '{results.model}'")

@@ -15,7 +15,7 @@ def picker(kind: TableKind) -> None:
     create, edit, delete = _DIALOGS[kind]
     field = f"{kind}_table"
 
-    with st.container(gap="xxsmall"):  # the selectbox and its buttons, alike for both kinds
+    with st.container(gap="xxsmall"):
         st.selectbox(label=f"Select {kind}", options=app().tables.names(kind=kind), index=None, **form.bind(field))
 
         selected = getattr(form, field)

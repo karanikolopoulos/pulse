@@ -5,8 +5,8 @@ import streamlit as st
 from pulse_ui.session import app, explorer
 from pulse_ui.components.persona import inspected_poll
 
-ROWS = 17  # as many as fit under the form in the inspector panel; more tokens scroll inside the table
-ROW_HEIGHT = 33  # Streamlit's 35px row at the default 16px font, scaled to theme.baseFontSize 15
+ROWS = 17
+ROW_HEIGHT = 33
 
 
 def show() -> None:
@@ -29,7 +29,7 @@ def show() -> None:
         st.form_submit_button("Sample", icon=":material/play_arrow:", on_click=_sample)
 
     if explorer.sample_df is not None:
-        st.dataframe(explorer.sample_df, height=(ROWS + 1) * ROW_HEIGHT + 3)  # header + ROWS rows, + borders
+        st.dataframe(explorer.sample_df, height=(ROWS + 1) * ROW_HEIGHT + 3)
 
 
 def _sample() -> None:

@@ -6,7 +6,7 @@ import streamlit as st
 from pulse_ui.session import analysis
 from pulse_ui.components import persona, inspector, poll_form, shortcuts
 
-HEIGHT = 705  # with the rows above, fits ~905px of browser height without scrolling
+HEIGHT = 705
 
 if st.query_params.get("debug") == "True":
     st.sidebar.write(poll_form.draft_poll())

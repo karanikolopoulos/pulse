@@ -66,5 +66,5 @@ def _step(p_bar: DeltaGenerator, value: float, text: str, delay: float = 0.0) ->
 
 def _side(title: str, rankings: pd.DataFrame) -> None:
     st.markdown(f"**{title}**", text_alignment="center")
-    with st.container(border=False, height=255):  # two of these, their titles and the Rank row fit the panel
+    with st.container(border=False, height=255):
         st.table(position_table(rankings))
