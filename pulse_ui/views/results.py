@@ -32,8 +32,9 @@ def forest_rows(summary: PollSummary, completions: dict[str, list[str]]) -> list
 
 def _completion(alias: str, score: float, a: str, b: str) -> dict:
     value = _number(score)
-    color = None if value is None else GROUP_COLORS[predicted_group(value)]
-    return {"alias": alias, "score": value, "a": a, "b": b, "color": color}
+    prediction = None if value is None else predicted_group(value)
+    color = None if prediction is None else GROUP_COLORS[prediction]
+    return {"alias": alias, "score": value, "a": a, "b": b, "prediction": prediction, "color": color}
 
 
 def _number(value: float) -> float | None:

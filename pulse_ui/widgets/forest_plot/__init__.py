@@ -17,6 +17,7 @@ def forest_plot(rows: list[dict], *, key: str) -> None:
     beneath it, on the same axis, and a second click closes them.
 
     `rows` hold group, prediction, mean, se, low, high and actual (se and actual may be None), the color of the
-    predicted group, and completions: alias, score, a and b wording, and color (score and color may be None).
+    predicted group, and completions: alias, score, a and b wording, prediction and color
+    (all but the wording may be None).
     """
     _COMPONENT(key=key, data={"rows": rows})

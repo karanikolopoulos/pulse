@@ -95,9 +95,11 @@ function completionRow(completion) {
   const track = element("div", "track")
   if (completion.score !== null) track.append(dot(completion.score, completion.color))
   plot.append(track)
+  const pred = element("td", "pred", completion.prediction ?? "")
+  if (completion.color !== null) pred.style.background = completion.color
   tr.append(
     rowHeader(completion.alias),
-    element("td"),
+    pred,
     element("td", "value", score),
     element("td"),
     plot,
