@@ -12,6 +12,6 @@ def picker(saved: list[PulseResults]) -> PulseResults | None:
 
     if task != results_view.task:
         results_view.task = task
-        del results_view.columns  # select all completions of the new task
+        results_view.columns = list(tasks[task].completions["alias"])  # select all completions of the new task
 
     return tasks.get(task)

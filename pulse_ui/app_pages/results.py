@@ -13,6 +13,5 @@ if result is None:
     st.warning("No experiments found.")
     st.stop()
 
-st.subheader(f"{result.task} results")
 summary.show(result)
 st.space("large")  # bottom padding
