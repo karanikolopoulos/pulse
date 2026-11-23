@@ -10,6 +10,7 @@
 .forest {
   --plot-line: color-mix(in srgb, var(--st-text-color) 45%, transparent);
   border-collapse: collapse;
+  color: black;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
@@ -25,7 +26,6 @@ td {
 
 th {
   padding-left: 0.5rem;
-  color: color-mix(in srgb, var(--st-text-color) 70%, transparent);
 }
 
 th + th,
@@ -40,7 +40,6 @@ tfoot td {
 
 .plot.axis {
   padding-top: 0;
-  color: color-mix(in srgb, var(--st-text-color) 70%, transparent);
 }
 
 thead th {
