@@ -10,7 +10,6 @@
 .forest {
   --plot-line: color-mix(in srgb, var(--st-text-color) 45%, transparent);
   border-collapse: collapse;
-  color: black;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }

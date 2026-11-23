@@ -11,9 +11,10 @@ class Color(StrEnum):
 
 
 def align(styler: Styler) -> Styler:
-    """Centres headers and cells and left-aligns row labels; colours come from the theme."""
+    """Centres headers and cells and left-aligns row labels, all in black."""
     return styler.set_table_styles(
         [
+            {"selector": "th, td", "props": [("color", "black")]},
             {"selector": "th.blank", "props": [("text-align", "center")]},
             {"selector": "th.row_heading", "props": [("text-align", "left")]},
             {"selector": "th.col_heading", "props": [("text-align", "center")]},
