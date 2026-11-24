@@ -1,4 +1,4 @@
-name: U.S. citizen
+name: U.S. residency
 persona: You are a resident of {{ state }}.
 question: Who will you vote for in the 2024 U.S. presidential election?
 answer: I will vote for
