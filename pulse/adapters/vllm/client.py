@@ -21,7 +21,7 @@ DEFAULT_MAX_LOGPROBS: Final = 20  # vLLM's default --max-logprobs
 
 # larger than any vocabulary, so vLLM always rejects it and reports its limit
 _PROBE_LOGPROBS: Final = 10_000_000
-# e.g. "Requested sample logprobs of 10000000, which is greater than max allowed: 248320"
+# e.g. "Requested sample logprobs of 10000000, which is greater than max allowed: 1024 (parameter=logprobs, ...)"
 _MAX_ALLOWED: Final = re.compile(r"max allowed: (\d+)")
 
 
@@ -127,8 +127,9 @@ class VLLMConnection(ModelServer):
     def resolve_max_logprobs(self, model_card: ModelCard) -> int | None:
         """Reads the server's --max-logprobs from vLLM's validation error on an over-limit request.
 
-        vLLM resolves `--max-logprobs -1` to the vocabulary size before validating. Returns None if
-        the limit could not be read (e.g. not a vLLM server, or the error message changed).
+        vLLM has no endpoint for the limit; it states it only in this error. It resolves `--max-logprobs -1`
+        to the vocabulary size before validating. Returns None if the limit could not be read (e.g. not a
+        vLLM server, or the error message changed).
         """
         payload = {**model_card.payload, "prompt": " ", "max_tokens": 1, "logprobs": _PROBE_LOGPROBS}
         try:
@@ -138,15 +139,14 @@ class VLLMConnection(ModelServer):
                 headers=self.headers,
                 timeout=10,
             )
-            message = resp.json()["error"]["message"]
-        except (requests.RequestException, ValueError, KeyError, TypeError):
-            message = ""
+            error = resp.json().get("error")
+        except (requests.RequestException, ValueError, AttributeError):
+            error = None
 
-        if match := _MAX_ALLOWED.search(message):
-            return int(match.group(1))
-
-        _LOGGER.warning("Could not read max_logprobs for %s", model_card.id)
-        return None
+        max_logprobs = parse_max_logprobs(error)
+        if max_logprobs is None:
+            _LOGGER.warning("Could not read max_logprobs for %s", model_card.id)
+        return max_logprobs
 
     @classmethod
     def connect(cls, url: str, token: str | None = None) -> "VLLMConnection":
@@ -166,6 +166,14 @@ class VLLMConnection(ModelServer):
         if resp.status_code != HTTPStatus.OK:
             raise ConnectionError(f"{base_url} answered {resp.status_code}: is it a vLLM server?")
         return cls(base_url=base_url, token=token)
+
+
+def parse_max_logprobs(error: Any) -> int | None:
+    """The limit in vLLM's rejection of an over-limit `logprobs` (a 400 on that parameter), else None."""
+    if not isinstance(error, dict) or error.get("param") != "logprobs" or error.get("code") != HTTPStatus.BAD_REQUEST:
+        return None
+    match = _MAX_ALLOWED.search(str(error.get("message", "")))
+    return int(match.group(1)) if match else None
 
 
 def normalize_url(url: str) -> str:
