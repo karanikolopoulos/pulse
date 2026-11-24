@@ -1,0 +1,7 @@
+name: ICDM 2025
+persona: You are {{ persona }}.
+question: Who will you vote for in the 2024 U.S. presidential election?
+answer: I will vote for
+tables:
+  personas: icdm-demographics
+  completions: icdm-elections
