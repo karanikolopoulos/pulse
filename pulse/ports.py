@@ -58,7 +58,8 @@ class ModelServer(Protocol):
     """A server hosting chat models, e.g. one vLLM instance or a router in front of several."""
 
     def models(self) -> list[str]:
-        """Ids of the served models; asks the server on every call."""
+        """The served models, by the model each was loaded from, not by any name it is served under; asks the
+        server on every call."""
         ...
 
     def open(self, model: str) -> ChatModel: ...

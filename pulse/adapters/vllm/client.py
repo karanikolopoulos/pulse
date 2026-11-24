@@ -38,7 +38,8 @@ class VLLMModel(ChatModel):
 
     @cached_property
     def model(self) -> str:
-        return self.model_card.id
+        """The loaded model (`root`), whatever name it is served under; requests use the served `id`."""
+        return self.model_card.root
 
     @cached_property
     def completions_endpoint(self) -> str:
@@ -102,7 +103,7 @@ class VLLMConnection(ModelServer):
         return tuple(ModelCard.from_dict(m) for m in data)
 
     def models(self) -> list[str]:
-        return [card.id for card in self.get_models()]
+        return [card.root for card in self.get_models()]
 
     def alive(self) -> bool:
         try:
@@ -111,8 +112,8 @@ class VLLMConnection(ModelServer):
             return False
 
     def open(self, model: str) -> VLLMModel:
-        """The served model with this id, with the server's max_logprobs."""
-        card = next(card for card in self.get_models() if card.id == model)
+        """The served model loaded from `model` (its `root`), with the server's max_logprobs."""
+        card = next(card for card in self.get_models() if card.root == model)
         max_logprobs = self.resolve_max_logprobs(model_card=card)
 
         return VLLMModel(
