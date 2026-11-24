@@ -26,7 +26,10 @@ def show() -> None:
             key=explorer.key("k"),
             width=160,
         )
-        st.form_submit_button("Sample", icon=":material/play_arrow:", on_click=_sample)
+        sampled = st.form_submit_button("Sample", icon=":material/play_arrow:")
+
+    if sampled:
+        _sample()
 
     if explorer.sample_df is not None:
         st.dataframe(explorer.sample_df, height=(ROWS + 1) * ROW_HEIGHT + 3)

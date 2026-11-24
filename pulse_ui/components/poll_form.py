@@ -9,7 +9,7 @@ from pulse.application import Blocked
 from pulse.domain.poll import PollTables, PulseConfig
 from pulse_ui.components import tables
 from pulse_ui.utils.tools import Placeholder as ph
-from pulse_ui.utils.notify import notify, attempt
+from pulse_ui.utils.notify import notify, attempt, show_pending
 
 
 def draft_poll() -> PulseConfig:
@@ -61,6 +61,7 @@ def selector() -> None:
 @st.fragment
 def editor() -> None:
     """The whole poll form: choosing polls and tables reruns only this panel."""
+    show_pending()
     selector()
     prompts()
     with st.container(border=True, gap=None):
@@ -103,7 +104,7 @@ def _load() -> None:
     poll, problems = app().polls.load(form.selected_task) if form.selected_task else (PulseConfig(), [])
     fill(poll)
     for clause in problems:
-        st.toast(clause.msg)
+        notify(clause.msg)
 
 
 def _update(poll: PulseConfig) -> None:

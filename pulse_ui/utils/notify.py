@@ -1,5 +1,7 @@
 """Toasts that survive `st.rerun()`: queue them now, show them at the start of the next run.
 
+A callback during a fragment rerun queues its toasts too, for the fragment to show when it reruns.
+
 `attempt` runs a use case and shows why it was blocked, instead of raising.
 """
 
