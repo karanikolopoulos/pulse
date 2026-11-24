@@ -1,5 +1,10 @@
+import time
+import logging
+
 from pulse.ports import Storage, PollRunner
 from pulse.domain.poll import PulseResults
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def run_poll(runner: PollRunner, storage: Storage, poll_name: str) -> PulseResults:
@@ -9,10 +14,16 @@ def run_poll(runner: PollRunner, storage: Storage, poll_name: str) -> PulseResul
     personas = storage.get_table("personas", tables.personas).to_dict(orient="records") if tables.personas else None
     completions = storage.get_table("completions", tables.completions).to_dict(orient="list")
 
+    rows, pairs = len(personas) if personas else 1, len(completions["alias"])
+    _LOGGER.info("Running poll %r on %s: %d persona rows, %d completion pairs", poll.name, runner.model, rows, pairs)
+    start = time.perf_counter()
+    metrics = runner.run_poll(poll=poll, personas=personas, completions=completions)
+    _LOGGER.info("Ran poll %r on %s in %.0f s", poll.name, runner.model, time.perf_counter() - start)
+
     results = PulseResults(
         task=poll.name,
         model=runner.model,
-        metrics=runner.run_poll(poll=poll, personas=personas, completions=completions),
+        metrics=metrics,
         dataset={"personas": personas, "completions": completions},
     )
     storage.save_results(results)

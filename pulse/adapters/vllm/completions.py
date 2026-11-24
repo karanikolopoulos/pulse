@@ -185,7 +185,10 @@ class VLLMCompletions(TemplateAPI):
 
     @cached_property
     def has_chat_template(self) -> bool:
-        return self.tokenizer.accepts([{"role": "user", "content": "user"}])
+        accepted = self.tokenizer.accepts([{"role": "user", "content": "user"}])
+        if not accepted:
+            _LOGGER.warning("%s has no chat template", self.model)
+        return accepted
 
     @cached_property
     def supports_system_role(self) -> bool:

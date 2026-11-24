@@ -52,7 +52,6 @@ class VLLMModel(ChatModel):
     @cached_property
     def lm(self) -> VLLMCompletions:
         """lm-eval model, also used directly by `lm_eval.evaluate`."""
-        _LOGGER.info("Accessing vLLM model: %s", self.model_card.id)
         return VLLMCompletions(
             base_url=self.completions_endpoint,
             tokenize_url=self.tokenize_endpoint,
@@ -120,6 +119,9 @@ class VLLMConnection(ModelServer):
         """The served model loaded from `model` (its `root`), with the server's max_logprobs."""
         card = next(card for card in self.get_models() if card.root == model)
         max_logprobs = self.resolve_max_logprobs(model_card=card)
+        _LOGGER.info(
+            "Opened %s, served as %s, max_logprobs %s", card.root, card.id, max_logprobs or DEFAULT_MAX_LOGPROBS
+        )
 
         return VLLMModel(
             base_url=self.base_url,
@@ -171,6 +173,7 @@ class VLLMConnection(ModelServer):
 
         if resp.status_code != HTTPStatus.OK:
             raise ConnectionError(f"{base_url} answered {resp.status_code}: is it a vLLM server?")
+        _LOGGER.info("Connected to %s", base_url)
         return cls(base_url=base_url, token=token)
 
 

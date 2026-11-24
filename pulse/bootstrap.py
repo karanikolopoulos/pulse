@@ -4,6 +4,8 @@ Streamlit opens the storage once per server and calls `bootstrap()` once per bro
 tests call it with fakes in place of the defaults.
 """
 
+import logging
+
 from collections.abc import Callable
 
 from pulse.ports import Storage, ModelServer
@@ -12,10 +14,14 @@ from pulse.utils.paths import DATA
 from pulse.adapters.storage import FileStorage
 from pulse.adapters.vllm.client import VLLMConnection
 
+_LOGGER = logging.getLogger(__name__)
+
 
 def open_storage(root: str | None = None) -> Storage:
     """The poll library under `root`: a folder or any fsspec URL, by default the data folder."""
-    return FileStorage(root=root or DATA)
+    root = root or DATA
+    _LOGGER.info("Polls, tables and results under %s", root)
+    return FileStorage(root=root)
 
 
 def bootstrap(

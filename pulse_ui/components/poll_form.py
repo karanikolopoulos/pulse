@@ -1,5 +1,7 @@
 """The poll being edited: choose a saved poll, edit its prompts, save, run or delete it."""
 
+import logging
+
 from dataclasses import replace
 
 import streamlit as st
@@ -10,6 +12,8 @@ from pulse.domain.poll import PollTables, PulseConfig
 from pulse_ui.components import tables
 from pulse_ui.utils.tools import Placeholder as ph
 from pulse_ui.utils.notify import notify, attempt, show_pending
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def draft_poll() -> PulseConfig:
@@ -147,6 +151,7 @@ def _run(name: str) -> None:
         with st.spinner(f"Running {name} poll"):
             results = app().polls.run(name)
     except Exception as error:
+        _LOGGER.exception("Run of poll %r failed", name)
         st.error(f"Run failed: {error}")
         st.button("Close", on_click=st.rerun)
         return

@@ -7,6 +7,8 @@ Layout under the root:
     results/<poll>-<model>.json
 """
 
+import logging
+
 from pathlib import Path
 
 import pandas as pd
@@ -17,6 +19,8 @@ from pulse.adapters.storage.files import Files
 from pulse.adapters.storage.polls import PollRepository
 from pulse.adapters.storage.tables import FOLDERS, TableRepository
 from pulse.adapters.storage.results import ResultRepository
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class FileStorage(Storage):
@@ -36,10 +40,10 @@ class FileStorage(Storage):
         return self._polls.get(name)
 
     def save_poll(self, poll: PulseConfig) -> Status:
-        return self._polls.save(poll)
+        return _logged(self._polls.save(poll), "Saved poll %r", poll.name)
 
     def delete_poll(self, name: str) -> Status:
-        return self._polls.delete(name)
+        return _logged(self._polls.delete(name), "Deleted poll %r", name)
 
     # personas and completions tables
     def table_names(self, kind: TableKind) -> list[str]:
@@ -49,13 +53,13 @@ class FileStorage(Storage):
         return self._tables[kind].get(name)
 
     def add_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
-        return self._tables[kind].add(name, df)
+        return _logged(self._tables[kind].add(name, df), "Created %s table %r", kind, name)
 
     def update_table(self, kind: TableKind, name: str, df: pd.DataFrame) -> Status:
-        return self._tables[kind].update(name, df)
+        return _logged(self._tables[kind].update(name, df), "Updated %s table %r", kind, name)
 
     def delete_table(self, kind: TableKind, name: str) -> Status:
-        return self._tables[kind].delete(name)
+        return _logged(self._tables[kind].delete(name), "Deleted %s table %r", kind, name)
 
     # results
     def results(self) -> list[PulseResults]:
@@ -63,3 +67,11 @@ class FileStorage(Storage):
 
     def save_results(self, results: PulseResults) -> None:
         self._results.save(results)
+        _LOGGER.info("Saved results of poll %r on %s", results.task, results.model)
+
+
+def _logged(status: Status, msg: str, *args: object) -> Status:
+    """`status`, after logging `msg` if the write went through."""
+    if status is Status.OK:
+        _LOGGER.info(msg, *args)
+    return status
