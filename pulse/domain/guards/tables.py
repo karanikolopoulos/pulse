@@ -4,7 +4,7 @@ from collections.abc import Iterable, Iterator
 
 import pandas as pd
 
-from pulse.domain.poll import REQUIRED_COLUMNS, TableKind, PollTables, PulseConfig
+from pulse.domain.poll import REQUIRED_COLUMNS, TableKind, PollTables, PulseConfig, label_column
 from pulse.domain.guards.base import Clause, Guards
 from pulse.domain.guards.names import NameGuards
 
@@ -66,6 +66,7 @@ class TableDataGuards(Guards):
         yield self.has_required_columns
         yield self.has_rows
         yield self.no_missing_values
+        yield self.unique_labels
 
     @property
     def has_columns(self) -> Clause:
@@ -98,6 +99,18 @@ class TableDataGuards(Guards):
             ok=not self.df.isnull().any().any(),
             code="INVALID_TABLE",
             msg="Fill in every cell.",
+        )
+
+    @property
+    def unique_labels(self) -> Clause:
+        """Results are keyed by each row's label, so two rows with one label would overwrite each other."""
+        column = label_column(self.kind, self.df.columns)
+        labels = self.df[column] if column in self.df.columns else pd.Series()
+        repeated = labels[labels.duplicated()].astype(str).unique()
+        return Clause(
+            ok=not len(repeated),
+            code="INVALID_TABLE",
+            msg=f"Each {self.kind[:-1]} needs its own {column}; used more than once: {', '.join(repeated)}.",
         )
 
 

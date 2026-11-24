@@ -10,6 +10,7 @@ from pulse.domain.guards import (
     RankingGuards,
     NewTableGuards,
     ConnectionState,
+    TableDataGuards,
     ConnectionGuards,
     UnsavedChangesGuards,
 )
@@ -62,6 +63,18 @@ def test_new_table_guards():
     ]
     assert not NewTableGuards("completions", "new", table[["A"]], existing=[]).passes
     assert not NewTableGuards("completions", "Elections", table, existing=["elections"]).passes
+
+
+def test_row_labels_are_unique():
+    completions = pd.DataFrame({"A": ["x", "X"], "B": ["y", "Y"], "alias": ["(x/y)", "(X/Y)"]})
+    assert TableDataGuards("completions", completions).passes  # aliases differing only in case are distinct
+    repeated = completions.assign(alias=["x/y", "x/y"])
+    assert TableDataGuards("completions", repeated).first_error.msg.endswith("used more than once: x/y.")
+
+    personas = pd.DataFrame({"group": ["Men", "Men"], "persona": ["a male voter", "a man"]})
+    assert TableDataGuards("personas", personas).first_error.msg == (
+        "Each persona needs its own group; used more than once: Men."
+    )
 
 
 def test_save_guards():

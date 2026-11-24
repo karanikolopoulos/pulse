@@ -3,6 +3,7 @@
 from enum import StrEnum
 from typing import Any, Self, Literal
 from dataclasses import field, replace, dataclass
+from collections.abc import Hashable, Iterable
 
 from jinja2 import Environment, TemplateError, StrictUndefined, TemplateSyntaxError, meta
 
@@ -14,6 +15,13 @@ REQUIRED_COLUMNS: dict[TableKind, set[str]] = {
     "personas": set(),
     "completions": {"A", "B", "alias"},
 }
+
+
+def label_column(kind: TableKind, columns: Iterable[Hashable]) -> Hashable | None:
+    """The column naming each row of a table: a completion's alias; a persona's first column, e.g. group or state."""
+    if kind == "completions":
+        return "alias"
+    return next(iter(columns), None)
 
 
 class Status(StrEnum):

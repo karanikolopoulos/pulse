@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from pulse.domain.poll import PulseResults
+from pulse.domain.poll import PulseResults, label_column
 from pulse.domain.scoring import standard_error, predicted_group, ground_truth_diff, confidence_interval
 
 
@@ -24,11 +24,11 @@ class PollSummary:
         personas is a single group named after the poll. Real vote shares come from "A pct"/"B pct".
         """
         personas = pd.DataFrame(results.personas) if results.personas else None
-        index = (
-            pd.Index(personas.iloc[:, 0], name=personas.columns[0])
-            if personas is not None
-            else pd.Index([results.task])
-        )
+        if personas is not None:
+            column = label_column("personas", personas.columns)
+            index = pd.Index(personas[column], name=column)
+        else:
+            index = pd.Index([results.task])
 
         scores = pd.DataFrame(results.metrics, index=index)
         if aliases is not None:
