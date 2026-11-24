@@ -46,11 +46,16 @@ class VLLMModel(ChatModel):
         return f"{self.base_url}/v1/completions"
 
     @cached_property
+    def tokenize_endpoint(self) -> str:
+        return f"{self.base_url}/tokenize"
+
+    @cached_property
     def lm(self) -> VLLMCompletions:
         """lm-eval model, also used directly by `lm_eval.evaluate`."""
         _LOGGER.info("Accessing vLLM model: %s", self.model_card.id)
         return VLLMCompletions(
             base_url=self.completions_endpoint,
+            tokenize_url=self.tokenize_endpoint,
             api_key=self.token,
             model_card=self.model_card,
             seed=self.seed,
@@ -58,7 +63,7 @@ class VLLMModel(ChatModel):
 
     @property
     def has_chat_template(self) -> bool:
-        return bool(self.lm.tokenizer.chat_template)
+        return self.lm.has_chat_template
 
     def score(self, chat: Chat, continuations: list[str]) -> list[Sequence]:
         prompts = self._sample(chat=chat, continuations=continuations, logprobs=1)
