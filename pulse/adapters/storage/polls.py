@@ -12,7 +12,7 @@ The file layout is this adapter's own, mapped to and from `PulseConfig` explicit
 """
 
 from copy import copy
-from typing import Any, Final
+from typing import Any
 
 import yaml
 
@@ -20,7 +20,7 @@ from pulse.domain.poll import Status, PollTables, PulseConfig
 from pulse.domain.guards import NameGuards
 from pulse.adapters.storage.files import Files
 
-FOLDER: Final = "tasks"
+FOLDER = "tasks"
 
 
 class PollRepository:

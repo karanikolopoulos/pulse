@@ -2,17 +2,15 @@
 
 import logging
 
-from typing import Final
-
 import pandas as pd
 
 from pulse.domain.poll import Status, TableKind
 from pulse.domain.guards import NameGuards, TableDataGuards
 from pulse.adapters.storage.files import Files, stem
 
-_LOGGER: Final = logging.getLogger(__name__)
+_LOGGER = logging.getLogger(__name__)
 
-FOLDERS: Final[dict[TableKind, str]] = {
+FOLDERS: dict[TableKind, str] = {
     "personas": "tables/personas",
     "completions": "tables/completions",
 }

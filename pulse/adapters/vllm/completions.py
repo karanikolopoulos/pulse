@@ -2,7 +2,6 @@ import json
 import logging
 
 from http import HTTPStatus
-from typing import Final
 from operator import itemgetter
 from functools import cached_property
 from dataclasses import dataclass
@@ -15,7 +14,7 @@ from lm_eval.models.api_models import JsonChatStr, TemplateAPI
 from pulse.domain.types import Chat, Token
 from pulse.adapters.vllm.types import Prompt, ModelCard, SampleRequest
 
-_LOGGER: Final = logging.getLogger(__name__)
+_LOGGER = logging.getLogger(__name__)
 
 
 def merge_system_message(chat: Chat) -> Chat:

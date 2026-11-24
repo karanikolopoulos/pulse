@@ -3,12 +3,10 @@
 import re
 import json
 
-from typing import Final
-
 from pulse.domain.poll import PulseResults
 from pulse.adapters.storage.files import Files, stem
 
-FOLDER: Final = "results"
+FOLDER = "results"
 
 
 class ResultRepository:

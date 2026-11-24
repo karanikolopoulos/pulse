@@ -2,7 +2,7 @@ import re
 import logging
 
 from http import HTTPStatus
-from typing import Any, Final
+from typing import Any
 from functools import cached_property
 from dataclasses import field, dataclass
 
@@ -15,14 +15,14 @@ from pulse.adapters.vllm.types import Prompt, ModelCard, SampleRequest
 from pulse.adapters.vllm.polling import run_poll
 from pulse.adapters.vllm.completions import VLLMCompletions
 
-_LOGGER: Final = logging.getLogger(__name__)
+_LOGGER = logging.getLogger(__name__)
 
-DEFAULT_MAX_LOGPROBS: Final = 20  # vLLM's default --max-logprobs
+DEFAULT_MAX_LOGPROBS = 20  # vLLM's default --max-logprobs
 
 # larger than any vocabulary, so vLLM always rejects it and reports its limit
-_PROBE_LOGPROBS: Final = 10_000_000
+_PROBE_LOGPROBS = 10_000_000
 # e.g. "Requested sample logprobs of 10000000, which is greater than max allowed: 1024 (parameter=logprobs, ...)"
-_MAX_ALLOWED: Final = re.compile(r"max allowed: (\d+)")
+_MAX_ALLOWED = re.compile(r"max allowed: (\d+)")
 
 
 @dataclass(frozen=True)
