@@ -2109,7 +2109,6 @@ name = "pulse"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
-    { name = "altair" },
     { name = "datasets" },
     { name = "fsspec" },
     { name = "huggingface-hub" },
@@ -2136,7 +2135,6 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "altair", specifier = ">=6.3.0" },
     { name = "datasets", specifier = ">=5.0.1" },
     { name = "fsspec", specifier = ">=2026.6.0" },
     { name = "huggingface-hub", specifier = ">=1.33.0" },

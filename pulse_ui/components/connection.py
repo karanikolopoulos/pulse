@@ -40,7 +40,7 @@ def _connect(url: str, api_key: str) -> None:
 
     connection.credentials = {"base_url": url, "token": api_key}
     connection.model_choice = None  # the new connection has no model selected yet
-    notify(f"Connected to {url}")
+    notify(f"Connected to `{url}`")
     st.rerun()
 
 

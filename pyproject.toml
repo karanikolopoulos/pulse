@@ -19,7 +19,6 @@ classifiers = [
 ]
 
 dependencies = [
-  "altair>=6.3.0",
   "datasets>=5.0.1",
   "fsspec>=2026.6.0",
   "huggingface-hub>=1.33.0",
