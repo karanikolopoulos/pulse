@@ -96,7 +96,7 @@ class Analysis(SessionGroup):
 
 class Explorer(SessionGroup):
     completion: str | None = None  # prefix the next token follows
-    k: int | None = None  # number of next tokens
+    k: int = 128  # number of next tokens
     sample_df: pd.DataFrame | None = None
 
 

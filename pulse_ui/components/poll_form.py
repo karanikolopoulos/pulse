@@ -94,9 +94,8 @@ def run() -> None:
     """Run the selected saved poll with the chosen model."""
     if clause := app().polls.check_run(form.selected_task):
         st.toast(clause.msg)
-        return
-
-    run_dialog.show(name=form.selected_task, draft=draft_poll())
+    elif name := form.selected_task:
+        run_dialog.show(name=name, draft=draft_poll())
 
 
 def _load() -> None:
