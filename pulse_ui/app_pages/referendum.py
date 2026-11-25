@@ -3,12 +3,12 @@ samples the model's next tokens. Each part is a fragment, so interacting with on
 
 import streamlit as st
 
-from pulse_ui.components import inspector, poll_form
+from pulse_ui.components import debug, inspector, poll_form
 
 HEIGHT = 705
 
-if st.query_params.get("debug") == "True":
-    st.sidebar.write(poll_form.draft_poll())
+if debug.enabled():
+    debug.panel()
 
 # headers in their own row, bottom-aligned so the title text and the view switch line up
 title_col, switch_col = st.columns(2, vertical_alignment="bottom")
