@@ -9,6 +9,8 @@ import pandas as pd
 
 from fsspec.core import url_to_fs
 
+from pulse.domain.poll import read_table
+
 
 class Files:
     """Text and tables under `root`. Writes and removals hold a lock: one instance serves every session."""
@@ -39,7 +41,7 @@ class Files:
 
     def read_table(self, path: str) -> pd.DataFrame:
         with self.fs.open(path, "r", encoding="utf-8") as f:
-            return pd.read_csv(f) if path.endswith(".csv") else pd.read_json(f)
+            return read_table(path, f)
 
     def write_table(self, path: str, df: pd.DataFrame) -> None:
         self.write(path, df.to_csv(index=False) if path.endswith(".csv") else df.to_json(orient="records", indent=4))

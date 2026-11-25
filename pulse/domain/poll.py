@@ -1,9 +1,11 @@
 """Polls, their inputs and results, independent of where they are stored."""
 
 from enum import StrEnum
-from typing import Any, Self, Literal
+from typing import IO, Any, Self, Literal
 from dataclasses import field, replace, dataclass
 from collections.abc import Hashable, Iterable
+
+import pandas as pd
 
 from jinja2 import Environment, TemplateError, StrictUndefined, TemplateSyntaxError, meta
 
@@ -15,6 +17,14 @@ REQUIRED_COLUMNS: dict[TableKind, set[str]] = {
     "personas": set(),
     "completions": {"A", "B", "alias"},
 }
+
+
+TABLE_FORMATS = ("csv", "json")  # the files a personas or completions table can be read from
+
+
+def read_table(name: str, file: IO[str] | IO[bytes]) -> pd.DataFrame:
+    """A table from a CSV or JSON file, by `name`'s extension."""
+    return pd.read_csv(file) if name.endswith(".csv") else pd.read_json(file)
 
 
 def label_column(kind: TableKind, columns: Iterable[Hashable]) -> Hashable | None:

@@ -1,7 +1,9 @@
+import io
+
 import pandas as pd
 import pytest
 
-from pulse.domain.poll import Status, PollTables, PulseConfig
+from pulse.domain.poll import Status, PollTables, PulseConfig, read_table
 from pulse.adapters.storage import FileStorage
 
 COMPLETIONS = pd.DataFrame({"A": ["Biden"], "B": ["Trump"], "alias": ["lastname"]})
@@ -41,3 +43,9 @@ def test_poll_round_trips_through_yaml(tmp_path):
     loaded = FileStorage(root=tmp_path).get_poll("full")  # a new instance reads the file
 
     assert (loaded, loaded.name) == (FULL, FULL.name)
+
+
+def test_an_uploaded_csv_or_json_reads_as_the_same_table():
+    csv = read_table("t.csv", io.BytesIO(b"A,B,alias\nthe Dems,the GOP,the (Dems/GOP)\n"))
+    json = read_table("t.json", io.BytesIO(b'[{"A": "the Dems", "B": "the GOP", "alias": "the (Dems/GOP)"}]'))
+    assert csv.equals(json)

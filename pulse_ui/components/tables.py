@@ -3,10 +3,8 @@
 import pandas as pd
 import streamlit as st
 
-from streamlit.runtime.uploaded_file_manager import UploadedFile
-
 from pulse_ui.session import app, form
-from pulse.domain.poll import TableKind
+from pulse.domain.poll import TABLE_FORMATS, TableKind, read_table
 from pulse_ui.utils.notify import notify, attempt
 
 
@@ -42,12 +40,12 @@ def picker(kind: TableKind) -> None:
 
 def _create(kind: TableKind, default_columns: list[str] | None = None, column_placeholder: str = "") -> None:
     name = st.text_input("Name")
-    uploaded_file = st.file_uploader(f"Upload {kind} file", type=("csv", "json"))
+    uploaded_file = st.file_uploader(f"Upload {kind} file", type=TABLE_FORMATS)
 
     columns = None
     if uploaded_file:
         try:
-            df = _read_upload(uploaded_file)
+            df = read_table(uploaded_file.name, uploaded_file)
         except Exception as e:
             st.error(f"Failed to read file: {e}. Upload another file, or type the rows below.")
             df = pd.DataFrame(columns=default_columns or [])
@@ -83,14 +81,6 @@ def _delete(kind: TableKind, name: str) -> None:
         setattr(form, f"{kind}_table", None)
         notify(f"Deleted {kind} '{name}'")
         st.rerun()
-
-
-def _read_upload(uploaded_file: UploadedFile) -> pd.DataFrame:
-    if uploaded_file.name.endswith(".json"):
-        return pd.read_json(uploaded_file)
-    if uploaded_file.name.endswith(".csv"):
-        return pd.read_csv(uploaded_file)
-    raise ValueError("Unsupported file type. Use CSV or JSON.")
 
 
 @st.dialog("Create persona table", width="large", on_dismiss=st.rerun)

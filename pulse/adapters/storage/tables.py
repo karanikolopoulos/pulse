@@ -4,7 +4,7 @@ import logging
 
 import pandas as pd
 
-from pulse.domain.poll import Status, TableKind
+from pulse.domain.poll import TABLE_FORMATS, Status, TableKind
 from pulse.domain.guards import NameGuards, TableDataGuards
 from pulse.adapters.storage.files import Files, stem
 
@@ -22,7 +22,7 @@ class TableRepository:
     def __init__(self, files: Files, kind: TableKind):
         self.files, self.kind = files, kind
         self._tables: dict[str, tuple[str, pd.DataFrame]] = {}
-        for path in files.glob(FOLDERS[kind], "*.json", "*.csv"):
+        for path in files.glob(FOLDERS[kind], *(f"*.{ext}" for ext in TABLE_FORMATS)):
             df = files.read_table(path)
             if not (content := TableDataGuards(kind, df)).passes:
                 _LOGGER.warning("Skipping %s: %s", path, content.errors[0].msg)
