@@ -4,12 +4,12 @@ import streamlit as st
 
 from pulse_ui.session import app, connection
 from pulse_ui.utils.notify import notify
+from pulse_ui.widgets.status_container import status_container
 
 
 @st.fragment(run_every="10s")
 def show() -> None:
-    state = "connected" if app().connection.alive() else "disconnected"
-    with st.container(border=True, key=f"connection_{state}"), st.form("connection_form", border=False):
+    with status_container(alive=app().connection.alive()), st.form("connection_form", border=False):
         url = st.text_input(label="URL", placeholder="http://localhost:8000", **connection.bind("url"))
         api_key = st.text_input(label="API key", placeholder="EMPTY", type="password", **connection.bind("api_key"))
 
