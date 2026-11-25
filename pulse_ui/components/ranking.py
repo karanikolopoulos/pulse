@@ -7,11 +7,12 @@ import streamlit as st
 
 from pulse_ui.session import app, analysis
 from pulse.application import Ranker
+from pulse_ui.views.style import ROW_HEIGHT, fitted_height
 from pulse_ui.views.ranking import position_table
 from pulse_ui.components.persona import inspected_poll
 
 STEP_SECONDS = 0.5  # the least each ranking step stays on screen, so even a cached ranking steps through
-OVERHEAD = 174  # px of the panel taken by the Inspect row, the side titles and spacing, measured in the browser
+OVERHEAD = 176  # px of the panel taken by the Inspect row, the side titles and spacing, measured in the browser
 
 
 def show(inspect: bool, height: int) -> None:
@@ -22,8 +23,8 @@ def show(inspect: bool, height: int) -> None:
     if rankings := analysis.rankings:
         A_df, B_df = rankings
         side = (height - OVERHEAD) // 2
-        _side(title="Side A", rankings=A_df, height=side)
-        _side(title="Side B", rankings=B_df, height=side)
+        _side(title="Side A", rankings=A_df, space=side)
+        _side(title="Side B", rankings=B_df, space=side)
 
 
 def _rank() -> None:
@@ -47,7 +48,11 @@ def _with_progress(ranker: Ranker) -> tuple[pd.DataFrame, pd.DataFrame]:
     return ranker.rankings
 
 
-def _side(title: str, rankings: pd.DataFrame, height: int) -> None:
+def _side(title: str, rankings: pd.DataFrame, space: int) -> None:
     st.markdown(f"**{title}**", text_alignment="center")
-    with st.container(border=False, height=height):
-        st.table(position_table(rankings))
+    st.dataframe(
+        position_table(rankings),
+        height=fitted_height(space, len(rankings)),
+        row_height=ROW_HEIGHT,
+        hide_index=True,
+    )

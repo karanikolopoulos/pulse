@@ -8,7 +8,7 @@ Pages decide what to do with it, and `app()`, the session's Pulse, does it.
 
 import inspect
 
-from typing import Any, ClassVar
+from typing import Any, Literal, ClassVar, TypedDict
 
 import pandas as pd
 import streamlit as st
@@ -16,6 +16,13 @@ import streamlit as st
 from pulse.bootstrap import bootstrap
 from pulse_ui.storage import shared_storage
 from pulse.application import Pulse
+
+
+class Binding(TypedDict):
+    """The widget kwargs `SessionGroup.bind` returns, typed so a widget's overloads can match them."""
+
+    key: str
+    persist_state: Literal["session"]
 
 
 class SessionGroup:
@@ -40,7 +47,7 @@ class SessionGroup:
             raise AttributeError(f"{type(self).__name__} has no field {field!r}")
         return f"{type(self).__name__}.{field}"
 
-    def bind(self, field: str) -> dict[str, str]:
+    def bind(self, field: str) -> Binding:
         """Widget kwargs: the widget edits this field and keeps its value when switching pages."""
         return {"key": self.key(field), "persist_state": "session"}
 
