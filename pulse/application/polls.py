@@ -1,8 +1,10 @@
 from dataclasses import replace
+from collections.abc import Callable
 
 from pulse.ports import Storage
 from pulse.domain.poll import PulseConfig, PulseResults
 from pulse.domain.guards import Clause
+from pulse.domain.progress import Progress
 from pulse.services.polling import run_poll
 from pulse.application.blocked import stored, require
 from pulse.application.validator import Validator
@@ -42,6 +44,7 @@ class Polls:
         """A warning before running `name` while the form differs from it."""
         return self._validate.unsaved_changes(name, draft)
 
-    def run(self, name: str) -> PulseResults:
+    def run(self, name: str, progress: Callable[[Progress], None] | None = None) -> PulseResults:
+        """Runs the saved poll `name` and stores its results; `progress` hears of every step of the run."""
         require(self.check_run(name))
-        return run_poll(runner=self._connection.model, storage=self._storage, poll_name=name)
+        return run_poll(runner=self._connection.model, storage=self._storage, poll_name=name, progress=progress)

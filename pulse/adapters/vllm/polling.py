@@ -11,10 +11,12 @@ from lm_eval.api.instance import Instance
 
 from pulse.domain.poll import PulseConfig
 from pulse.domain.scoring import norm_prob_diff
+from pulse.domain.progress import Meter, Progress
 from pulse.adapters.vllm.types import Prompt
 from pulse.adapters.vllm.completions import VLLMCompletions
 
 METRIC = "norm_prob_diff"
+BUILDING = "Building prompts"
 
 
 def run_poll(
@@ -22,8 +24,11 @@ def run_poll(
     poll: PulseConfig,
     personas: list[dict[str, Any]] | None,
     completions: dict[str, list[str]],
+    progress: Callable[[Progress], None] | None = None,
 ) -> list[dict[str, float]]:
-    """P(A) - P(B) per completion alias, one dict per persona (a single one without personas)."""
+    """P(A) - P(B) per completion alias, one dict per persona (a single one without personas); `progress` hears of
+    every prompt built, every input tokenized and every request answered."""
+    meter = Meter(progress)
     task = PulseTask(
         config={
             "task": poll.name,
@@ -33,18 +38,24 @@ def run_poll(
             "doc_to_text": poll.question,
             "gen_prefix": poll.answer,
             "dataset_kwargs": {"personas": personas, "completions": completions},  # read by custom_dataset
-        }
+        },
+        meter=meter,
     )
 
-    results = evaluate(
-        lm=lm,
-        task_dict={poll.name: task},
-        write_out=True,
-        log_samples=True,
-        apply_chat_template=True,
-        verbosity="INFO",
-        confirm_run_unsafe_code=False,
-    )
+    meter.start(BUILDING, total=len(task.test_docs()))
+    lm.meter = meter
+    try:
+        results = evaluate(
+            lm=lm,
+            task_dict={poll.name: task},
+            write_out=True,
+            log_samples=True,
+            apply_chat_template=True,
+            verbosity="INFO",
+            confirm_run_unsafe_code=False,
+        )
+    finally:
+        lm.meter = Meter()
 
     return results["results"][poll.name][f"{METRIC},none"]
 
@@ -52,7 +63,8 @@ def run_poll(
 class PulseTask(ConfigurableTask):
     TEST_SPLIT: str = "test"
 
-    def __init__(self, config: dict) -> None:
+    def __init__(self, config: dict, meter: Meter | None = None) -> None:
+        self.meter = meter or Meter()
         super().__init__(config=config)
 
     def has_test_docs(self):
@@ -80,6 +92,7 @@ class PulseTask(ConfigurableTask):
             for i, arg in enumerate(arguments)
         ]
 
+        self.meter.advance(BUILDING)
         return request_list
 
     def custom_dataset(self, **kwargs) -> dict[str, datasets.Dataset]:

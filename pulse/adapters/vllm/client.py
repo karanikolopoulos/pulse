@@ -5,12 +5,14 @@ from http import HTTPStatus
 from typing import Any
 from functools import cached_property
 from dataclasses import field, dataclass
+from collections.abc import Callable
 
 import requests
 
 from pulse.ports import ChatModel, ModelServer
 from pulse.domain.poll import PulseConfig
 from pulse.domain.types import Chat, Token, Sequence
+from pulse.domain.progress import Progress
 from pulse.adapters.vllm.types import Prompt, ModelCard, SampleRequest
 from pulse.adapters.vllm.polling import run_poll
 from pulse.adapters.vllm.completions import VLLMCompletions
@@ -77,8 +79,9 @@ class VLLMModel(ChatModel):
         poll: PulseConfig,
         personas: list[dict[str, Any]] | None,
         completions: dict[str, list[str]],
+        progress: Callable[[Progress], None] | None = None,
     ) -> list[dict[str, float]]:
-        return run_poll(lm=self.lm, poll=poll, personas=personas, completions=completions)
+        return run_poll(lm=self.lm, poll=poll, personas=personas, completions=completions, progress=progress)
 
     def _sample(self, chat: Chat, continuations: list[str], logprobs: int) -> list[Prompt]:
         requests = [SampleRequest(context=chat, continuation=continuation) for continuation in continuations]

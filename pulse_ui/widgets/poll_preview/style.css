@@ -1,0 +1,13 @@
+/* compact messages, every avatar filled with the theme's primary color */
+.st-key-poll_preview [data-testid="stChatMessage"] {
+  padding: 0.25rem 0.5rem;
+}
+.st-key-poll_preview [data-testid="stChatMessageAvatarUser"],
+.st-key-poll_preview [data-testid="stChatMessageAvatarAssistant"],
+.st-key-poll_preview [data-testid="stChatMessageAvatarCustom"] {
+  background-color: #bb5a38;
+  border-color: #bb5a38;
+}
+.st-key-poll_preview [data-testid="stChatMessageAvatarCustom"] [data-testid="stIconMaterial"] {
+  color: #ffffff !important;
+}

@@ -2111,6 +2111,7 @@ dependencies = [
     { name = "requests" },
     { name = "streamlit" },
     { name = "streamlit-hotkeys" },
+    { name = "tqdm" },
 ]
 
 [package.dev-dependencies]
@@ -2136,6 +2137,7 @@ requires-dist = [
     { name = "requests", specifier = ">=2.34.2" },
     { name = "streamlit", specifier = ">=1.67.0" },
     { name = "streamlit-hotkeys", specifier = ">=0.6.0" },
+    { name = "tqdm", specifier = ">=4.70.1" },
 ]
 
 [package.metadata.requires-dev]

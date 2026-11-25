@@ -26,7 +26,9 @@ def test_use_cases_are_guarded(tmp_path):
     pulse.connection.connect("http://server")
     pulse.connection.use_model(pulse.connection.models[0])
 
-    assert pulse.polls.run("p").metrics == [{"x/y": 0.5}]
+    reports = []
+    assert pulse.polls.run("p", progress=reports.append).metrics == [{"x/y": 0.5}]
+    assert [(p.stage, p.done, p.total) for p in reports] == [("Polling", 0, 1), ("Polling", 1, 1)]
     assert len(pulse.results.saved()) == 1
 
     pulse.tables.delete(kind="completions", name="c")

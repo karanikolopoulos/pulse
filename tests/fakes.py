@@ -4,6 +4,7 @@ import math
 
 from pulse.ports import ChatModel, ModelServer
 from pulse.domain.types import Token, Sequence
+from pulse.domain.progress import Meter
 
 
 class FakeModel(ChatModel):
@@ -21,8 +22,11 @@ class FakeModel(ChatModel):
         tokens = [Token(token=str(i), logprob=math.log(p), rank=i) for i, p in enumerate((0.5, 0.3, 0.2), 1)]
         return [tokens] * len(prefixes)
 
-    def run_poll(self, poll, personas, completions):
-        return [dict.fromkeys(completions["alias"], 0.5) for _ in personas or [None]]
+    def run_poll(self, poll, personas, completions, progress=None):
+        meter, rows = Meter(progress), personas or [None]
+        meter.start("Polling", total=len(rows))
+        meter.advance("Polling", n=len(rows))
+        return [dict.fromkeys(completions["alias"], 0.5) for _ in rows]
 
 
 class FakeServer(ModelServer):

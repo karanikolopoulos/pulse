@@ -1,11 +1,13 @@
 """Interfaces PULSE depends on; adapters implement them."""
 
 from typing import Any, Protocol
+from collections.abc import Callable
 
 import pandas as pd
 
 from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults
 from pulse.domain.types import Chat, Token, Sequence
+from pulse.domain.progress import Progress
 
 
 class LanguageModel(Protocol):
@@ -45,8 +47,10 @@ class PollRunner(Protocol):
         poll: PulseConfig,
         personas: list[dict[str, Any]] | None,
         completions: dict[str, list[str]],
+        progress: Callable[[Progress], None] | None = None,
     ) -> list[dict[str, float]]:
-        """P(A) - P(B) per completion alias, one dict per persona (a single one without personas)."""
+        """P(A) - P(B) per completion alias, one dict per persona (a single one without personas); `progress` hears of
+        every step of the run."""
         ...
 
 
