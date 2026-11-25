@@ -21,3 +21,8 @@ def forest_plot(rows: list[dict], *, key: str) -> None:
     (all but the wording may be None).
     """
     _COMPONENT(key=key, data={"rows": rows})
+    st.caption(
+        "Dot and line: mean and 95% interval over completions. Star: real vote-share difference. "
+        "Click a group for its score per completion.",
+        text_alignment="center",
+    )
