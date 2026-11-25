@@ -17,6 +17,7 @@ textColor = "#000000"
 dataframeHeaderTextColor = "#000000"
 linkColor = "#3d3a2a"
 borderColor = "#d3d2ca"
+redBackgroundColor = "#f5d6d3"
 showWidgetBorder = true
 baseRadius = "0.6rem"
 font = "Styrene B"

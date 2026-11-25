@@ -8,6 +8,8 @@ saved = app().results.saved()  # read once per rerun
 with st.sidebar:
     st.markdown("**Results**")
     result = runs.picker(saved)
+    if result is not None:
+        runs.delete_button(result)
 
 if result is None:
     st.warning("No experiments found.")

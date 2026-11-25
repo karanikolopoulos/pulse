@@ -69,6 +69,9 @@ class FileStorage(Storage):
         self._results.save(results)
         _LOGGER.info("Saved results of poll %r on %s", results.task, results.model)
 
+    def delete_results(self, task: str, model: str) -> Status:
+        return _logged(self._results.delete(task, model), "Deleted results of poll %r on %s", task, model)
+
 
 def _logged(status: Status, msg: str, *args: object) -> Status:
     """`status`, after logging `msg` if the write went through."""

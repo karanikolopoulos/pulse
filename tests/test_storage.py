@@ -3,7 +3,7 @@ import io
 import pandas as pd
 import pytest
 
-from pulse.domain.poll import Status, PollTables, PulseConfig, read_table
+from pulse.domain.poll import Status, PollTables, PulseConfig, PulseResults, read_table
 from pulse.adapters.storage import FileStorage
 
 COMPLETIONS = pd.DataFrame({"A": ["Biden"], "B": ["Trump"], "alias": ["lastname"]})
@@ -49,3 +49,13 @@ def test_an_uploaded_csv_or_json_reads_as_the_same_table():
     csv = read_table("t.csv", io.BytesIO(b"A,B,alias\nthe Dems,the GOP,the (Dems/GOP)\n"))
     json = read_table("t.json", io.BytesIO(b'[{"A": "the Dems", "B": "the GOP", "alias": "the (Dems/GOP)"}]'))
     assert csv.equals(json)
+
+
+def test_deleted_results_are_gone_from_disk_and_memory(tmp_path):
+    storage = FileStorage(root=tmp_path)
+    storage.save_results(PulseResults(task="p", model="org/m", metrics=[{"x/y": 0.5}], dataset={}))
+
+    assert storage.delete_results(task="p", model="org/m") is Status.OK
+    assert storage.results() == []
+    assert FileStorage(root=tmp_path).results() == []
+    assert storage.delete_results(task="p", model="org/m") is Status.NOT_FOUND

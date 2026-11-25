@@ -3,7 +3,7 @@
 import re
 import json
 
-from pulse.domain.poll import PulseResults
+from pulse.domain.poll import Status, PulseResults
 from pulse.adapters.storage.files import Files, stem
 
 FOLDER = "results"
@@ -28,8 +28,7 @@ class ResultRepository:
         return list(self._results.values())
 
     def save(self, results: PulseResults) -> None:
-        model = re.sub(r"[\"<>:/|\\?*\[\]]+", "__", results.model)  # same file names as lm-eval's sanitizer
-        key = f"{results.task}-{model}"
+        key = _key(results.task, results.model)
 
         payload = {
             "task": results.task,
@@ -40,3 +39,16 @@ class ResultRepository:
         }
         self.files.write(self.files.path(FOLDER, f"{key}.json"), json.dumps(payload, indent=2, ensure_ascii=False))
         self._results[key] = results
+
+    def delete(self, task: str, model: str) -> Status:
+        key = _key(task, model)
+        if key not in self._results:
+            return Status.NOT_FOUND
+        self.files.remove(self.files.path(FOLDER, f"{key}.json"))
+        del self._results[key]
+        return Status.OK
+
+
+def _key(task: str, model: str) -> str:
+    """The file name of a poll's results for a model, as lm-eval's sanitizer would write it."""
+    return f"{task}-{re.sub(r'[\"<>:/|\\?*\[\]]+', '__', model)}"
