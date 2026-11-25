@@ -3,9 +3,12 @@ samples the model's next tokens. Each part is a fragment, so interacting with on
 
 import streamlit as st
 
-from pulse_ui.components import debug, inspector, poll_form
+from pulse_ui.components import debug, inspector, poll_form, connection
 
 HEIGHT = 705
+
+with st.sidebar:
+    connection.show()
 
 if debug.enabled():
     debug.panel()
