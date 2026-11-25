@@ -28,6 +28,7 @@ headingFontSizes = ["35px", "28px", "21px"]
 headingFontWeights = 500
 
 [theme.sidebar]
+paddingTop = "0rem"
 backgroundColor = "#e8e7dd"
 secondaryBackgroundColor = "#ecebe3"
 
