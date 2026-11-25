@@ -44,7 +44,14 @@ class Polls:
         """A warning before running `name` while the form differs from it."""
         return self._validate.unsaved_changes(name, draft)
 
-    def run(self, name: str, progress: Callable[[Progress], None] | None = None) -> PulseResults:
-        """Runs the saved poll `name` and stores its results; `progress` hears of every step of the run."""
+    def run(self, name: str, progress: Callable[[Progress], None] | None = None, batch_size: int = 1) -> PulseResults:
+        """Runs the saved poll `name` and stores its results; `progress` hears of every step of the run, and
+        `batch_size` prompts share each request."""
         require(self.check_run(name))
-        return run_poll(runner=self._connection.model, storage=self._storage, poll_name=name, progress=progress)
+        return run_poll(
+            runner=self._connection.model,
+            storage=self._storage,
+            poll_name=name,
+            progress=progress,
+            batch_size=batch_size,
+        )

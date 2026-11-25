@@ -25,9 +25,10 @@ def run_poll(
     personas: list[dict[str, Any]] | None,
     completions: dict[str, list[str]],
     progress: Callable[[Progress], None] | None = None,
+    batch_size: int = 1,
 ) -> list[dict[str, float]]:
     """P(A) - P(B) per completion alias, one dict per persona (a single one without personas); `progress` hears of
-    every prompt built, every input tokenized and every request answered."""
+    every prompt built, every input tokenized and every request answered, and `batch_size` prompts share a request."""
     meter = Meter(progress)
     task = PulseTask(
         config={
@@ -43,7 +44,7 @@ def run_poll(
     )
 
     meter.start(BUILDING, total=len(task.test_docs()))
-    lm.meter = meter
+    lm.meter, lm._batch_size = meter, batch_size
     try:
         results = evaluate(
             lm=lm,
@@ -55,7 +56,7 @@ def run_poll(
             confirm_run_unsafe_code=False,
         )
     finally:
-        lm.meter = Meter()
+        lm.meter, lm._batch_size = Meter(), 1
 
     return results["results"][poll.name][f"{METRIC},none"]
 

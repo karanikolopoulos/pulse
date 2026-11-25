@@ -22,7 +22,8 @@ class FakeModel(ChatModel):
         tokens = [Token(token=str(i), logprob=math.log(p), rank=i) for i, p in enumerate((0.5, 0.3, 0.2), 1)]
         return [tokens] * len(prefixes)
 
-    def run_poll(self, poll, personas, completions, progress=None):
+    def run_poll(self, poll, personas, completions, progress=None, batch_size=1):
+        self.batch_size = batch_size
         meter, rows = Meter(progress), personas or [None]
         meter.start("Polling", total=len(rows))
         meter.advance("Polling", n=len(rows))

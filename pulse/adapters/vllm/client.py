@@ -80,8 +80,16 @@ class VLLMModel(ChatModel):
         personas: list[dict[str, Any]] | None,
         completions: dict[str, list[str]],
         progress: Callable[[Progress], None] | None = None,
+        batch_size: int = 1,
     ) -> list[dict[str, float]]:
-        return run_poll(lm=self.lm, poll=poll, personas=personas, completions=completions, progress=progress)
+        return run_poll(
+            lm=self.lm,
+            poll=poll,
+            personas=personas,
+            completions=completions,
+            progress=progress,
+            batch_size=batch_size,
+        )
 
     def _sample(self, chat: Chat, continuations: list[str], logprobs: int) -> list[Prompt]:
         requests = [SampleRequest(context=chat, continuation=continuation) for continuation in continuations]
@@ -176,7 +184,6 @@ class VLLMConnection(ModelServer):
 
         if resp.status_code != HTTPStatus.OK:
             raise ConnectionError(f"{base_url} answered {resp.status_code}: is it a vLLM server?")
-        _LOGGER.info("Connected to %s", base_url)
         return cls(base_url=base_url, token=token)
 
 

@@ -1,9 +1,14 @@
 """The model server a session talks to, and the model selected on it."""
 
+import time
+import logging
+
 from collections.abc import Callable
 
 from pulse.ports import ChatModel, ModelServer
 from pulse.domain.guards import Clause, ConnectionState, ConnectionGuards
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class ModelConnection:
@@ -38,15 +43,27 @@ class ModelConnection:
     def check(self) -> Clause | None:
         return ConnectionGuards(self.state).first_error
 
+    def ping(self, url: str, token: str | None = None) -> float:
+        """Seconds the server at `url` takes to answer, without connecting to it; raises ConnectionError saying why
+        it doesn't."""
+        start = time.perf_counter()
+        self._connect(url, token)
+        return time.perf_counter() - start
+
     def connect(self, url: str, token: str | None = None) -> None:
         """Raises ConnectionError if the server doesn't answer. Reconnect to see newly served models."""
         server = self._connect(url, token)
         models = server.models()  # once per connection, not on every page rerun
         # only now: a failed connect keeps the previous server and model
         self._server, self.model, self._models = server, None, models
+        _LOGGER.info("Connected to %s, serving %s", url, ", ".join(models))
 
     def use_model(self, model: str) -> ChatModel:
         if self._server is None:
             raise ConnectionError("Not connected: connect to a model server first.")
         self.model = self._server.open(model)
         return self.model
+
+    def drop_model(self) -> None:
+        """No model in use until one is chosen again; the server stays connected."""
+        self.model = None

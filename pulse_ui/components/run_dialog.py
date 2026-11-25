@@ -5,7 +5,7 @@ import logging
 
 import streamlit as st
 
-from pulse_ui.session import app
+from pulse_ui.session import app, connection
 from pulse.domain.poll import TableKind, PulseConfig
 from pulse_ui.utils.notify import notify
 from pulse_ui.widgets.poll_preview import poll_preview
@@ -34,7 +34,7 @@ def show(name: str, draft: PulseConfig) -> None:
 
     try:
         with st.spinner(f"Running {name} poll"):
-            results = app().polls.run(name, progress=ProgressBars(st.container()))
+            results = app().polls.run(name, progress=ProgressBars(st.container()), batch_size=connection.batch_size)
     except Exception as error:
         _LOGGER.exception("Run of poll %r failed", name)
         st.error(f"Run failed: {error}")

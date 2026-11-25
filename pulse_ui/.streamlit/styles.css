@@ -10,3 +10,8 @@
   height: 4rem !important;
   margin-bottom: 0 !important;
 }
+
+/* inline code in toasts, e.g. a server URL; Streamlit shrinks inline code to 0.75em of the toast's already small text */
+[data-testid="stToast"] code {
+  font-size: 0.9em;
+}

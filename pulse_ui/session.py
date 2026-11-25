@@ -59,6 +59,7 @@ class ConnectionForm(SessionGroup):
     api_key: str | None = None
     credentials: dict[str, str] | None = None  # the last successful connection
     model_choice: str | None = None  # model selectbox
+    batch_size: int = 1  # prompts per request when running a poll
 
 
 class PollForm(SessionGroup):

@@ -48,9 +48,11 @@ class PollRunner(Protocol):
         personas: list[dict[str, Any]] | None,
         completions: dict[str, list[str]],
         progress: Callable[[Progress], None] | None = None,
+        batch_size: int = 1,
     ) -> list[dict[str, float]]:
         """P(A) - P(B) per completion alias, one dict per persona (a single one without personas); `progress` hears of
-        every step of the run."""
+        every step of the run. Above a `batch_size` of 1, prompts share requests, and the scores may depend on the
+        batch."""
         ...
 
 
