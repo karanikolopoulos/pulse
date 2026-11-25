@@ -7,5 +7,5 @@
 
 /* inline code in toasts, e.g. URLs */
 [data-testid="stToast"] code {
-  font-size: 0.9em; /* instead of default  0.75em */
+  font-size: 0.9em; /* instead of default 0.75em */
 }

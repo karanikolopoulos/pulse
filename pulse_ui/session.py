@@ -84,7 +84,6 @@ class Analysis(SessionGroup):
     view: str = "Rank"  # inspector: "Rank" or "Next token"
     render_persona: bool = False  # off: the inspectors send no persona (the baseline)
     persona_value: str | None = None  # fills the persona template's placeholders
-    rank_requested: bool = False  # Ctrl+R, consumed by the inspector in the same run
     rankings: tuple[pd.DataFrame, pd.DataFrame] | None = None
 
 

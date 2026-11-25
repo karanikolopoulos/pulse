@@ -7,19 +7,15 @@ from pulse.domain.poll import PulseConfig
 from pulse_ui.components.poll_form import draft_poll
 
 
-@st.fragment
 def controls() -> None:
-    """The "Render persona" toggle and the value that fills the template; toggling reruns only these two."""
-    with st.container(horizontal=True, vertical_alignment="center"):
-        st.toggle("Render persona", **analysis.bind("render_persona"))
-        st.text_input(
-            "Persona value",
-            placeholder="Fills the persona template",
-            disabled=not analysis.render_persona,
-            label_visibility="collapsed",
-            on_change="ignore",  # read when ranking or sampling
-            **analysis.bind("persona_value"),
-        )
+    """The "Render persona" toggle and the value that fills the template, both read when inspecting."""
+    st.toggle("Render persona", **analysis.bind("render_persona"))
+    st.text_input(
+        "Persona value",
+        placeholder="Fills the persona template",
+        label_visibility="collapsed",
+        **analysis.bind("persona_value"),
+    )
 
 
 def inspected_poll() -> PulseConfig:

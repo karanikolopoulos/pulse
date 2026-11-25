@@ -5,41 +5,37 @@ import streamlit as st
 from pulse_ui.session import app, explorer
 from pulse_ui.components.persona import inspected_poll
 
-ROWS = 17
-ROW_HEIGHT = 33
+ROW_HEIGHT = 33  # px per dataframe row, the header included
+OVERHEAD = 160  # px of the panel taken by the Inspect row, the prefix and token inputs and spacing, measured
 
 
-def show() -> None:
-    """Samples on submit with the prompt from the form and the chosen persona."""
-    if clause := app().connection.check():
-        st.info(clause.msg)
-        return
-
-    max_logprobs = app().connection.model.max_logprobs
-    with st.form("next_token_form", border=False), st.container(horizontal=True, vertical_alignment="bottom"):
+def show(inspect: bool, height: int) -> None:
+    """The prefix and how many tokens; samples when inspected, then shows the latest sample in whole rows that fill the
+    panel's `height`."""
+    model = app().connection.model
+    with st.container(horizontal=True, vertical_alignment="bottom"):
         st.text_input(label="Completion prefix", help="Mind the leading whitespace!", key=explorer.key("completion"))
         st.number_input(
-            label=f"Tokens (max {max_logprobs})",
+            label=f"Tokens (max {model.max_logprobs})" if model else "Tokens",
             min_value=5,
-            max_value=max_logprobs,
-            value=min(128, max_logprobs),
+            max_value=model.max_logprobs if model else None,
+            value=min(128, model.max_logprobs) if model else 128,
             key=explorer.key("k"),
             width=160,
         )
-        sampled = st.form_submit_button("Sample", icon=":material/play_arrow:")
 
-    if sampled:
+    if inspect:
         _sample()
 
     if explorer.sample_df is not None:
-        st.dataframe(explorer.sample_df, height=(ROWS + 1) * ROW_HEIGHT + 3)
-        # st.dataframe(explorer.sample_df.reset_index(), hide_index=True, height=(ROWS + 1) * ROW_HEIGHT + 3)
+        rows = (height - OVERHEAD) // ROW_HEIGHT
+        st.dataframe(explorer.sample_df, height=rows * ROW_HEIGHT + 3)
 
 
 def _sample() -> None:
     poll = inspected_poll()
     if clause := app().inspection.check_explore(poll):
-        st.toast(clause.msg)
+        st.error(clause.msg)
         explorer.sample_df = None
         return
 

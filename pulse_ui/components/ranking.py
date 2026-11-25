@@ -11,30 +11,26 @@ from pulse_ui.views.ranking import position_table
 from pulse_ui.components.persona import inspected_poll
 
 STEP_SECONDS = 0.5  # the least each ranking step stays on screen, so even a cached ranking steps through
+OVERHEAD = 174  # px of the panel taken by the Inspect row, the side titles and spacing, measured in the browser
 
 
-def show() -> None:
-    """Ranks on the Rank button or Ctrl+R, then shows the latest rankings."""
-    with st.container(horizontal=True, vertical_alignment="center"):
-        clicked = st.button("Rank", icon=":material/leaderboard:", key="rank_completions")
-        st.caption("or press Ctrl+R")
-
-    requested = analysis.rank_requested
-    analysis.rank_requested = False
-    if clicked or requested:
+def show(inspect: bool, height: int) -> None:
+    """Ranks when inspected, then shows the latest rankings, the two sides sharing the panel's `height`."""
+    if inspect:
         _rank()
 
     if rankings := analysis.rankings:
         A_df, B_df = rankings
-        _side(title="Side A", rankings=A_df)
-        _side(title="Side B", rankings=B_df)
+        side = (height - OVERHEAD) // 2
+        _side(title="Side A", rankings=A_df, height=side)
+        _side(title="Side B", rankings=B_df, height=side)
 
 
 def _rank() -> None:
     poll = inspected_poll()
     if clause := app().inspection.check_ranking(poll):
         analysis.rankings = None
-        st.warning(clause.msg)
+        st.error(clause.msg)
         return
 
     analysis.rankings = _with_progress(ranker=app().inspection.ranker(poll))
@@ -51,7 +47,7 @@ def _with_progress(ranker: Ranker) -> tuple[pd.DataFrame, pd.DataFrame]:
     return ranker.rankings
 
 
-def _side(title: str, rankings: pd.DataFrame) -> None:
+def _side(title: str, rankings: pd.DataFrame, height: int) -> None:
     st.markdown(f"**{title}**", text_alignment="center")
-    with st.container(border=False, height=255):
+    with st.container(border=False, height=height):
         st.table(position_table(rankings))
