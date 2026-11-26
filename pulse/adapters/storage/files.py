@@ -47,6 +47,22 @@ class Files:
         self.write(path, df.to_csv(index=False) if path.endswith(".csv") else df.to_json(orient="records", indent=4))
 
 
+def copy_tree(source: str | Path, target: str) -> None:
+    """Every file under `source` copied to the same place under `target`; both any fsspec URL or folder."""
+    source_fs, source_root = url_to_fs(str(source))
+    target_fs, target_root = url_to_fs(target)
+    for path in source_fs.find(source_root):
+        copy = posixpath.join(target_root, posixpath.relpath(path, source_root))
+        target_fs.makedirs(posixpath.dirname(copy), exist_ok=True)
+        target_fs.pipe_file(copy, source_fs.cat_file(path))
+
+
+def remove_tree(root: str) -> None:
+    fs, path = url_to_fs(root)
+    if fs.exists(path):
+        fs.rm(path, recursive=True)
+
+
 def stem(path: str) -> str:
     """The file name without folder or extension: the poll, table or result name."""
     return posixpath.splitext(posixpath.basename(path))[0]

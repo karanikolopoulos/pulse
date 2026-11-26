@@ -1,9 +1,13 @@
+import gc
 import io
 
+import fsspec
 import pandas as pd
 import pytest
 
+from pulse.bootstrap import open_guest_storage
 from pulse.domain.poll import Status, PollTables, PulseConfig, PulseResults, read_table
+from pulse.utils.paths import DATA
 from pulse.adapters.storage import FileStorage
 
 COMPLETIONS = pd.DataFrame({"A": ["Biden"], "B": ["Trump"], "alias": ["lastname"]})
@@ -59,3 +63,20 @@ def test_deleted_results_are_gone_from_disk_and_memory(tmp_path):
     assert storage.results() == []
     assert FileStorage(root=tmp_path).results() == []
     assert storage.delete_results(task="p", model="org/m") is Status.NOT_FOUND
+
+
+def test_a_guest_gets_a_private_copy_of_the_examples_freed_with_its_storage():
+    guests = fsspec.filesystem("memory")
+    before = set(guests.ls("/guests")) if guests.exists("/guests") else set()
+    guest, other = open_guest_storage(), open_guest_storage()
+    assert guest.poll_names() == FileStorage(root=DATA).poll_names() != []
+
+    name = guest.poll_names()[0]
+    assert guest.delete_poll(name) == Status.OK
+    assert name not in guest.poll_names()
+    assert name in other.poll_names()
+    assert name in FileStorage(root=DATA).poll_names()
+
+    del guest, other
+    gc.collect()
+    assert set(guests.ls("/guests")) == before

@@ -13,7 +13,7 @@ from typing import Any, Literal, ClassVar, TypedDict
 import pandas as pd
 import streamlit as st
 
-from pulse.bootstrap import bootstrap
+from pulse.bootstrap import bootstrap, open_guest_storage
 from pulse_ui.storage import shared_storage
 from pulse.application import Pulse
 
@@ -104,6 +104,10 @@ class Notices(SessionGroup):
     pending: list[str] | None = None  # toasts to show after the next rerun
 
 
+class Account(SessionGroup):
+    mode: Literal["guest"] | None = None  # None: the server's shared storage
+
+
 class ResultsView(SessionGroup):
     task: str | None = None
     columns: list[str] | None = None  # completions multiselect
@@ -115,10 +119,12 @@ analysis = Analysis()
 explorer = Explorer()
 results_view = ResultsView()
 notices = Notices()
+account = Account()
 
 
 def app() -> Pulse:
-    """This browser session's Pulse, built on first use over the server's shared storage."""
+    """This browser session's Pulse, built on first use: a guest's over its own copy of the examples."""
     if "pulse" not in st.session_state:
-        st.session_state["pulse"] = bootstrap(storage=shared_storage())
+        storage = open_guest_storage() if account.mode == "guest" else shared_storage()
+        st.session_state["pulse"] = bootstrap(storage=storage)
     return st.session_state["pulse"]
