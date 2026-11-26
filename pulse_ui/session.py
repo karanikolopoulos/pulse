@@ -6,6 +6,7 @@
 Pages decide what to do with it, and `app()`, the session's Pulse, does it.
 """
 
+import os
 import inspect
 
 from typing import Any, Literal, ClassVar, TypedDict
@@ -16,6 +17,8 @@ import streamlit as st
 from pulse.bootstrap import bootstrap, open_guest_storage
 from pulse_ui.storage import shared_storage
 from pulse.application import Pulse
+
+LOCAL = os.environ.get("PULSE_LOCAL") == "1"  # set by `pulse --local`
 
 
 class Binding(TypedDict):
@@ -105,7 +108,7 @@ class Notices(SessionGroup):
 
 
 class Account(SessionGroup):
-    mode: Literal["guest"] | None = None  # None: the server's shared storage
+    mode: Literal["guest", "local"] | None = "local" if LOCAL else None  # None until the storage dialog is answered
 
 
 class ResultsView(SessionGroup):
@@ -123,8 +126,8 @@ account = Account()
 
 
 def app() -> Pulse:
-    """This browser session's Pulse, built on first use: a guest's over its own copy of the examples."""
+    """This browser session's Pulse, built on first use: over the server's data folder, else a copy of the examples."""
     if "pulse" not in st.session_state:
-        storage = open_guest_storage() if account.mode == "guest" else shared_storage()
+        storage = shared_storage() if account.mode == "local" else open_guest_storage()
         st.session_state["pulse"] = bootstrap(storage=storage)
     return st.session_state["pulse"]

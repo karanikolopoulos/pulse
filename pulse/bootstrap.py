@@ -33,9 +33,14 @@ def open_guest_storage() -> Storage:
     root = f"memory://guests/{uuid.uuid4().hex}"
     copy_tree(DATA, root)
     storage = FileStorage(root=root)
-    weakref.finalize(storage, remove_tree, root)
+    weakref.finalize(storage, _remove_guest, root)
     _LOGGER.info("Guest storage under %s", root)
     return storage
+
+
+def _remove_guest(root: str) -> None:
+    remove_tree(root)
+    _LOGGER.info("Removed guest storage under %s", root)
 
 
 def bootstrap(
