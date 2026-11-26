@@ -1,4 +1,5 @@
 import re
+import math
 
 from pathlib import Path
 
@@ -10,9 +11,9 @@ _STYLE = Path(__file__).parent / "style.css"
 _TEMPLATE_FIELD = re.compile(r"\{\{.*?\}\}")  # e.g. {{ state }} in a persona template
 
 
-def poll_preview(poll: PulseConfig, *, rows: int, pairs: int, model: str | None) -> None:
+def poll_preview(poll: PulseConfig, *, rows: int, pairs: int, model: str | None, batch_size: int = 1) -> None:
     """The chat a poll asks, its template fields marked and its answer left open, and what a run of it sends:
-    `rows` personas (1 without a personas table) by `pairs` completion pairs, to `model`."""
+    `rows` personas (1 without a personas table) by `pairs` completion pairs, to `model`, `batch_size` per request."""
     st.html(_STYLE)
     with st.container(key="poll_preview", gap="xsmall"):
         if poll.persona:
@@ -25,4 +26,9 @@ def poll_preview(poll: PulseConfig, *, rows: int, pairs: int, model: str | None)
 
     personas, completions = poll.tables.personas, poll.tables.completions
     source = f"{rows} personas from `{personas}` × " if personas else ""
-    st.markdown(f"{source}{pairs} completion pairs from `{completions}` · {rows * pairs * 2:,} requests to `{model}`")
+    prompts = rows * pairs * 2
+    requests = math.ceil(prompts / batch_size)
+    st.markdown(
+        f"{source}{pairs} completion pairs from `{completions}` · "
+        f"{prompts:,} prompts over {requests:,} requests to `{model}`"
+    )

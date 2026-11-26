@@ -26,6 +26,7 @@ def show(name: str, draft: PulseConfig) -> None:
         rows=_rows("personas", personas) or 1,
         pairs=_rows("completions", completions),
         model=app().connection.state.model,
+        batch_size=connection.batch_size,
     )
     st.divider()
 
