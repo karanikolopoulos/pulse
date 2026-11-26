@@ -76,7 +76,12 @@ def _ping(url: str, api_key: str) -> None:
 
 
 def _use_model(choice: str) -> None:
-    model = app().connection.use_model(choice)
+    try:
+        model = app().connection.use_model(choice)
+    except ConnectionError as error:
+        notify(_plain(str(error)))
+        del connection.model_choice
+        st.rerun()
     if not model.max_logprobs_known:
         notify(f"Could not read max_logprobs for '{model.model}', using {model.max_logprobs}.")
     notify(f"Assigned model: {model.model}")

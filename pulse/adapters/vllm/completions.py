@@ -56,11 +56,17 @@ class ServerTokenizer:
         )
 
     def accepts(self, chat: Chat) -> bool:
-        """Whether the chat template can be applied to `chat`; the server rejects it, e.g., without a template."""
-        resp = self._post(messages=chat, add_generation_prompt=True)
-        if resp.status_code == HTTPStatus.BAD_REQUEST:
-            return False
-        resp.raise_for_status()
+        """Whether the chat template can be applied to `chat`; the server rejects it, e.g., without a template.
+
+        Raises ConnectionError if /tokenize can't be reached or answers with another error.
+        """
+        try:
+            resp = self._post(messages=chat, add_generation_prompt=True)
+            if resp.status_code == HTTPStatus.BAD_REQUEST:
+                return False
+            resp.raise_for_status()
+        except requests.RequestException as error:
+            raise ConnectionError(f"The server's /tokenize is unavailable: {error}") from error
         return True
 
     def _tokenize(self, **body) -> list[int]:

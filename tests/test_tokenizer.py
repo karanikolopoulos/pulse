@@ -64,5 +64,5 @@ def test_a_chat_the_template_rejects_is_not_accepted(monkeypatch, status, accept
 
 def test_other_failures_are_errors_not_rejections(monkeypatch):
     monkeypatch.setattr(completions.requests, "post", lambda *args, **kwargs: respond(401, {}))
-    with pytest.raises(requests.HTTPError):
+    with pytest.raises(ConnectionError):
         TOKENIZER.accepts(CHAT)

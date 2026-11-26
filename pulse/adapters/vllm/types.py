@@ -44,7 +44,7 @@ class ModelCard:
         return cls(
             **{
                 "id": data.get("id"),
-                "root": data.get("root"),
+                "root": data.get("root") or data.get("id"),
             }
         )
 

@@ -111,10 +111,10 @@ class VLLMConnection(ModelServer):
         try:
             resp = requests.get(f"{self.base_url}/v1/models", headers=self.headers, timeout=10)
             resp.raise_for_status()
-        except requests.RequestException as error:
+            data = resp.json().get("data", [])
+        except (requests.RequestException, ValueError, AttributeError) as error:
             raise ConnectionError(f"Could not list the models at {self.base_url}: {error}") from error
 
-        data = resp.json().get("data", {})
         return tuple(ModelCard.from_dict(m) for m in data)
 
     def models(self) -> list[str]:
@@ -134,7 +134,7 @@ class VLLMConnection(ModelServer):
             "Opened %s, served as %s, max_logprobs %s", card.root, card.id, max_logprobs or DEFAULT_MAX_LOGPROBS
         )
 
-        return VLLMModel(
+        model = VLLMModel(
             base_url=self.base_url,
             token=self.token,
             model_card=card,
@@ -142,6 +142,8 @@ class VLLMConnection(ModelServer):
             seed=self.seed,
             max_logprobs_known=max_logprobs is not None,
         )
+        model.has_chat_template  # noqa: B018
+        return model
 
     def resolve_max_logprobs(self, model_card: ModelCard) -> int | None:
         """Reads the server's --max-logprobs from vLLM's validation error on an over-limit request.
