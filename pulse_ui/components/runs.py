@@ -2,6 +2,7 @@ import streamlit as st
 
 from pulse_ui.session import app, results_view
 from pulse.domain.poll import PulseResults
+from pulse_ui.utils.tools import Icon
 from pulse_ui.utils.notify import notify, attempt
 
 
@@ -22,7 +23,7 @@ def picker(saved: list[PulseResults]) -> PulseResults | None:
 
 def delete_button(result: PulseResults) -> None:
     """Deletes the chosen run's results, after a confirmation."""
-    if st.button("Delete results", type="primary", icon=":material/delete:", width="stretch"):
+    if st.button("Delete results", type="primary", icon=Icon.delete, width="stretch"):
         _delete(result)
 
 

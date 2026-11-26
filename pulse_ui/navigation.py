@@ -2,9 +2,11 @@
 
 import streamlit as st
 
+from pulse_ui.utils.tools import Icon
+
 PAGES = [
-    st.Page("app_pages/referendum.py", title="Polling", icon=":material/how_to_vote:"),
-    st.Page("app_pages/results.py", title="Results", icon=":material/bar_chart:"),
+    st.Page("app_pages/referendum.py", title="Polling", icon=Icon.polling),
+    st.Page("app_pages/results.py", title="Results", icon=Icon.results),
 ]
 
 

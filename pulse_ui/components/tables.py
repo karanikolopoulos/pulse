@@ -5,6 +5,7 @@ import streamlit as st
 
 from pulse_ui.session import app, form
 from pulse.domain.poll import TABLE_FORMATS, TableKind, read_table
+from pulse_ui.utils.tools import Icon
 from pulse_ui.utils.notify import notify, attempt
 
 
@@ -18,11 +19,11 @@ def picker(kind: TableKind) -> None:
 
         selected = getattr(form, field)
         with st.container(horizontal=True):
-            if st.button("Create", icon=":material/add:", key=f"{kind}_create", width="stretch"):
+            if st.button("Create", icon=Icon.add, key=f"{kind}_create", width="stretch"):
                 create()
             if st.button(
                 "View/edit",
-                icon=":material/edit:",
+                icon=Icon.edit,
                 disabled=not selected,
                 key=f"{kind}_edit",
                 width="stretch",
@@ -30,7 +31,7 @@ def picker(kind: TableKind) -> None:
                 edit(selected)
             if st.button(
                 "Delete",
-                icon=":material/delete:",
+                icon=Icon.delete,
                 disabled=not selected,
                 key=f"{kind}_delete",
                 width="stretch",

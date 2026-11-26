@@ -4,6 +4,7 @@ import streamlit as st
 
 from pulse_ui.session import analysis
 from pulse_ui.components import persona, ranking, next_token
+from pulse_ui.utils.tools import Icon
 
 VIEWS = ("Rank", "Next token")
 
@@ -28,7 +29,7 @@ def panel(height: int) -> None:
     with st.container(border=True, height=height, gap="xsmall"), st.form("inspector_form", border=False):
         with st.container(horizontal=True, vertical_alignment="center"):
             persona.controls()
-            inspect = st.form_submit_button("Inspect", icon=":material/play_arrow:", type="primary")
+            inspect = st.form_submit_button("Inspect", icon=Icon.run, type="primary")
 
         if analysis.view == "Rank":
             ranking.show(inspect=inspect, height=height)

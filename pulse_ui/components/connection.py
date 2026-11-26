@@ -3,6 +3,7 @@
 import streamlit as st
 
 from pulse_ui.session import app, connection
+from pulse_ui.utils.tools import Icon
 from pulse_ui.utils.notify import notify
 from pulse_ui.widgets.status_container import status_container
 
@@ -21,10 +22,10 @@ def show() -> None:
             url = st.text_input(label="URL", placeholder="http://localhost:8000", **connection.bind("url"))
             api_key = st.text_input(label="API key", placeholder="EMPTY", type="password", **connection.bind("api_key"))
             with st.container(horizontal=True):
-                connect = st.form_submit_button("Connect", type="primary", icon=":material/power:", width="stretch")
+                connect = st.form_submit_button("Connect", type="primary", icon=Icon.connect, width="stretch")
                 ping = st.form_submit_button(
                     "Ping",
-                    icon=":material/network_ping:",
+                    icon=Icon.ping,
                     width="stretch",
                     help="Checks that a server answers at this URL, without connecting",
                 )
@@ -72,7 +73,7 @@ def _ping(url: str, api_key: str) -> None:
     except ConnectionError as error:
         st.toast(_plain(str(error)))
         return
-    st.toast(f"`{url}`  \nPong 🏓 {took * 1000:.0f} ms")
+    st.toast(f"`{url}`  \nPong {Icon.pong} {took * 1000:.0f} ms")
 
 
 def _use_model(choice: str) -> None:

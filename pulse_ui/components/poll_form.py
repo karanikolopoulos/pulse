@@ -8,7 +8,7 @@ from pulse_ui.session import app, form
 from pulse.application import Blocked
 from pulse.domain.poll import PollTables, PulseConfig
 from pulse_ui.components import tables, run_dialog
-from pulse_ui.utils.tools import Placeholder as ph
+from pulse_ui.utils.tools import Icon, Placeholder as ph
 from pulse_ui.utils.notify import notify, attempt, show_pending
 
 
@@ -48,11 +48,11 @@ def selector() -> None:
 
     disabled = not form.selected_task
     with btn_col.container(horizontal=True):
-        if st.button("Save", icon=":material/save:", key="save_task", width="stretch"):
+        if st.button("Save", icon=Icon.save, key="save_task", width="stretch"):
             save()
-        if st.button("Run", icon=":material/play_arrow:", disabled=disabled, key="run_task", width="stretch"):
+        if st.button("Run", icon=Icon.run, disabled=disabled, key="run_task", width="stretch"):
             run()
-        delete = st.button("Delete", icon=":material/delete:", disabled=disabled, key="delete_task", width="stretch")
+        delete = st.button("Delete", icon=Icon.delete, disabled=disabled, key="delete_task", width="stretch")
         if delete and attempt(app().polls.delete, form.selected_task):
             notify(f"Poll '{form.selected_task}' deleted.")
             st.rerun()

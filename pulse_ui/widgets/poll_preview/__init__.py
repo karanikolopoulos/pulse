@@ -6,6 +6,7 @@ from pathlib import Path
 import streamlit as st
 
 from pulse.domain.poll import PulseConfig
+from pulse_ui.utils.tools import Icon
 
 _STYLE = Path(__file__).parent / "style.css"
 _TEMPLATE_FIELD = re.compile(r"\{\{.*?\}\}")  # e.g. {{ state }} in a persona template
@@ -17,7 +18,7 @@ def poll_preview(poll: PulseConfig, *, rows: int, pairs: int, model: str | None,
     st.html(_STYLE)
     with st.container(key="poll_preview", gap="xsmall"):
         if poll.persona:
-            with st.chat_message("system", avatar=":material/badge:"):
+            with st.chat_message("system", avatar=Icon.persona):
                 st.markdown(_TEMPLATE_FIELD.sub(r"`\g<0>`", poll.persona))
         with st.chat_message("user"):
             st.markdown(poll.question)

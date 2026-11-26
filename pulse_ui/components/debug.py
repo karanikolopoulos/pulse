@@ -3,6 +3,7 @@ from dataclasses import asdict
 import streamlit as st
 
 from pulse_ui.session import app, connection
+from pulse_ui.utils.tools import Icon
 from pulse_ui.components.persona import inspected_poll
 from pulse_ui.components.poll_form import draft_poll
 
@@ -18,7 +19,7 @@ def enabled() -> bool:
 def panel() -> None:
     """The draft poll, the chat Inspect would send, and the connection, in a sidebar expander."""
     model = app().connection.model
-    with st.sidebar.expander("Debug", icon=":material/bug_report:"):
+    with st.sidebar.expander("Debug", icon=Icon.debug):
         st.caption("Draft poll")
         st.json(asdict(draft_poll()), expanded=False)
         st.caption("Inspected chat")

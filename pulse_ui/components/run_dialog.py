@@ -7,6 +7,7 @@ import streamlit as st
 
 from pulse_ui.session import app, connection
 from pulse.domain.poll import TableKind, PulseConfig
+from pulse_ui.utils.tools import Icon
 from pulse_ui.utils.notify import notify
 from pulse_ui.widgets.poll_preview import poll_preview
 from pulse_ui.widgets.progress_bars import ProgressBars
@@ -43,7 +44,7 @@ def show(name: str, draft: PulseConfig) -> None:
         return
 
     message = f"Run completed for poll '{name}' with model '{results.model}'"
-    st.success(message, icon=":material/check_circle:")
+    st.success(message, icon=Icon.success)
     countdown = st.empty()
     for seconds in range(CLOSE_AFTER, 0, -1):
         countdown.caption(f"Closing dialog in {seconds}...")
