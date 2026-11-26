@@ -10,6 +10,8 @@ def picker(saved: list[PulseResults]) -> PulseResults | None:
     model = st.selectbox("Select model", sorted({r.model for r in saved}))
     tasks = {r.task: r for r in saved if r.model == model}
     task = st.selectbox("Select task", sorted(tasks))
+    if task is None:
+        return None
 
     if task != results_view.task:
         results_view.task = task
