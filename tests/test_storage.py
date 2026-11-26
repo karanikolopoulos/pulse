@@ -1,50 +1,61 @@
+import io
+
 import pandas as pd
 import pytest
 
-from fakes import InMemoryStorage
-
-from pulse.domain.poll import Status, PulseConfig, PulseResults
-from pulse.adapters.file_storage import FileStorage
+from pulse.domain.poll import Status, PollTables, PulseConfig, PulseResults, read_table
+from pulse.adapters.storage import FileStorage
 
 COMPLETIONS = pd.DataFrame({"A": ["Biden"], "B": ["Trump"], "alias": ["lastname"]})
-POLL = PulseConfig(name="poll", persona="You are a voter.", question="Who?", answer="I vote", completions="c")
+POLL = PulseConfig(
+    name="poll", persona="You are a voter.", question="Who?", answer="I vote", tables=PollTables(completions="c")
+)
+# every field set, so a field the YAML mapping misses fails the round trip
+FULL = PulseConfig(
+    name="full",
+    persona="You are {{ persona }}.",
+    question="Who?",
+    answer="I vote",
+    tables=PollTables(personas="p", completions="c"),
+)
 
 
-@pytest.fixture(params=["file", "memory"])
-def storage(request, tmp_path):
-    return FileStorage(root=tmp_path) if request.param == "file" else InMemoryStorage()
+@pytest.fixture
+def storage(tmp_path):
+    return FileStorage(root=tmp_path)
 
 
 def test_storage_contract(storage):
-    """Every Storage adapter follows the same rules."""
     assert storage.add_table(kind="completions", name="c", df=COMPLETIONS) == Status.OK
     assert storage.add_table(kind="completions", name="c", df=COMPLETIONS) == Status.DUPLICATE
-    assert storage.add_table(kind="completions", name="bad", df=COMPLETIONS[["A"]]) == Status.INVALID_SCHEMA
-    assert storage.update_table(kind="completions", name="missing", df=COMPLETIONS) == Status.NOT_FOUND
-    assert storage.table_names(kind="completions") == ["c"]
+    assert storage.add_table(kind="completions", name="bad", df=COMPLETIONS[["A"]]) == Status.INVALID_TABLE
+    assert storage.add_table(kind="completions", name="../escape", df=COMPLETIONS) == Status.INVALID_NAME
+    assert storage.save_poll(PulseConfig(**{**vars(POLL), "name": "a/b"})) == Status.INVALID_NAME
 
     assert storage.save_poll(POLL) == Status.OK
-    assert storage.save_poll(PulseConfig(**{**vars(POLL), "name": "copy"})) == Status.DUPLICATE_POLL
-    assert storage.save_poll(PulseConfig(**{**vars(POLL), "answer": "I pick"})) == Status.OK  # overwrite by name
-    assert storage.get_poll("poll").answer == "I pick"
-
-    storage.save_results(PulseResults(task="poll", model="org/model", metrics=[{"lastname": 0.5}], dataset={}))
-    assert [r.metrics for r in storage.results()] == [[{"lastname": 0.5}]]
-
+    assert storage.get_poll("poll") == POLL
     assert storage.delete_poll("poll") == Status.OK
-    assert storage.delete_poll("poll") == Status.NOT_FOUND
-    assert storage.delete_table(kind="completions", name="c") == Status.OK
-    assert storage.table_names(kind="completions") == []
+    assert storage.poll_names() == []
 
 
-def test_file_storage_survives_reload(tmp_path):
+def test_poll_round_trips_through_yaml(tmp_path):
+    FileStorage(root=tmp_path).save_poll(FULL)
+    loaded = FileStorage(root=tmp_path).get_poll("full")  # a new instance reads the file
+
+    assert (loaded, loaded.name) == (FULL, FULL.name)
+
+
+def test_an_uploaded_csv_or_json_reads_as_the_same_table():
+    csv = read_table("t.csv", io.BytesIO(b"A,B,alias\nthe Dems,the GOP,the (Dems/GOP)\n"))
+    json = read_table("t.json", io.BytesIO(b'[{"A": "the Dems", "B": "the GOP", "alias": "the (Dems/GOP)"}]'))
+    assert csv.equals(json)
+
+
+def test_deleted_results_are_gone_from_disk_and_memory(tmp_path):
     storage = FileStorage(root=tmp_path)
-    storage.add_table(kind="completions", name="c", df=COMPLETIONS)
-    storage.save_poll(POLL)
-    storage.save_results(PulseResults(task="poll", model="org/model", metrics=[{"lastname": 0.5}], dataset={}))
+    storage.save_results(PulseResults(task="p", model="org/m", metrics=[{"x/y": 0.5}], dataset={}))
 
-    reloaded = FileStorage(root=tmp_path)
-    assert reloaded.poll_names() == ["poll"]
-    assert reloaded.get_poll("poll") == POLL
-    assert reloaded.get_table(kind="completions", name="c").equals(COMPLETIONS)
-    assert [r.metrics for r in reloaded.results()] == [[{"lastname": 0.5}]]
+    assert storage.delete_results(task="p", model="org/m") is Status.OK
+    assert storage.results() == []
+    assert FileStorage(root=tmp_path).results() == []
+    assert storage.delete_results(task="p", model="org/m") is Status.NOT_FOUND

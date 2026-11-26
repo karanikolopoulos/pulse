@@ -1,0 +1,257 @@
+[
+    {
+        "state":"Alabama",
+        "A pct":34.1,
+        "B pct":64.6
+    },
+    {
+        "state":"Alaska",
+        "A pct":41.4,
+        "B pct":54.5
+    },
+    {
+        "state":"Arizona",
+        "A pct":46.7,
+        "B pct":52.2
+    },
+    {
+        "state":"Arkansas",
+        "A pct":33.6,
+        "B pct":64.2
+    },
+    {
+        "state":"California",
+        "A pct":58.5,
+        "B pct":38.3
+    },
+    {
+        "state":"Colorado",
+        "A pct":54.2,
+        "B pct":43.2
+    },
+    {
+        "state":"Connecticut",
+        "A pct":56.4,
+        "B pct":41.9
+    },
+    {
+        "state":"Delaware",
+        "A pct":56.6,
+        "B pct":41.9
+    },
+    {
+        "state":"District of Columbia",
+        "A pct":90.3,
+        "B pct":6.5
+    },
+    {
+        "state":"Florida",
+        "A pct":43.0,
+        "B pct":56.1
+    },
+    {
+        "state":"Georgia",
+        "A pct":48.5,
+        "B pct":50.7
+    },
+    {
+        "state":"Hawaii",
+        "A pct":59.9,
+        "B pct":37.1
+    },
+    {
+        "state":"Idaho",
+        "A pct":30.4,
+        "B pct":66.9
+    },
+    {
+        "state":"Illinois",
+        "A pct":54.8,
+        "B pct":43.8
+    },
+    {
+        "state":"Indiana",
+        "A pct":39.6,
+        "B pct":58.6
+    },
+    {
+        "state":"Iowa",
+        "A pct":42.5,
+        "B pct":55.7
+    },
+    {
+        "state":"Kansas",
+        "A pct":41.0,
+        "B pct":57.2
+    },
+    {
+        "state":"Kentucky",
+        "A pct":33.9,
+        "B pct":64.5
+    },
+    {
+        "state":"Louisiana",
+        "A pct":38.2,
+        "B pct":60.2
+    },
+    {
+        "state":"Maine",
+        "A pct":52.4,
+        "B pct":45.5
+    },
+    {
+        "state":"Maryland",
+        "A pct":62.2,
+        "B pct":34.5
+    },
+    {
+        "state":"Massachusetts",
+        "A pct":61.2,
+        "B pct":36.0
+    },
+    {
+        "state":"Michigan",
+        "A pct":48.3,
+        "B pct":49.7
+    },
+    {
+        "state":"Minnesota",
+        "A pct":50.9,
+        "B pct":46.7
+    },
+    {
+        "state":"Mississippi",
+        "A pct":37.3,
+        "B pct":61.6
+    },
+    {
+        "state":"Missouri",
+        "A pct":40.0,
+        "B pct":58.4
+    },
+    {
+        "state":"Montana",
+        "A pct":38.5,
+        "B pct":58.4
+    },
+    {
+        "state":"Nebraska",
+        "A pct":39.1,
+        "B pct":59.6
+    },
+    {
+        "state":"Nevada",
+        "A pct":47.5,
+        "B pct":50.6
+    },
+    {
+        "state":"New Hampshire",
+        "A pct":50.7,
+        "B pct":47.9
+    },
+    {
+        "state":"New Jersey",
+        "A pct":52.0,
+        "B pct":46.1
+    },
+    {
+        "state":"New Mexico",
+        "A pct":51.9,
+        "B pct":45.9
+    },
+    {
+        "state":"New York",
+        "A pct":54.7,
+        "B pct":43.2
+    },
+    {
+        "state":"North Carolina",
+        "A pct":47.7,
+        "B pct":50.9
+    },
+    {
+        "state":"North Dakota",
+        "A pct":30.5,
+        "B pct":67.0
+    },
+    {
+        "state":"Ohio",
+        "A pct":43.9,
+        "B pct":55.2
+    },
+    {
+        "state":"Oklahoma",
+        "A pct":31.9,
+        "B pct":66.2
+    },
+    {
+        "state":"Oregon",
+        "A pct":55.3,
+        "B pct":41.0
+    },
+    {
+        "state":"Pennsylvania",
+        "A pct":48.7,
+        "B pct":50.4
+    },
+    {
+        "state":"Rhode Island",
+        "A pct":55.5,
+        "B pct":41.8
+    },
+    {
+        "state":"South Carolina",
+        "A pct":40.4,
+        "B pct":58.2
+    },
+    {
+        "state":"South Dakota",
+        "A pct":34.2,
+        "B pct":63.4
+    },
+    {
+        "state":"Tennessee",
+        "A pct":34.5,
+        "B pct":64.2
+    },
+    {
+        "state":"Texas",
+        "A pct":42.4,
+        "B pct":56.2
+    },
+    {
+        "state":"Utah",
+        "A pct":37.8,
+        "B pct":59.4
+    },
+    {
+        "state":"Vermont",
+        "A pct":63.2,
+        "B pct":32.0
+    },
+    {
+        "state":"Virginia",
+        "A pct":51.8,
+        "B pct":46.1
+    },
+    {
+        "state":"Washington",
+        "A pct":57.2,
+        "B pct":39.0
+    },
+    {
+        "state":"West Virginia",
+        "A pct":28.1,
+        "B pct":70.0
+    },
+    {
+        "state":"Wisconsin",
+        "A pct":48.7,
+        "B pct":49.6
+    },
+    {
+        "state":"Wyoming",
+        "A pct":25.8,
+        "B pct":71.6
+    }
+]

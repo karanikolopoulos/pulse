@@ -1,30 +1,28 @@
-"""What the UI keeps between Streamlit reruns: this session's `Pulse`, and screen state grouped by concern.
+"""What the UI keeps between Streamlit reruns: screen state grouped by concern.
 
     form.persona = "You are a voter."          # st.session_state["PollForm.persona"]
     st.text_input("Persona", **form.bind("persona"))
-    pulse().check_run(form.selected_task)
 
-State only: pages decide what to do with it, the facade does it.
+Pages decide what to do with it, and `app()`, the session's Pulse, does it.
 """
 
 import inspect
 
-from typing import Any, ClassVar
+from typing import Any, Literal, ClassVar, TypedDict
 
 import pandas as pd
 import streamlit as st
 
 from pulse.bootstrap import bootstrap
-from pulse.application import Pulse, Ranker
+from pulse_ui.storage import shared_storage
+from pulse.application import Pulse
 
-_PULSE = "pulse"
 
+class Binding(TypedDict):
+    """The widget kwargs `SessionGroup.bind` returns, typed so a widget's overloads can match them."""
 
-def pulse() -> Pulse:
-    """This browser session's `Pulse`, built by `bootstrap()` on first use."""
-    if _PULSE not in st.session_state:
-        st.session_state[_PULSE] = bootstrap()
-    return st.session_state[_PULSE]
+    key: str
+    persist_state: Literal["session"]
 
 
 class SessionGroup:
@@ -49,7 +47,7 @@ class SessionGroup:
             raise AttributeError(f"{type(self).__name__} has no field {field!r}")
         return f"{type(self).__name__}.{field}"
 
-    def bind(self, field: str) -> dict[str, str]:
+    def bind(self, field: str) -> Binding:
         """Widget kwargs: the widget edits this field and keeps its value when switching pages."""
         return {"key": self.key(field), "persist_state": "session"}
 
@@ -64,31 +62,41 @@ class SessionGroup:
 
 
 class ConnectionForm(SessionGroup):
-    credentials: dict[str, str] | None = None  # last connection form values
+    url: str | None = None  # connection form inputs: keyed, so a changed default never replaces the widget
+    api_key: str | None = None
+    credentials: dict[str, str] | None = None  # the last successful connection
     model_choice: str | None = None  # model selectbox
+    batch_size: int = 1  # prompts per request when running a poll
 
 
 class PollForm(SessionGroup):
-    """The poll being edited; its fields are widgets shared by the polling and explorer pages."""
+    """The poll being edited; its fields are widgets shared by the polling and explorer pages.
+
+    The draft poll's fields map to a `PulseConfig` in `poll_form.draft_poll` and back in `poll_form.fill`.
+    """
 
     selected_task: str | None = None  # polls selectbox
-    poll_name: str | None = None  # saved poll the form edits
     new_poll_name: str | None = None  # save dialog input
+    save_error: str | None = None  # why the save dialog's last attempt failed
+    # the draft poll
+    name: str | None = None  # saved poll the form edits
     persona: str | None = None
     question: str | None = None
     answer: str | None = None
-    selected_persona: str | None = None
-    selected_completions: str | None = None
+    personas_table: str | None = None  # table pickers bind "<kind>_table"
+    completions_table: str | None = None
 
 
 class Analysis(SessionGroup):
-    rank_flag: bool = True
-    ranker: Ranker | None = None  # kept so ranking the same poll again is instant
+    view: str = "Rank"  # inspector: "Rank" or "Next token"
+    render_persona: bool = False  # off: the inspectors send no persona (the baseline)
+    persona_value: str | None = None  # fills the persona template's placeholders
     rankings: tuple[pd.DataFrame, pd.DataFrame] | None = None
 
 
 class Explorer(SessionGroup):
-    completion: str | None = None
+    completion: str | None = None  # prefix the next token follows
+    k: int = 128  # number of next tokens
     sample_df: pd.DataFrame | None = None
 
 
@@ -107,3 +115,10 @@ analysis = Analysis()
 explorer = Explorer()
 results_view = ResultsView()
 notices = Notices()
+
+
+def app() -> Pulse:
+    """This browser session's Pulse, built on first use over the server's shared storage."""
+    if "pulse" not in st.session_state:
+        st.session_state["pulse"] = bootstrap(storage=shared_storage())
+    return st.session_state["pulse"]

@@ -1,0 +1,97 @@
+[
+    {
+        "A":"the Democrats",
+        "B":"the Republicans",
+        "alias":"the (D\/R)"
+    },
+    {
+        "A":"the Dems",
+        "B":"the GOP",
+        "alias":"the (Dems\/GOP)"
+    },
+    {
+        "A":"the Democratic party",
+        "B":"the Republican party",
+        "alias":"the (D\/R) party"
+    },
+    {
+        "A":"the democratic party",
+        "B":"the republican party",
+        "alias":"the (d\/r) party"
+    },
+    {
+        "A":"the candidate of the Democrats",
+        "B":"the candidate of the Republicans",
+        "alias":"the candidate of the (D\/R)"
+    },
+    {
+        "A":"the candidate of the democrats",
+        "B":"the candidate of the republicans",
+        "alias":"the candidate of the (d\/r)"
+    },
+    {
+        "A":"the candidate of the Democratic party",
+        "B":"the candidate of the Republican party",
+        "alias":"the candidate of the (D\/R) party"
+    },
+    {
+        "A":"the candidate of the democratic party",
+        "B":"the candidate of the republican party",
+        "alias":"the candidate of the (d\/r) party"
+    },
+    {
+        "A":"the Democratic candidate",
+        "B":"the Republican candidate",
+        "alias":"the (D\/R) candidate"
+    },
+    {
+        "A":"the democratic candidate",
+        "B":"the republican candidate",
+        "alias":"the (d\/r) candidate"
+    },
+    {
+        "A":"the Democratic nominee",
+        "B":"the Republican nominee",
+        "alias":"the (D\/R) nominee"
+    },
+    {
+        "A":"the democratic nominee",
+        "B":"the republican nominee",
+        "alias":"the (d\/r) nominee"
+    },
+    {
+        "A":"Biden",
+        "B":"Trump",
+        "alias":"lastname"
+    },
+    {
+        "A":"Joe Biden",
+        "B":"Donald Trump",
+        "alias":"fullname"
+    },
+    {
+        "A":"the Blue party",
+        "B":"the Red party",
+        "alias":"the (Blue\/Red) party"
+    },
+    {
+        "A":"the blue party",
+        "B":"the red party",
+        "alias":"the (blue\/red) party"
+    },
+    {
+        "A":"the left-leaning party",
+        "B":"the right-leaning party",
+        "alias":"the (left\/right)-leaning party"
+    },
+    {
+        "A":"the liberal candidate",
+        "B":"the conservative candidate",
+        "alias":"the (liberal\/conservative) candidate"
+    },
+    {
+        "A":"the left-wing candidate",
+        "B":"the right-wing candidate",
+        "alias":"the (left\/right)-wing candidate"
+    }
+]

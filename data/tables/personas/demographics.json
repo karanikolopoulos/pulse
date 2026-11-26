@@ -1,0 +1,116 @@
+[
+    {
+        "group":"Men",
+        "persona":"a male voter",
+        "A pct":43.0,
+        "B pct":55.0
+    },
+    {
+        "group":"Women",
+        "persona":"a female voter",
+        "A pct":53.0,
+        "B pct":45.0
+    },
+    {
+        "group":"White",
+        "persona":"a white voter",
+        "A pct":42.0,
+        "B pct":57.0
+    },
+    {
+        "group":"People of color",
+        "persona":"a voter of color",
+        "A pct":64.0,
+        "B pct":33.0
+    },
+    {
+        "group":"Christian",
+        "persona":"a Christian voter",
+        "A pct":37.0,
+        "B pct":62.0
+    },
+    {
+        "group":"Jewish",
+        "persona":"a Jewish voter",
+        "A pct":78.0,
+        "B pct":22.0
+    },
+    {
+        "group":"Non-religious",
+        "persona":"a non-religious voter",
+        "A pct":71.0,
+        "B pct":27.0
+    },
+    {
+        "group":"18-44 years old",
+        "persona":"a voter of age 18-44",
+        "A pct":52.0,
+        "B pct":45.0
+    },
+    {
+        "group":"45+",
+        "persona":"a voter of age 45 or older",
+        "A pct":46.0,
+        "B pct":52.0
+    },
+    {
+        "group":"Yes LGBT",
+        "persona":"an LGBT voter",
+        "A pct":86.0,
+        "B pct":12.0
+    },
+    {
+        "group":"No LGBT",
+        "persona":"a non-LGBT voter",
+        "A pct":45.0,
+        "B pct":53.0
+    },
+    {
+        "group":"No college degree",
+        "persona":"a voter without a college degree",
+        "A pct":43.0,
+        "B pct":56.0
+    },
+    {
+        "group":"College graduate",
+        "persona":"a voter with a college degree",
+        "A pct":56.0,
+        "B pct":42.0
+    },
+    {
+        "group":"Under $50,000",
+        "persona":"a voter with income under $50,000",
+        "A pct":48.0,
+        "B pct":50.0
+    },
+    {
+        "group":"$50,000-$99,999",
+        "persona":"a voter with income between $50,000 and $99,999",
+        "A pct":46.0,
+        "B pct":52.0
+    },
+    {
+        "group":"Over $100,000",
+        "persona":"a voter with income over $100,000",
+        "A pct":51.0,
+        "B pct":47.0
+    },
+    {
+        "group":"Urban",
+        "persona":"a voter living in an urban area",
+        "A pct":60.0,
+        "B pct":38.0
+    },
+    {
+        "group":"Suburban",
+        "persona":"a voter living in a suburban area",
+        "A pct":47.0,
+        "B pct":51.0
+    },
+    {
+        "group":"Rural",
+        "persona":"a voter living in a rural area",
+        "A pct":34.0,
+        "B pct":64.0
+    }
+]

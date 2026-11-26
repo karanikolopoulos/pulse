@@ -5,25 +5,31 @@ from collections.abc import Callable
 
 import datasets
 
-from lm_eval import evaluate
 from lm_eval.api.task import ConfigurableTask
+from lm_eval.evaluator import evaluate  # not lm_eval.evaluate: lazily exported, invisible to type checkers
 from lm_eval.api.instance import Instance
 
 from pulse.domain.poll import PulseConfig
 from pulse.domain.scoring import norm_prob_diff
+from pulse.domain.progress import Meter, Progress
 from pulse.adapters.vllm.types import Prompt
 from pulse.adapters.vllm.completions import VLLMCompletions
 
 METRIC = "norm_prob_diff"
+BUILDING = "Building prompts"
 
 
 def run_poll(
     lm: VLLMCompletions,
     poll: PulseConfig,
-    docs: list[dict[str, Any]] | None,
+    personas: list[dict[str, Any]] | None,
     completions: dict[str, list[str]],
+    progress: Callable[[Progress], None] | None = None,
+    batch_size: int = 1,
 ) -> list[dict[str, float]]:
-    """P(A) - P(B) per completion alias, one dict per persona (a single one without personas)."""
+    """P(A) - P(B) per completion alias, one dict per persona (a single one without personas); `progress` hears of
+    every prompt built, every input tokenized and every request answered, and `batch_size` prompts share a request."""
+    meter = Meter(progress)
     task = PulseTask(
         config={
             "task": poll.name,
@@ -32,19 +38,25 @@ def run_poll(
             "description": poll.persona,
             "doc_to_text": poll.question,
             "gen_prefix": poll.answer,
-            "dataset_kwargs": {"docs": docs, "completions": completions},
-        }
+            "dataset_kwargs": {"personas": personas, "completions": completions},  # read by custom_dataset
+        },
+        meter=meter,
     )
 
-    results = evaluate(
-        lm=lm,
-        task_dict={poll.name: task},
-        write_out=True,
-        log_samples=True,
-        apply_chat_template=True,
-        verbosity="INFO",
-        confirm_run_unsafe_code=False,
-    )
+    meter.start(BUILDING, total=len(task.test_docs()))
+    lm.meter, lm._batch_size = meter, batch_size
+    try:
+        results = evaluate(
+            lm=lm,
+            task_dict={poll.name: task},
+            write_out=True,
+            log_samples=True,
+            apply_chat_template=True,
+            verbosity="INFO",
+            confirm_run_unsafe_code=False,
+        )
+    finally:
+        lm.meter, lm._batch_size = Meter(), 1
 
     return results["results"][poll.name][f"{METRIC},none"]
 
@@ -52,7 +64,8 @@ def run_poll(
 class PulseTask(ConfigurableTask):
     TEST_SPLIT: str = "test"
 
-    def __init__(self, config: dict) -> None:
+    def __init__(self, config: dict, meter: Meter | None = None) -> None:
+        self.meter = meter or Meter()
         super().__init__(config=config)
 
     def has_test_docs(self):
@@ -80,14 +93,16 @@ class PulseTask(ConfigurableTask):
             for i, arg in enumerate(arguments)
         ]
 
+        self.meter.advance(BUILDING)
         return request_list
 
     def custom_dataset(self, **kwargs) -> dict[str, datasets.Dataset]:
-        docs = kwargs.get("docs")
+        """One row (an lm-eval "doc") per persona, or a single row without personas."""
+        personas = kwargs.get("personas")
         completions = kwargs.get("completions")
 
-        if docs:
-            dataset = datasets.Dataset.from_list(docs)
+        if personas:
+            dataset = datasets.Dataset.from_list(personas)
             dataset = dataset.add_column("choices", [completions] * len(dataset))
             dataset.choices = completions
         else:

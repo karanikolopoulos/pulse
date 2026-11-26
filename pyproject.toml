@@ -19,7 +19,6 @@ classifiers = [
 ]
 
 dependencies = [
-  "altair>=6.3.0",
   "datasets>=5.0.1",
   "fsspec>=2026.6.0",
   "huggingface-hub>=1.33.0",
@@ -29,9 +28,8 @@ dependencies = [
   "pandas>=3.0.6",
   "pyyaml>=6.0.3",
   "requests>=2.34.2",
-  "streamlit>=1.65.0",
-  "streamlit-hotkeys>=0.6.0",
-  "transformers>=5.18.0",
+  "streamlit>=1.67.0",
+  "tqdm>=4.70.1",
 ]
 
 [dependency-groups]
@@ -118,7 +116,7 @@ include_external_packages = true
 name = "The core does not depend on the UI"
 type = "forbidden"
 source_modules = ["pulse"]
-forbidden_modules = ["pulse_ui", "streamlit", "streamlit_hotkeys"]
+forbidden_modules = ["pulse_ui", "streamlit"]
 
 [[tool.importlinter.contracts]]
 name = "Core layers depend inward"

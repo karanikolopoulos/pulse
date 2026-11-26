@@ -5,68 +5,54 @@ import time
 import pandas as pd
 import streamlit as st
 
-from streamlit.delta_generator import DeltaGenerator
-
-from pulse_ui.session import pulse, analysis
+from pulse_ui.session import app, analysis
 from pulse.application import Ranker
-from pulse_ui.utils.tools import align, get_position_table
-from pulse_ui.components.poll_form import draft_poll
+from pulse_ui.views.style import ROW_HEIGHT, fitted_height
+from pulse_ui.views.ranking import position_table
+from pulse_ui.components.persona import inspected_poll
+
+STEP_SECONDS = 0.5  # the least each ranking step stays on screen, so even a cached ranking steps through
+OVERHEAD = 176  # px of the panel taken by the Inspect row, the side titles and spacing, measured in the browser
 
 
-def show(container: DeltaGenerator) -> None:
-    """Ranks when requested (on page load or Ctrl+R), then shows the latest rankings."""
-    if analysis.rank_flag:
-        analysis.rank_flag = False
-        _rank(container)
+def show(inspect: bool, height: int) -> None:
+    """Ranks when inspected, then shows the latest rankings, the two sides sharing the panel's `height`."""
+    if inspect:
+        _rank()
 
     if rankings := analysis.rankings:
         A_df, B_df = rankings
-        _side(container, title="Side A", rankings=A_df)
-        _side(container, title="Side B", rankings=B_df)
+        side = (height - OVERHEAD) // 2
+        _side(title="Side A", rankings=A_df, space=side)
+        _side(title="Side B", rankings=B_df, space=side)
 
 
-def request() -> None:
-    """Rank again on the next run."""
-    analysis.rank_flag = True
-    st.rerun()
-
-
-def _rank(container: DeltaGenerator) -> None:
-    poll = draft_poll()
-    if clause := pulse().check_ranking(poll):
+def _rank() -> None:
+    poll = inspected_poll()
+    if clause := app().inspection.check_ranking(poll):
         analysis.rankings = None
-        container.warning(clause.msg)
+        st.error(clause.msg)
         return
 
-    ranker = pulse().ranker(poll)
-    if ranker != analysis.ranker:  # same poll and model: reuse the computed ranking
-        analysis.ranker = ranker
-
-    analysis.rankings = _with_progress(container=container, ranker=analysis.ranker)
+    analysis.rankings = _with_progress(ranker=app().inspection.ranker(poll))
 
 
-def _with_progress(container: DeltaGenerator, ranker: Ranker, delay: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame]:
-    with container:
-        pbar = st.progress(0, text="")
-        _step(pbar, value=0.0, text="Ranking completions.", delay=delay)
-        _step(pbar, value=0.2, text="Scoring completions.", delay=delay)
-        _ = ranker.sequences  # trigger cached property
-        _step(pbar, value=0.5, text="Calculating elbows.", delay=delay)
-        _ = ranker.elbows  # trigger cached property
-        _step(pbar, value=0.8, text="Gathering metrics.", delay=delay)
-        rankings = ranker.rankings  # trigger cached property
-
-    _step(pbar, value=1.0, text="Rankings complete.", delay=delay)
-    pbar.empty()
-    return rankings
+def _with_progress(ranker: Ranker) -> tuple[pd.DataFrame, pd.DataFrame]:
+    bar, shown = st.progress(0.0), 0.0
+    for progress in ranker.steps():
+        time.sleep(max(0.0, STEP_SECONDS - (time.perf_counter() - shown)))
+        bar.progress(progress.fraction, text=progress.stage)
+        shown = time.perf_counter()
+    time.sleep(STEP_SECONDS)
+    bar.empty()
+    return ranker.rankings
 
 
-def _step(p_bar, value: float, text: str, delay: float = 0.0) -> None:
-    p_bar.progress(value=value, text=text)
-    time.sleep(delay)
-
-
-def _side(container: DeltaGenerator, title: str, rankings: pd.DataFrame) -> None:
-    container.markdown(f"**{title}**", text_alignment="center")
-    with container.container(border=False, height=350):
-        st.table(align(get_position_table(rankings=rankings)))
+def _side(title: str, rankings: pd.DataFrame, space: int) -> None:
+    st.markdown(f"**{title}**", text_alignment="center")
+    st.dataframe(
+        position_table(rankings),
+        height=fitted_height(space, len(rankings)),
+        row_height=ROW_HEIGHT,
+        hide_index=True,
+    )

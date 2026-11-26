@@ -1,0 +1,14 @@
+/* breathing green while alive, red when not */
+.st-key-status_container_alive {
+  animation: breathe 2.5s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { border-color: rgba(90, 158, 90, 0.12); box-shadow: 0 0 0 0 rgba(90, 158, 90, 0); }
+  50%      { border-color: rgba(90, 158, 90, 1);    box-shadow: 0 0 14px 3px rgba(90, 158, 90, 0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-key-status_container_alive { animation: none; border-color: #5a9e5a !important; }
+}
+.st-key-status_container_down {
+  border-color: #c4544a !important;
+}

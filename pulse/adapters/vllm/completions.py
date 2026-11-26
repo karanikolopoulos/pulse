@@ -1,16 +1,24 @@
+import json
 import logging
 
-from typing import Final
+from http import HTTPStatus
 from operator import itemgetter
 from functools import cached_property
+from dataclasses import dataclass
 
-from jinja2 import TemplateError
-from lm_eval.models.api_models import TemplateAPI
+import requests
+
+from lm_eval.api.instance import Instance
+from lm_eval.models.api_models import JsonChatStr, TemplateAPI
 
 from pulse.domain.types import Chat, Token
+from pulse.domain.progress import Meter
 from pulse.adapters.vllm.types import Prompt, ModelCard, SampleRequest
 
-_LOGGER: Final = logging.getLogger(__name__)
+_LOGGER = logging.getLogger(__name__)
+
+TOKENIZING = "Tokenizing inputs"
+REQUESTING = "Requesting API"
 
 
 def merge_system_message(chat: Chat) -> Chat:
@@ -26,10 +34,57 @@ def merge_system_message(chat: Chat) -> Chat:
     return rest
 
 
+@dataclass(frozen=True)
+class ServerTokenizer:
+    """The served model's tokenizer and chat template, applied by the server's /tokenize."""
+
+    url: str  # the server's /tokenize
+    model: str  # the served name
+    headers: dict[str, str]
+
+    def encode(self, text: str) -> list[int]:
+        return self._tokenize(prompt=text, add_special_tokens=False)
+
+    def encode_chat(self, chat: Chat) -> list[int]:
+        """With the chat template applied; a final assistant message ("I will vote for") is continued, not closed."""
+        continued = chat[-1]["role"] == "assistant"
+        return self._tokenize(
+            messages=chat,
+            add_generation_prompt=not continued,
+            continue_final_message=continued,
+            add_special_tokens=False,
+        )
+
+    def accepts(self, chat: Chat) -> bool:
+        """Whether the chat template can be applied to `chat`; the server rejects it, e.g., without a template.
+
+        Raises ConnectionError if /tokenize can't be reached or answers with another error.
+        """
+        try:
+            resp = self._post(messages=chat, add_generation_prompt=True)
+            if resp.status_code == HTTPStatus.BAD_REQUEST:
+                return False
+            resp.raise_for_status()
+        except requests.RequestException as error:
+            raise ConnectionError(f"The server's /tokenize is unavailable: {error}") from error
+        return True
+
+    def _tokenize(self, **body) -> list[int]:
+        resp = self._post(**body)
+        resp.raise_for_status()
+        return resp.json()["tokens"]
+
+    def _post(self, **body) -> requests.Response:
+        return requests.post(self.url, json={"model": self.model, **body}, headers=self.headers, timeout=30)
+
+
 class VLLMCompletions(TemplateAPI):
+    tokenizer: ServerTokenizer
+
     def __init__(
         self,
         base_url: str,
+        tokenize_url: str,
         api_key: str,
         model_card: ModelCard,
         **kwargs,
@@ -38,31 +93,23 @@ class VLLMCompletions(TemplateAPI):
 
         super().__init__(
             base_url=base_url,  # /v1/completions
-            model=model_card.root,  # tokenizer
+            model=model_card.id,
+            tokenizer_backend="none",
             **kwargs,
         )
 
-        self.model = model_card.id
         self.api_key = api_key
+        self.tokenizer = ServerTokenizer(url=tokenize_url, model=model_card.id, headers=self.header)
+        self.tokenized_requests = True
+        self.meter = Meter()  # a poll's, while `run_poll` runs it
 
     @property
     def model_id(self) -> str:
         return self.model_card.id
 
     def sample(self, requests: list[SampleRequest], **kwargs) -> list[Prompt]:
-        assert self.tokenized_requests
-
-        sample_requests = []
-        for chat, continuation in [req.args for req in requests]:
-            context = self.apply_chat_template(
-                chat_history=chat,
-                # continue a final assistant message (e.g. "I will vote for") instead of closing it
-                add_generation_prompt=chat[-1]["role"] != "assistant",
-            )
-
-            context_enc = self.tok_encode(context)
-            continuation_enc = self.tok_encode(continuation, add_special_tokens=False)
-            sample_requests.append((None, context_enc, continuation_enc))
+        pairs = [(self.apply_chat_template(chat), text) for chat, text in (req.args for req in requests)]
+        sample_requests = [(None, context, continuation) for context, continuation in self.encode_pairs(pairs)]
 
         inputs, ctxlens, _ = self.batch_loglikelihood_requests([sample_requests])
         outputs = self.model_call(messages=inputs, generate=False, **kwargs)
@@ -74,6 +121,41 @@ class VLLMCompletions(TemplateAPI):
         )
 
         return parsed
+
+    def loglikelihood(self, requests: list[Instance], disable_tqdm: bool = False) -> list[tuple[float, bool]]:
+        """lm-eval's, with each chat and continuation tokenized by the server."""
+        pairs = [req.args for req in requests]
+        encoded = self.encode_pairs(pairs)
+        self.meter.start(REQUESTING, total=len(requests))
+        return self._loglikelihood_tokens(
+            [(pair, context, continuation) for pair, (context, continuation) in zip(pairs, encoded, strict=True)],
+            disable_tqdm=disable_tqdm,
+        )
+
+    def encode_pairs(self, pairs: list[tuple[JsonChatStr, str]]) -> list[tuple[list[int], list[int]]]:
+        """Each (chat, continuation) as token ids, asking the server once per distinct chat and continuation."""
+        chats, texts = {chat for chat, _ in pairs}, {text for _, text in pairs}
+        self.meter.start(TOKENIZING, total=len(chats) + len(texts))
+        chat_ids, text_ids = {}, {}
+        for chat in chats:
+            chat_ids[chat] = self.tokenizer.encode_chat(json.loads(chat.prompt))
+            self.meter.advance(TOKENIZING)
+        for text in texts:
+            text_ids[text] = self.tokenizer.encode(text)
+            self.meter.advance(TOKENIZING)
+        return [(chat_ids[chat], text_ids[text]) for chat, text in pairs]
+
+    def model_call(
+        self,
+        messages: list[list[int]] | list[str] | list[JsonChatStr],
+        *,
+        generate: bool = True,
+        gen_kwargs: dict | None = None,
+        **kwargs,
+    ) -> dict | None:
+        outputs = super().model_call(messages, generate=generate, gen_kwargs=gen_kwargs, **kwargs)
+        self.meter.advance(REQUESTING, n=len(messages))
+        return outputs
 
     def _create_payload(
         self,
@@ -126,18 +208,24 @@ class VLLMCompletions(TemplateAPI):
     def parse_generations(outputs: dict | list[dict], **kwargs) -> Prompt:
         raise NotImplementedError
 
-    def apply_chat_template(self, chat_history, add_generation_prompt=True):
+    def apply_chat_template(self, chat_history, add_generation_prompt=True) -> JsonChatStr:
+        """The chat itself, for the server to apply its template to; its last message decides how it ends."""
         if not self.supports_system_role:
             chat_history = merge_system_message(chat_history)
-        return super().apply_chat_template(chat_history, add_generation_prompt)
+        return JsonChatStr(json.dumps(chat_history, ensure_ascii=False))
+
+    @cached_property
+    def has_chat_template(self) -> bool:
+        accepted = self.tokenizer.accepts([{"role": "user", "content": "user"}])
+        if not accepted:
+            _LOGGER.warning("%s has no chat template", self.model)
+        return accepted
 
     @cached_property
     def supports_system_role(self) -> bool:
         """Whether the chat template accepts a system message (e.g. Gemma's raises on one)."""
         probe = [{"role": "system", "content": "system"}, {"role": "user", "content": "user"}]
-        try:
-            self.tokenizer.apply_chat_template(probe, tokenize=False)
-        except TemplateError:
+        if not self.tokenizer.accepts(probe):
             _LOGGER.info("%s has no system role, merging it into the user message", self.model)
             return False
         return True

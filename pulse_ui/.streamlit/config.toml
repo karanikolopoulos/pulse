@@ -13,19 +13,23 @@ base = "light"
 primaryColor = "#bb5a38"
 backgroundColor = "#f4f3ed"
 secondaryBackgroundColor = "#ecebe3"
-textColor = "#3d3a2a"
+textColor = "#000000"
+dataframeHeaderTextColor = "#000000"
 linkColor = "#3d3a2a"
 borderColor = "#d3d2ca"
+redBackgroundColor = "#f5d6d3"
 showWidgetBorder = true
 baseRadius = "0.6rem"
 font = "Styrene B"
 codeFont = "Fira Code:https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap"
 codeBackgroundColor = "#ecebe4"
 showSidebarBorder = true
-headingFontSizes = ["40px", "32px", "24px"]
+baseFontSize = 15
+headingFontSizes = ["35px", "28px", "21px"]
 headingFontWeights = 500
 
 [theme.sidebar]
+paddingTop = "0rem"
 backgroundColor = "#e8e7dd"
 secondaryBackgroundColor = "#ecebe3"
 

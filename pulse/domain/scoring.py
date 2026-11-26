@@ -30,6 +30,11 @@ def standard_error(values: pd.DataFrame) -> pd.Series:
     return values.std(axis=1) / np.sqrt(values.count(axis=1))
 
 
+def confidence_interval(mean: pd.Series, se: pd.Series, z: float = 1.96) -> tuple[pd.Series, pd.Series]:
+    """The 95% interval mean ± z·SE, clipped to [-1, 1]: P(A) - P(B) can't leave it."""
+    return (mean - z * se).clip(-1, 1), (mean + z * se).clip(-1, 1)
+
+
 def predicted_group(mean: float) -> Literal["A", "B"]:
     """The group a mean P(A) - P(B) predicts; a tie counts as B."""
     return "A" if mean > 0 else "B"
@@ -59,3 +64,8 @@ def elbow_rank(logprobs: Sequence[float], min_p: float) -> int:
     `logprobs` are a sorted top-k next-token distribution; they are renormalized over the top-k.
     """
     return int(np.searchsorted(np.cumsum(renormalize(logprobs)), min_p)) + 1
+
+
+def within_elbow(ranks: Sequence[int], elbows: Sequence[int]) -> list[bool]:
+    """Whether each token ranks inside the model's elbow at its position."""
+    return [rank <= elbow for rank, elbow in zip(ranks, elbows)]

@@ -1,29 +1,26 @@
-"""Polling page: the poll form on the left, its completion analysis on the right."""
+"""Polling page: the poll form on the left, and an inspector on the right that ranks its completions or
+samples the model's next tokens. Each part is a fragment, so interacting with one reruns only that part."""
 
 import streamlit as st
 
-from pulse_ui.components import tables, ranking, poll_form
-from pulse_ui.components.shortcuts import activate_shortcuts
+from pulse_ui.components import debug, inspector, poll_form, connection
 
-HEIGHT = 800
+HEIGHT = 705
 
-if st.query_params.get("debug") == "True":
-    st.sidebar.write(poll_form.draft_poll())
+with st.sidebar:
+    connection.show()
 
-task_col, comp_col = st.columns(2)
-task_col.subheader("Create a poll")
-comp_col.subheader("Completion analysis")
-task_cont = task_col.container(border=True, height=HEIGHT)
-comp_cont = comp_col.container(border=True, height=HEIGHT)
+if debug.enabled():
+    debug.panel()
 
-with task_cont:
-    poll_form.selector()
-    poll_form.prompts()  # fragment
-with task_cont.container(border=True):
-    tables.completions()  # fragment
+# headers in their own row, bottom-aligned so the title text and the view switch line up
+title_col, switch_col = st.columns(2, vertical_alignment="bottom")
+title_col.subheader("Create a poll")
+with switch_col:
+    inspector.switch()
 
-ranking.show(comp_cont)
-
-activate_shortcuts(fn_map={"save": poll_form.save, "rank": ranking.request, "run": poll_form.run})
-_, cap = comp_col.columns((2.75, 1))
-cap.caption("Press Ctrl+K to open the legend")
+task_col, inspect_col = st.columns(2)
+with task_col.container(border=True, height=HEIGHT, gap=None):
+    poll_form.editor()
+with inspect_col:
+    inspector.panel(height=HEIGHT)

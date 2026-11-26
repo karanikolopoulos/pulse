@@ -1,32 +1,37 @@
 """The poll being edited: choose a saved poll, edit its prompts, save, run or delete it."""
 
-from typing import Literal
 from dataclasses import replace
 
 import streamlit as st
 
-from pulse_ui.session import form, pulse
-from pulse.domain.poll import Status, PulseConfig
-from pulse_ui.components import tables
-from pulse_ui.utils.tools import Placeholder as ph
-from pulse_ui.utils.notify import notify
+from pulse_ui.session import app, form
+from pulse.application import Blocked
+from pulse.domain.poll import PollTables, PulseConfig
+from pulse_ui.components import tables, run_dialog
+from pulse_ui.utils.tools import Icon, Placeholder as ph
+from pulse_ui.utils.notify import notify, attempt, show_pending
 
 
 def draft_poll() -> PulseConfig:
     """The poll as currently entered in the form."""
     return PulseConfig(
-        name=form.poll_name,
+        name=form.name,
         persona=form.persona,
-        docs=form.selected_persona,
         question=form.question,
         answer=form.answer,
-        completions=form.selected_completions,
+        tables=PollTables(personas=form.personas_table, completions=form.completions_table),
     )
+
+
+def fill(poll: PulseConfig) -> None:
+    """Show `poll` in the form, the inverse of `draft_poll`; only before its widgets render, e.g. in a callback."""
+    form.name, form.persona, form.question, form.answer = poll.name, poll.persona, poll.question, poll.answer
+    form.personas_table, form.completions_table = poll.tables.personas, poll.tables.completions
 
 
 def is_update() -> bool:
     """The form edits the selected, saved poll rather than a new one."""
-    return bool(form.selected_task) and form.poll_name == form.selected_task
+    return bool(form.selected_task) and form.name == form.selected_task
 
 
 def selector() -> None:
@@ -34,7 +39,7 @@ def selector() -> None:
     t_col, btn_col = st.columns((0.4, 0.6), vertical_alignment="bottom")
     t_col.selectbox(
         label="Polls",
-        options=pulse().polls(),
+        options=app().polls.names(),
         index=None,
         placeholder="Select a poll",
         **form.bind("selected_task"),
@@ -43,20 +48,30 @@ def selector() -> None:
 
     disabled = not form.selected_task
     with btn_col.container(horizontal=True):
-        if st.button("Save", icon=":material/save:", key="save_task", width="stretch"):
+        if st.button("Save", icon=Icon.save, key="save_task", width="stretch"):
             save()
-        if st.button("Run", icon=":material/play_arrow:", disabled=disabled, key="run_task", width="stretch"):
+        if st.button("Run", icon=Icon.run, disabled=disabled, key="run_task", width="stretch"):
             run()
-        if st.button("Delete", icon=":material/delete:", disabled=disabled, key="delete_task", width="stretch"):
-            pulse().delete_poll(form.selected_task)
+        delete = st.button("Delete", icon=Icon.delete, disabled=disabled, key="delete_task", width="stretch")
+        if delete and attempt(app().polls.delete, form.selected_task):
+            notify(f"Poll '{form.selected_task}' deleted.")
             st.rerun()
 
 
 @st.fragment
+def editor() -> None:
+    """The whole poll form: choosing polls and tables reruns only this panel."""
+    show_pending()
+    selector()
+    prompts()
+    with st.container(border=True, gap=None):
+        tables.picker("completions")
+
+
 def prompts() -> None:
     """Persona (optionally a template filled from a personas table), question and answer."""
     st.markdown("**Prompts**")
-    with st.container(border=True):
+    with st.container(border=True, gap=None):
         st.text_input(label="Persona", placeholder="You are {{ persona }}.", **form.bind("persona"))
         with st.expander("Batch personas"):
             tables.picker("personas")
@@ -65,79 +80,56 @@ def prompts() -> None:
 
 
 def save() -> None:
-    """Update the selected poll, or save the form as a new poll."""
-    poll = draft_poll()
-    if failure := pulse().check_save(poll):
-        st.toast(failure.msg)
-        return
-
-    if not is_update():
+    """Update the selected poll, or open the dialog that saves the form as a new poll."""
+    if is_update():
+        _update(draft_poll())
+    elif failure := app().polls.check_save(draft_poll()):
+        st.toast(failure.msg)  # e.g. incomplete prompts: no point asking for a name
+    else:
+        form.new_poll_name, form.save_error = None, None  # a fresh dialog
         _save_as()
-    elif _store(poll=poll, op="updated"):
-        st.rerun()
 
 
 def run() -> None:
     """Run the selected saved poll with the chosen model."""
-    if clause := pulse().check_run(form.selected_task):
+    if clause := app().polls.check_run(form.selected_task):
         st.toast(clause.msg)
-        return
-
-    _run(name=form.selected_task)
-
-
-def _reset() -> None:
-    for field in ("poll_name", "persona", "question", "answer", "selected_persona", "selected_completions"):
-        setattr(form, field, None)
+    elif name := form.selected_task:
+        run_dialog.show(name=name, draft=draft_poll())
 
 
 def _load() -> None:
-    """Fill the form with the selected saved poll."""
-    if not (task_name := form.selected_task):
-        _reset()
+    """Fill the form with the selected saved poll, or clear it."""
+    poll, problems = app().polls.load(form.selected_task) if form.selected_task else (PulseConfig(), [])
+    fill(poll)
+    for clause in problems:
+        notify(clause.msg)
+
+
+def _update(poll: PulseConfig) -> None:
+    if attempt(app().polls.save, poll):
+        notify("Poll updated.")
+        st.rerun()
+
+
+@st.dialog("Save poll", width="small", on_dismiss=st.rerun)
+def _save_as() -> None:
+    st.text_input(label="Poll name", key=form.key("new_poll_name"))
+    st.button("Save", on_click=_create)  # always enabled: the click itself carries the typed name
+
+    if form.save_error:
+        st.error(form.save_error)
+
+
+def _create() -> None:
+    """The dialog's on_click: reads the name typed at click time, and may set the polls selectbox's key."""
+    poll = replace(draft_poll(), name=(form.new_poll_name or "").strip())
+    try:
+        app().polls.save(poll)
+    except Blocked as blocked:
+        form.save_error = blocked.clause.msg
         return
 
-    poll, problems = pulse().load_poll(task_name)
-    form.poll_name = poll.name
-    form.persona = poll.persona
-    form.question = poll.question
-    form.answer = poll.answer
-    form.selected_persona = poll.docs
-    form.selected_completions = poll.completions
-
-    for clause in problems:
-        st.toast(clause.msg)
-
-
-def _store(poll: PulseConfig, op: Literal["saved", "updated"]) -> bool:
-    """Add or update a poll in storage; a new poll becomes the selected one."""
-    status = pulse().save_poll(poll)
-    if status != Status.OK:
-        st.toast(f"Save failed: {status}")
-        return False
-
-    notify(f"Poll {op}.")
-    if op == "saved":
-        form.poll_name = poll.name
-        form.selected_task = poll.name  # a widget key: settable here because this runs as a callback
-    return True
-
-
-@st.dialog("Save poll", width="small")
-def _save_as() -> None:
-    name = st.text_input(label="Poll name", key=form.key("new_poll_name"))
-    poll = replace(draft_poll(), name=name)
-
-    if st.button("Save", disabled=not name.strip(), on_click=_store, args=(poll, "saved")):
-        if form.poll_name == name:  # saved by the callback
-            st.rerun()
-
-
-@st.dialog("Run poll", width="large")
-def _run(name: str) -> None:
-    with st.spinner(f"Running {name} poll"):
-        st.info(form.question)
-        results = pulse().run_poll(name)
-
-    notify(f"Run completed for poll '{name}' with model '{results.model}'")
-    st.rerun()
+    form.name, form.selected_task = poll.name, poll.name
+    notify("Poll saved.")
+    st.rerun()  # close the dialog

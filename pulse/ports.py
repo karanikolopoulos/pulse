@@ -1,11 +1,13 @@
 """Interfaces PULSE depends on; adapters implement them."""
 
 from typing import Any, Protocol
+from collections.abc import Callable
 
 import pandas as pd
 
 from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults
 from pulse.domain.types import Chat, Token, Sequence
+from pulse.domain.progress import Progress
 
 
 class LanguageModel(Protocol):
@@ -43,10 +45,14 @@ class PollRunner(Protocol):
     def run_poll(
         self,
         poll: PulseConfig,
-        docs: list[dict[str, Any]] | None,
+        personas: list[dict[str, Any]] | None,
         completions: dict[str, list[str]],
+        progress: Callable[[Progress], None] | None = None,
+        batch_size: int = 1,
     ) -> list[dict[str, float]]:
-        """P(A) - P(B) per completion alias, one dict per persona (a single one without personas)."""
+        """P(A) - P(B) per completion alias, one dict per persona (a single one without personas); `progress` hears of
+        every step of the run. Above a `batch_size` of 1, prompts share requests, and the scores may depend on the
+        batch."""
         ...
 
 
@@ -58,10 +64,15 @@ class ModelServer(Protocol):
     """A server hosting chat models, e.g. one vLLM instance or a router in front of several."""
 
     def models(self) -> list[str]:
-        """Ids of the served models; asks the server on every call."""
+        """The served models, by the model each was loaded from, not by any name it is served under; asks the
+        server on every call."""
         ...
 
     def open(self, model: str) -> ChatModel: ...
+
+    def alive(self) -> bool:
+        """Whether the server answers its health check now; never raises."""
+        ...
 
 
 class Storage(Protocol):
@@ -90,3 +101,5 @@ class Storage(Protocol):
     def results(self) -> list[PulseResults]: ...
 
     def save_results(self, results: PulseResults) -> None: ...
+
+    def delete_results(self, task: str, model: str) -> Status: ...

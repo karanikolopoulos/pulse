@@ -1,0 +1,4 @@
+/* even space above and below the divider; the page link above brings its own padding */
+.st-key-sidebar_nav_divider hr {
+  margin: 1rem 0 1.75rem;
+}
