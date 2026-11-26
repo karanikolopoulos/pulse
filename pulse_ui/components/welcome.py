@@ -4,7 +4,7 @@ from typing import Literal, NamedTuple
 
 import streamlit as st
 
-from pulse_ui.session import LOCAL, account
+from pulse_ui.session import LOCAL, account, signed_in
 from pulse_ui.utils.tools import Icon
 
 
@@ -25,7 +25,7 @@ _MARKDOWN = re.compile(r"([\\`*_{}\[\]()#+\-.!|~:<>])")
 
 def require_mode() -> None:
     """Opens the storage dialog for a session that hasn't chosen yet; the page still renders behind it, as a guest."""
-    if account.mode is None and not _signed_in():
+    if account.mode is None and not signed_in():
         _welcome()
 
 
@@ -35,7 +35,7 @@ def status() -> None:
         border=True, horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", gap="small"
     ):
         with st.container(width="content", horizontal=True, wrap=False, vertical_alignment="center", gap="small"):
-            if _signed_in():
+            if signed_in():
                 if picture := st.user.get("picture"):
                     st.image(str(picture), width=24)
                 st.markdown(f":small[**{_MARKDOWN.sub(r'\\\1', _username())}**]")
@@ -74,17 +74,13 @@ def _welcome() -> None:
     st.caption(SIGN_IN_ABOUT)
 
 
-def _signed_in() -> bool:
-    return bool(st.user.get("is_logged_in", False))
-
-
 def _username() -> str:
     return str(st.user.get("preferred_username") or st.user.get("name") or "Signed in")
 
 
 def _switch() -> None:
     """Back to the storage dialog: a signed-in user signs out, which also starts a new session."""
-    if _signed_in():
+    if signed_in():
         st.logout()
     else:
         st.session_state.clear()

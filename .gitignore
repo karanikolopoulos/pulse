@@ -16,6 +16,7 @@ wheels/
 
 # Data
 /data/results/*
+/users/
 # Local secrets (the app needs none)
 pulse_ui/.streamlit/secrets.toml
 

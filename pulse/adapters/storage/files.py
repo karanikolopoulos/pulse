@@ -57,6 +57,11 @@ def copy_tree(source: str | Path, target: str) -> None:
         target_fs.pipe_file(copy, source_fs.cat_file(path))
 
 
+def exists(root: str) -> bool:
+    fs, path = url_to_fs(root)
+    return fs.exists(path)
+
+
 def remove_tree(root: str) -> None:
     fs, path = url_to_fs(root)
     if fs.exists(path):

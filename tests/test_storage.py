@@ -5,7 +5,7 @@ import fsspec
 import pandas as pd
 import pytest
 
-from pulse.bootstrap import open_guest_storage
+from pulse.bootstrap import open_user_storage, open_guest_storage
 from pulse.domain.poll import Status, PollTables, PulseConfig, PulseResults, read_table
 from pulse.utils.paths import DATA
 from pulse.adapters.storage import FileStorage
@@ -80,3 +80,19 @@ def test_a_guest_gets_a_private_copy_of_the_examples_freed_with_its_storage():
     del guest, other
     gc.collect()
     assert set(guests.ls("/guests")) == before
+
+
+def test_a_user_gets_the_examples_once_then_keeps_their_changes(tmp_path):
+    first = open_user_storage("some-user_1", root=str(tmp_path))
+    assert first.poll_names() == FileStorage(root=DATA).poll_names()
+
+    name = first.poll_names()[0]
+    assert first.delete_poll(name) == Status.OK
+    assert name not in open_user_storage("some-user_1", root=str(tmp_path)).poll_names()
+    assert name in open_user_storage("another", root=str(tmp_path)).poll_names()
+
+
+@pytest.mark.parametrize("username", ["..", "../other", "a/b", "", ".hidden"])
+def test_a_username_that_cant_name_a_folder_is_refused(tmp_path, username):
+    with pytest.raises(ValueError):
+        open_user_storage(username, root=str(tmp_path))

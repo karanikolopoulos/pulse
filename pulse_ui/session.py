@@ -15,7 +15,7 @@ import pandas as pd
 import streamlit as st
 
 from pulse.bootstrap import bootstrap, open_guest_storage
-from pulse_ui.storage import shared_storage
+from pulse_ui.storage import user_storage, shared_storage
 from pulse.application import Pulse
 
 LOCAL = os.environ.get("PULSE_LOCAL") == "1"  # set by `pulse --local`
@@ -125,9 +125,19 @@ notices = Notices()
 account = Account()
 
 
+def signed_in() -> bool:
+    """Signed in with Hugging Face; False also on servers without [auth], where st.user has no login state."""
+    return bool(st.user.get("is_logged_in", False))
+
+
 def app() -> Pulse:
-    """This browser session's Pulse, built on first use: over the server's data folder, else a copy of the examples."""
+    """This session's Pulse, built on first use: over the data folder, the user's own folder, or a guest copy."""
     if "pulse" not in st.session_state:
-        storage = shared_storage() if account.mode == "local" else open_guest_storage()
+        if account.mode == "local":
+            storage = shared_storage()
+        elif signed_in():
+            storage = user_storage(str(st.user.get("preferred_username")))
+        else:
+            storage = open_guest_storage()
         st.session_state["pulse"] = bootstrap(storage=storage)
     return st.session_state["pulse"]
