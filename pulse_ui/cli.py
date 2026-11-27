@@ -5,7 +5,7 @@ import subprocess
 
 from pathlib import Path
 
-APP_PATH = Path(__file__).parent / "streamlit_app.py"
+APP_PATH = Path(__file__).parent / "server.py"
 
 
 def run():
