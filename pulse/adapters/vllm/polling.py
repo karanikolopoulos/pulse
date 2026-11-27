@@ -53,9 +53,7 @@ def run_poll(
     )
 
     meter.start(BUILDING, total=len(task.test_docs()))
-    lm.meter, lm._batch_size = meter, batch_size
-
-    try:
+    with lm.running(meter, batch_size):
         results = evaluate(
             lm=lm,
             task_dict={poll.name: task},
@@ -65,8 +63,6 @@ def run_poll(
             verbosity="INFO",
             confirm_run_unsafe_code=False,
         )
-    finally:
-        lm.meter, lm._batch_size = Meter(), 1
 
     return results["results"][poll.name][f"{METRIC},none"]
 

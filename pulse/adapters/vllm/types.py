@@ -13,9 +13,6 @@ class ModelCard:
     id: str  # the name it is served under
     root: str  # the model it was loaded from
 
-    def __str__(self):
-        return self.id
-
     def __eq__(self, other):
         if isinstance(other, ModelCard):
             return self.root == other.root
@@ -24,25 +21,13 @@ class ModelCard:
     def __hash__(self):
         return hash(self.root)
 
-    def __getstate__(self):
-        return {"id": self.id, "root": self.root}
-
-    def __setstate__(self, state):
-        object.__setattr__(self, "id", state["id"])
-        object.__setattr__(self, "root", state["root"])
-
     @property
     def payload(self) -> dict:
         return {"model": self.id}
 
     @classmethod
     def from_dict(cls, data: dict) -> Self:
-        return cls(
-            **{
-                "id": data.get("id"),
-                "root": data.get("root") or data.get("id"),
-            }
-        )
+        return cls(id=data.get("id"), root=data.get("root") or data.get("id"))
 
 
 class SampleRequest:

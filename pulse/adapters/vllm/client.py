@@ -2,7 +2,7 @@ import re
 import logging
 
 from http import HTTPStatus
-from typing import Any
+from typing import Any, Self
 from functools import cached_property
 from dataclasses import field, dataclass
 from collections.abc import Callable
@@ -15,11 +15,10 @@ from pulse.domain.types import Chat, Token, Sequence
 from pulse.domain.progress import Progress
 from pulse.adapters.vllm.types import Prompt, ModelCard, SampleRequest
 from pulse.adapters.vllm.polling import run_poll
-from pulse.adapters.vllm.completions import VLLMCompletions
+from pulse.adapters.vllm.completions import SEED, DEFAULT_MAX_LOGPROBS, VLLMCompletions
 
 _LOGGER = logging.getLogger(__name__)
 
-DEFAULT_MAX_LOGPROBS = 20  # vLLM's default --max-logprobs
 _PROBE_LOGPROBS = 10_000_000  # vLLM rejects and repots its limit
 _MAX_ALLOWED = re.compile(r"max allowed: (\d+)")
 
@@ -32,7 +31,7 @@ class VLLMModel(ChatModel):
     model_card: ModelCard
     token: str = field(default="EMPTY", compare=False, hash=False)
     max_logprobs: int = DEFAULT_MAX_LOGPROBS
-    seed: int = 2025
+    seed: int = SEED
     max_logprobs_known: bool = field(default=True, compare=False)  # False: read failed, using the default
 
     @cached_property
@@ -98,7 +97,7 @@ class VLLMConnection(ModelServer):
 
     base_url: str
     token: str | None = "EMPTY"
-    seed: int = 2025
+    seed: int = SEED
 
     @property
     def headers(self) -> dict:
@@ -132,21 +131,23 @@ class VLLMConnection(ModelServer):
         """The served model loaded from `model` (its `root`), with the server's max_logprobs."""
         card = next(card for card in self.get_models() if card.root == model)
         max_logprobs = self.resolve_max_logprobs(model_card=card)
-        _LOGGER.info(
-            "Opened %s, served as %s, max_logprobs %s", card.root, card.id, max_logprobs or DEFAULT_MAX_LOGPROBS
-        )
-
-        model = VLLMModel(
+        opened = VLLMModel(
             base_url=self.base_url,
-            token=self.token,
+            token=self.token or "EMPTY",
             model_card=card,
             max_logprobs=max_logprobs or DEFAULT_MAX_LOGPROBS,
             seed=self.seed,
             max_logprobs_known=max_logprobs is not None,
         )
-        model.has_chat_template  # noqa: B018
+        _LOGGER.info(
+            "Opened %s, served as %s, max_logprobs %s, chat template %s",
+            card.root,
+            card.id,
+            opened.max_logprobs,
+            opened.has_chat_template,
+        )
 
-        return model
+        return opened
 
     def resolve_max_logprobs(self, model_card: ModelCard) -> int | None:
         """Reads the server's --max-logprobs from its error on an over-limit request."""
@@ -171,7 +172,7 @@ class VLLMConnection(ModelServer):
         return max_logprobs
 
     @classmethod
-    def connect(cls, url: str, token: str | None = None) -> "VLLMConnection":
+    def connect(cls, url: str, token: str | None = None) -> Self:
         """A connection to the running server at `url`.
 
         Raises:

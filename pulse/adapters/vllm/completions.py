@@ -4,7 +4,9 @@ import logging
 from http import HTTPStatus
 from operator import itemgetter
 from functools import cached_property
+from contextlib import contextmanager
 from dataclasses import dataclass
+from collections.abc import Generator
 
 import requests
 
@@ -16,6 +18,9 @@ from pulse.domain.progress import Meter
 from pulse.adapters.vllm.types import Prompt, ModelCard, SampleRequest
 
 _LOGGER = logging.getLogger(__name__)
+
+SEED = 2025
+DEFAULT_MAX_LOGPROBS = 20  # vLLM's default --max-logprobs
 
 TOKENIZING = "Tokenizing inputs"
 REQUESTING = "Requesting API"
@@ -111,6 +116,15 @@ class VLLMCompletions(TemplateAPI):
     def model_id(self) -> str:
         return self.model_card.id
 
+    @contextmanager
+    def running(self, meter: Meter, batch_size: int) -> Generator[None]:
+        """Reports to `meter` and sends `batch_size` prompts per request, until the block exits."""
+        self.meter, self._batch_size = meter, batch_size
+        try:
+            yield
+        finally:
+            self.meter, self._batch_size = Meter(), 1
+
     def sample(self, requests: list[SampleRequest], **kwargs) -> list[Prompt]:
         # each chat and continuation as token ids, keyed by None: not cached
         pairs = [(self.apply_chat_template(chat), text) for chat, text in (req.args for req in requests)]
@@ -188,7 +202,7 @@ class VLLMCompletions(TemplateAPI):
         messages: list[list[int]] | list[dict] | list[str] | str,
         generate=False,
         gen_kwargs: dict | None = None,
-        seed: int = 2025,
+        seed: int = SEED,
         eos=None,
         **kwargs,
     ) -> dict:
@@ -202,7 +216,7 @@ class VLLMCompletions(TemplateAPI):
             "prompt": messages,
             "temperature": 1,
             "max_tokens": 1,
-            "logprobs": 20,
+            "logprobs": DEFAULT_MAX_LOGPROBS,
             "seed": seed,
             "echo": True,
             "prompt_logprobs": 1,
