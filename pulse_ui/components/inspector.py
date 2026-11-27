@@ -8,7 +8,7 @@ VIEWS = ("Rank", "Next token")
 
 
 def switch() -> None:
-    """Lives outside the panel's fragment; switching reruns only the panel."""
+    """The Rank / Next token view switch."""
     analysis.view = analysis.view  # store the declared default before the widget first reads its key
     st.segmented_control(
         "Inspector",
@@ -22,10 +22,7 @@ def switch() -> None:
 
 @st.fragment(key="inspector")
 def panel(height: int) -> None:
-    """One form holds the persona, the view's inputs and Inspect.
-
-    Inspect ranks or samples as the view switch says, and reruns only this panel.
-    """
+    """The persona, the view's inputs and Inspect, in one form."""
     with st.container(border=True, height=height, gap="xsmall"), st.form("inspector_form", border=False):
         with st.container(horizontal=True, vertical_alignment="center"):
             persona.controls()

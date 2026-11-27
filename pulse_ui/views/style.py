@@ -20,7 +20,7 @@ def fitted_height(space: int, rows: int) -> int:
 
 
 def align(styler: Styler) -> Styler:
-    """Centres headers and cells and left-aligns row labels, all in black."""
+    """Centers headers and cells and left-aligns row labels, all in black."""
     return styler.set_table_styles(
         [
             {"selector": "th, td", "props": [("color", "black")]},

@@ -9,5 +9,4 @@ PAGES = [
 
 
 def init_pages() -> st.Page:
-    """Register the pages and return the one to run."""
     return st.navigation(PAGES, position="hidden")

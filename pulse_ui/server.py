@@ -22,7 +22,7 @@ def auth_from_env() -> dict:
         2. OAUTH_CLIENT_SECRET
         3. OPENID_PROVIDER_URL
         4. SPACE_HOST
-        5. SPACE_SIGNING_SECRET (or COOKIE_SECRET from .env)
+        5. SPACE_SIGNING_SECRET, unless COOKIE_SECRET is set
 
     Elsewhere they come from an env file.
     """

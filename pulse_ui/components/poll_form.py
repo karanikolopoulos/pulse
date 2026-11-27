@@ -22,7 +22,7 @@ def draft_poll() -> PulseConfig:
 
 
 def fill(poll: PulseConfig) -> None:
-    """Show `poll` in the form, the inverse of `draft_poll`; only before its widgets render, e.g. in a callback."""
+    """Shows `poll` in the form, the inverse of `draft_poll`; only before its widgets render, e.g. in a callback."""
     form.name, form.persona, form.question, form.answer = poll.name, poll.persona, poll.question, poll.answer
     form.personas_table, form.completions_table = poll.tables.personas, poll.tables.completions
 
@@ -67,7 +67,7 @@ def editor() -> None:
 
 
 def prompts() -> None:
-    """Persona (optionally a template filled from a personas table), question and answer."""
+    """Persona (may be batched), question and answer."""
     st.markdown("**Prompts**")
     with st.container(border=True, gap=None):
         st.text_input(label="Persona", placeholder="You are {{ persona }}.", **form.bind("persona"))
@@ -78,18 +78,18 @@ def prompts() -> None:
 
 
 def save() -> None:
-    """Update the selected poll, or open the dialog that saves the form as a new poll."""
+    """Updates the selected poll, or opens the dialog that saves the form as a new poll."""
     if is_update():
         _update(draft_poll())
     elif failure := app().polls.check_save(draft_poll()):
-        st.toast(failure.msg)  # e.g. incomplete prompts: no point asking for a name
+        st.toast(failure.msg)  # the form can't be saved, e.g. incomplete prompts
     else:
         form.new_poll_name, form.save_error = None, None  # a fresh dialog
         _save_as()
 
 
 def run() -> None:
-    """Run the selected saved poll with the chosen model."""
+    """Runs the selected saved poll with the chosen model."""
     if clause := app().polls.check_run(form.selected_task):
         st.toast(clause.msg)
     elif name := form.selected_task:
@@ -97,7 +97,7 @@ def run() -> None:
 
 
 def _load() -> None:
-    """Fill the form with the selected saved poll, or clear it."""
+    """Fills the form with the selected saved poll, or clears it."""
     poll, problems = app().polls.load(form.selected_task) if form.selected_task else (PulseConfig(), [])
     fill(poll)
     for clause in problems:
@@ -113,14 +113,14 @@ def _update(poll: PulseConfig) -> None:
 @st.dialog("Save poll", width="small", on_dismiss=st.rerun)
 def _save_as() -> None:
     st.text_input(label="Poll name", key=form.key("new_poll_name"))
-    st.button("Save", on_click=_create)  # always enabled: the click itself carries the typed name
+    st.button("Save", on_click=_create)
 
     if form.save_error:
         st.error(form.save_error)
 
 
 def _create() -> None:
-    """The dialog's on_click: reads the name typed at click time, and may set the polls selectbox's key."""
+    """Saves the form as a new poll, named in the dialog."""
     poll = replace(draft_poll(), name=(form.new_poll_name or "").strip())
     try:
         app().polls.save(poll)

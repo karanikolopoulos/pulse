@@ -14,7 +14,7 @@ LOCAL = os.environ.get("PULSE_LOCAL") == "1"  # set by `pulse --local`
 
 
 class Binding(TypedDict):
-    """The widget kwargs `SessionGroup.bind` returns, typed so a widget's overloads can match them."""
+    """The widget kwargs `SessionGroup.bind` returns."""
 
     key: str
     persist_state: Literal["session"]
@@ -57,7 +57,7 @@ class SessionGroup:
 
 
 class ConnectionForm(SessionGroup):
-    url: str | None = None  # connection form inputs: keyed, so a changed default never replaces the widget
+    url: str | None = None  # connection form inputs
     api_key: str | None = None
     credentials: dict[str, str] | None = None  # the last successful connection
     model_choice: str | None = None  # model selectbox

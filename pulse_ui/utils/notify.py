@@ -17,7 +17,7 @@ def show_pending() -> None:
 
 
 def attempt(action: Callable[..., object], *args, show: Callable[[str], object] = st.toast, **kwargs) -> bool:
-    """Run `action`; if a guard or storage blocks it, `show` the reason. True if it ran."""
+    """Runs `action`, showing the reason if a guard or storage blocks it."""
     try:
         action(*args, **kwargs)
     except Blocked as blocked:
