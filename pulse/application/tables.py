@@ -1,7 +1,7 @@
 import pandas as pd
 
 from pulse.ports import Storage
-from pulse.domain.poll import TableKind
+from pulse.domain.tables import TableKind
 from pulse.application.blocked import stored, require
 from pulse.application.validator import Validator
 

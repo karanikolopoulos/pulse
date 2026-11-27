@@ -6,8 +6,9 @@ import pandas as pd
 import pytest
 
 from pulse.bootstrap import open_user_storage, open_guest_storage
-from pulse.domain.poll import Status, PollTables, PulseConfig, PulseResults, read_table
+from pulse.domain.poll import Status, PollTables, PulseConfig, PulseResults
 from pulse.utils.paths import DATA
+from pulse.domain.tables import read_table
 from pulse.adapters.storage import FileStorage
 
 COMPLETIONS = pd.DataFrame({"A": ["Biden"], "B": ["Trump"], "alias": ["lastname"]})

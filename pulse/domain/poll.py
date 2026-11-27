@@ -1,33 +1,9 @@
 from enum import StrEnum
-from typing import IO, Any, Self, Literal
+from typing import Any, Self
 from dataclasses import field, replace, dataclass
-from collections.abc import Hashable, Iterable
-
-import pandas as pd
-
-from jinja2 import Environment, TemplateError, StrictUndefined, TemplateSyntaxError, meta
 
 from pulse.domain.types import Chat
-
-TableKind = Literal["personas", "completions"]
-
-REQUIRED_COLUMNS: dict[TableKind, set[str]] = {
-    "personas": set(),
-    "completions": {"A", "B", "alias"},
-}
-
-
-TABLE_FORMATS = ("csv", "json")  # the files a personas or completions table can be read from
-
-
-def read_table(name: str, file: IO[str] | IO[bytes]) -> pd.DataFrame:
-    return pd.read_csv(file) if name.endswith(".csv") else pd.read_json(file)
-
-
-def label_column(kind: TableKind, columns: Iterable[Hashable]) -> Hashable | None:
-    if kind == "completions":
-        return "alias"
-    return next(iter(columns), None)  # persona's table first column
+from pulse.domain.templates import fill_persona, template_fields
 
 
 class Status(StrEnum):
@@ -79,34 +55,6 @@ class PulseConfig:
         if fields and value:
             return replace(self, persona=fill_persona(self.persona, dict.fromkeys(fields, value)))
         return self
-
-
-_JINJA = Environment(undefined=StrictUndefined, keep_trailing_newline=True)
-
-
-def template_error(template: str | None) -> str | None:
-    try:
-        _JINJA.parse(template or "")
-    except TemplateSyntaxError as error:
-        return error.message
-    return None
-
-
-def template_fields(template: str | None) -> list[str]:
-    if template_error(template):
-        return []
-    return sorted(meta.find_undeclared_variables(_JINJA.parse(template or "")))
-
-
-def has_placeholder(template: str | None) -> bool:
-    return bool(template_fields(template))
-
-
-def fill_persona(template: str, row: dict[str, Any]) -> str:
-    try:
-        return _JINJA.from_string(template).render(**row)
-    except TemplateError:
-        return template
 
 
 @dataclass

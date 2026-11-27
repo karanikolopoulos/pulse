@@ -4,7 +4,8 @@ from collections.abc import Iterable, Iterator
 
 import pandas as pd
 
-from pulse.domain.poll import REQUIRED_COLUMNS, TableKind, PollTables, PulseConfig, label_column
+from pulse.domain.poll import PollTables, PulseConfig
+from pulse.domain.tables import REQUIRED_COLUMNS, TableKind, label_column
 from pulse.domain.guards.base import Clause, Guards
 from pulse.domain.guards.names import NameGuards
 

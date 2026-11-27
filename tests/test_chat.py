@@ -1,4 +1,5 @@
-from pulse.domain.poll import PulseConfig, fill_persona
+from pulse.domain.poll import PulseConfig
+from pulse.domain.templates import fill_persona
 from pulse.adapters.vllm.completions import merge_system_message
 
 

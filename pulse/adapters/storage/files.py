@@ -9,7 +9,7 @@ import pandas as pd
 
 from fsspec.core import url_to_fs
 
-from pulse.domain.poll import read_table
+from pulse.domain.tables import read_table
 
 
 class Files:

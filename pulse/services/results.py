@@ -5,7 +5,8 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from pulse.domain.poll import PulseResults, label_column
+from pulse.domain.poll import PulseResults
+from pulse.domain.tables import label_column
 from pulse.domain.scoring import standard_error, predicted_group, ground_truth_diff, confidence_interval
 
 

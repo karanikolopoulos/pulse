@@ -14,7 +14,8 @@ from pathlib import Path
 import pandas as pd
 
 from pulse.ports import Storage
-from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults
+from pulse.domain.poll import Status, PulseConfig, PulseResults
+from pulse.domain.tables import TableKind
 from pulse.adapters.storage.files import Files
 from pulse.adapters.storage.polls import PollRepository
 from pulse.adapters.storage.tables import FOLDERS, TableRepository

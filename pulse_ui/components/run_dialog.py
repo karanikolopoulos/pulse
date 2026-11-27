@@ -6,7 +6,8 @@ import logging
 import streamlit as st
 
 from pulse_ui.session import app, connection
-from pulse.domain.poll import TableKind, PulseConfig
+from pulse.domain.poll import PulseConfig
+from pulse.domain.tables import TableKind
 from pulse_ui.utils.tools import Icon
 from pulse_ui.utils.notify import notify
 from pulse_ui.widgets.poll_preview import poll_preview

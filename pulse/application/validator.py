@@ -1,7 +1,7 @@
 import pandas as pd
 
 from pulse.ports import Storage
-from pulse.domain.poll import TableKind, PollTables, PulseConfig
+from pulse.domain.poll import PollTables, PulseConfig
 from pulse.domain.guards import (
     Clause,
     RunGuards,
@@ -15,6 +15,7 @@ from pulse.domain.guards import (
     TableDataGuards,
     UnsavedChangesGuards,
 )
+from pulse.domain.tables import TableKind
 from pulse.application.connection import ModelConnection
 
 

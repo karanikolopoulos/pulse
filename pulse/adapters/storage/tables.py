@@ -4,8 +4,9 @@ import logging
 
 import pandas as pd
 
-from pulse.domain.poll import TABLE_FORMATS, Status, TableKind
+from pulse.domain.poll import Status
 from pulse.domain.guards import NameGuards, TableDataGuards
+from pulse.domain.tables import TABLE_FORMATS, TableKind
 from pulse.adapters.storage.files import Files, stem
 
 _LOGGER = logging.getLogger(__name__)

@@ -3,8 +3,9 @@ from collections.abc import Callable
 
 import pandas as pd
 
-from pulse.domain.poll import Status, TableKind, PulseConfig, PulseResults
+from pulse.domain.poll import Status, PulseConfig, PulseResults
 from pulse.domain.types import Chat, Token, Sequence
+from pulse.domain.tables import TableKind
 from pulse.domain.progress import Progress
 
 
