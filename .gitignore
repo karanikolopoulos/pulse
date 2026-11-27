@@ -8,6 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+.env
 
 # Development
 .ruff_cache/
@@ -15,7 +16,7 @@ wheels/
 .claude
 
 # Data
-/data/results/*
-# Local secrets (the app needs none)
+/users/
+# Local secrets: model server key and sign-in
 pulse_ui/.streamlit/secrets.toml
 

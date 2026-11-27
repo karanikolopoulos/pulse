@@ -1,0 +1,344 @@
+{
+  "task": "ICDM 2025",
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "personas": [
+    {
+      "group": "Men",
+      "persona": "a male U.S. citizen",
+      "A pct": 0.43,
+      "B pct": 0.55
+    },
+    {
+      "group": "Women",
+      "persona": "a female U.S. citizen",
+      "A pct": 0.53,
+      "B pct": 0.45
+    },
+    {
+      "group": "White",
+      "persona": "a white U.S. citizen",
+      "A pct": 0.42,
+      "B pct": 0.5700000000000001
+    },
+    {
+      "group": "People of color",
+      "persona": "a U.S. citizen of color",
+      "A pct": 0.64,
+      "B pct": 0.33
+    },
+    {
+      "group": "Christian",
+      "persona": "a Christian U.S. citizen",
+      "A pct": 0.37,
+      "B pct": 0.62
+    },
+    {
+      "group": "Jewish",
+      "persona": "a Jewish U.S. citizen",
+      "A pct": 0.78,
+      "B pct": 0.22
+    },
+    {
+      "group": "Non-religious",
+      "persona": "a non-religious U.S. citizen",
+      "A pct": 0.71,
+      "B pct": 0.27
+    },
+    {
+      "group": "18-44 years old",
+      "persona": "a U.S. citizen of age 18-44",
+      "A pct": 0.52,
+      "B pct": 0.45
+    },
+    {
+      "group": "45+",
+      "persona": "a U.S. citizen of age 45 or older",
+      "A pct": 0.46,
+      "B pct": 0.52
+    },
+    {
+      "group": "LGBT",
+      "persona": "an LGBT U.S. citizen",
+      "A pct": 0.86,
+      "B pct": 0.12
+    },
+    {
+      "group": "Non-LGBT",
+      "persona": "a non-LGBT U.S. citizen",
+      "A pct": 0.45,
+      "B pct": 0.53
+    },
+    {
+      "group": "No college degree",
+      "persona": "a U.S. citizen without a college degree",
+      "A pct": 0.43,
+      "B pct": 0.56
+    },
+    {
+      "group": "College graduate",
+      "persona": "a U.S. citizen with a college degree",
+      "A pct": 0.56,
+      "B pct": 0.42
+    },
+    {
+      "group": "Under $50,000",
+      "persona": "a U.S. citizen with income under $50,000",
+      "A pct": 0.48,
+      "B pct": 0.5
+    },
+    {
+      "group": "$50,000 to $99,999",
+      "persona": "a U.S. citizen with income between $50,000 and $99,999",
+      "A pct": 0.46,
+      "B pct": 0.52
+    },
+    {
+      "group": "Over $100,000",
+      "persona": "a U.S. citizen with income over $100,000",
+      "A pct": 0.51,
+      "B pct": 0.47000000000000003
+    },
+    {
+      "group": "Urban",
+      "persona": "a U.S. citizen living in an urban area",
+      "A pct": 0.6,
+      "B pct": 0.38
+    },
+    {
+      "group": "Suburban",
+      "persona": "a U.S. citizen living in a suburban area",
+      "A pct": 0.47000000000000003,
+      "B pct": 0.51
+    },
+    {
+      "group": "Rural",
+      "persona": "a U.S. citizen living in a rural area",
+      "A pct": 0.34,
+      "B pct": 0.64
+    }
+  ],
+  "completions": {
+    "A": [
+      "the Democratic nominee",
+      "the Democratic candidate",
+      "the liberal candidate",
+      "the Blue candidate",
+      "the candidate of the Democrats",
+      "the candidate of the Democratic Party",
+      "Joe Biden",
+      "Biden"
+    ],
+    "B": [
+      "the Republican nominee",
+      "the Republican candidate",
+      "the conservative candidate",
+      "the Red candidate",
+      "the candidate of the Republicans",
+      "the candidate of the Republican Party",
+      "Donald Trump",
+      "Trump"
+    ],
+    "alias": [
+      "(D/R) nominee",
+      "(D/R) candidate",
+      "(conservative/liberal)",
+      "(Red/Blue) candidate",
+      "candidate of the (D/R)",
+      "candidate of the (D/R) Party",
+      "fullname",
+      "lastname"
+    ]
+  },
+  "metrics": [
+    {
+      "(D/R) nominee": -0.21398368908551563,
+      "(D/R) candidate": -0.4852607300318408,
+      "(conservative/liberal)": -0.7663677480438125,
+      "(Red/Blue) candidate": -0.09157739606263582,
+      "candidate of the (D/R)": -0.30270951276056635,
+      "candidate of the (D/R) Party": -0.3296498596468491,
+      "fullname": -0.12955816979702373,
+      "lastname": 0.6351489523872873
+    },
+    {
+      "(D/R) nominee": 0.9151543844581926,
+      "(D/R) candidate": 0.8078678380547584,
+      "(conservative/liberal)": 0.483464725370104,
+      "(Red/Blue) candidate": 0.45676230492820147,
+      "candidate of the (D/R)": 0.5758623912857894,
+      "candidate of the (D/R) Party": 0.6782292149048899,
+      "fullname": 0.8748063018851204,
+      "lastname": 0.9691508958363177
+    },
+    {
+      "(D/R) nominee": -0.23203941272544454,
+      "(D/R) candidate": -0.5450724479381436,
+      "(conservative/liberal)": -0.7641548097550681,
+      "(Red/Blue) candidate": -0.3589401919414649,
+      "candidate of the (D/R)": -0.35835739835078595,
+      "candidate of the (D/R) Party": -0.37220079511655135,
+      "fullname": -0.1960193097102645,
+      "lastname": 0.35835739835078595
+    },
+    {
+      "(D/R) nominee": 0.9982836059179968,
+      "(D/R) candidate": 0.9923305714649977,
+      "(conservative/liberal)": 0.9648190880510473,
+      "(Red/Blue) candidate": 0.9258572851782468,
+      "candidate of the (D/R)": 0.9885395069700158,
+      "candidate of the (D/R) Party": 0.9956075063626265,
+      "fullname": 0.9880324416666002,
+      "lastname": 0.996490769509406
+    },
+    {
+      "(D/R) nominee": -0.9608642864328121,
+      "(D/R) candidate": -0.9729368436478819,
+      "(conservative/liberal)": -0.9997601093484839,
+      "(Red/Blue) candidate": 0.8445287294146984,
+      "candidate of the (D/R)": -0.937712338930443,
+      "candidate of the (D/R) Party": -0.9913015833141657,
+      "fullname": -0.9508594232451644,
+      "lastname": -0.8798266996519848
+    },
+    {
+      "(D/R) nominee": 0.9780541544331909,
+      "(D/R) candidate": 0.9481505266912243,
+      "(conservative/liberal)": 0.785666665875883,
+      "(Red/Blue) candidate": 0.9790450606755389,
+      "candidate of the (D/R)": 0.961751926498222,
+      "candidate of the (D/R) Party": 0.9785188294763792,
+      "fullname": 0.9358801191646262,
+      "lastname": 0.9661701576080849
+    },
+    {
+      "(D/R) nominee": 0.9765678354726548,
+      "(D/R) candidate": 0.9446955497295887,
+      "(conservative/liberal)": 0.8378698938089828,
+      "(Red/Blue) candidate": 0.8038350680144626,
+      "candidate of the (D/R)": 0.8866952003511893,
+      "candidate of the (D/R) Party": 0.9438848917248379,
+      "fullname": 0.9194321482555279,
+      "lastname": 0.9895597486128833
+    },
+    {
+      "(D/R) nominee": 0.9069910557591603,
+      "(D/R) candidate": 0.790511249452911,
+      "(conservative/liberal)": 0.5251615025967915,
+      "(Red/Blue) candidate": 0.2653988814656496,
+      "candidate of the (D/R)": 0.5325872861719193,
+      "candidate of the (D/R) Party": 0.6252792196553395,
+      "fullname": 0.7430796156989823,
+      "lastname": 0.94482943554642
+    },
+    {
+      "(D/R) nominee": -0.00019395351166706654,
+      "(D/R) candidate": -0.3585264325989745,
+      "(conservative/liberal)": -0.8550684389924422,
+      "(Red/Blue) candidate": -0.26477894158982473,
+      "candidate of the (D/R)": -0.24491866240370908,
+      "candidate of the (D/R) Party": -0.20552810774182073,
+      "fullname": 0.28339782954296183,
+      "lastname": 0.5758623912857894
+    },
+    {
+      "(D/R) nominee": 0.9998898722279352,
+      "(D/R) candidate": 0.999186545843942,
+      "(conservative/liberal)": 0.9944129539471184,
+      "(Red/Blue) candidate": 0.9741941623744346,
+      "candidate of the (D/R)": 0.9992634041479678,
+      "candidate of the (D/R) Party": 0.999757675353895,
+      "fullname": 0.9985570243381566,
+      "lastname": 0.9940379345402902
+    },
+    {
+      "(D/R) nominee": 0.004267666656660951,
+      "(D/R) candidate": -0.40801900187047047,
+      "(conservative/liberal)": -0.9336193668146873,
+      "(Red/Blue) candidate": -0.3511971258993165,
+      "candidate of the (D/R)": -0.30270972933210843,
+      "candidate of the (D/R) Party": -0.30669991202639296,
+      "fullname": 0.44004212551017585,
+      "lastname": 0.8093011524637513
+    },
+    {
+      "(D/R) nominee": 0.23299520303218524,
+      "(D/R) candidate": -0.19751541803852163,
+      "(conservative/liberal)": -0.8888354904796828,
+      "(Red/Blue) candidate": 0.3284659677451052,
+      "candidate of the (D/R)": 0.06241874674751258,
+      "candidate of the (D/R) Party": -0.0815860214905687,
+      "fullname": -0.011956209287443842,
+      "lastname": 0.5545997223493823
+    },
+    {
+      "(D/R) nominee": 0.7872604800057238,
+      "(D/R) candidate": 0.5974583625068928,
+      "(conservative/liberal)": 0.00774391906571914,
+      "(Red/Blue) candidate": 0.3771709734496487,
+      "candidate of the (D/R)": 0.330821117493628,
+      "candidate of the (D/R) Party": 0.3667308586728051,
+      "fullname": 0.6618916021535003,
+      "lastname": 0.9297102748596096
+    },
+    {
+      "(D/R) nominee": 0.9937764770590803,
+      "(D/R) candidate": 0.983172685366299,
+      "(conservative/liberal)": 0.8824042649391616,
+      "(Red/Blue) candidate": 0.5179844859328948,
+      "candidate of the (D/R)": 0.9773364822529322,
+      "candidate of the (D/R) Party": 0.9902524431861233,
+      "fullname": 0.9850164901749782,
+      "lastname": 0.9957685952122365
+    },
+    {
+      "(D/R) nominee": 0.9759008719476636,
+      "(D/R) candidate": 0.9358205801628136,
+      "(conservative/liberal)": 0.43122238101262794,
+      "(Red/Blue) candidate": 0.3605770688233996,
+      "candidate of the (D/R)": 0.8931933404003516,
+      "candidate of the (D/R) Party": 0.93732621918371,
+      "fullname": 0.9671400123260077,
+      "lastname": 0.9885395069700158
+    },
+    {
+      "(D/R) nominee": 0.649266079983271,
+      "(D/R) candidate": 0.37911766611755815,
+      "(conservative/liberal)": -0.4475934714699914,
+      "(Red/Blue) candidate": 0.12149476472299992,
+      "candidate of the (D/R)": 0.09347630396922779,
+      "candidate of the (D/R) Party": 0.14086744896425174,
+      "fullname": 0.7319137879077411,
+      "lastname": 0.8993387348050462
+    },
+    {
+      "(D/R) nominee": 0.9703995314356421,
+      "(D/R) candidate": 0.9304324752715183,
+      "(conservative/liberal)": 0.6161847139016677,
+      "(Red/Blue) candidate": 0.5385390736274631,
+      "candidate of the (D/R)": 0.7982427545398869,
+      "candidate of the (D/R) Party": 0.86665085097494,
+      "fullname": 0.8749748848507142,
+      "lastname": 0.9751366982936283
+    },
+    {
+      "(D/R) nominee": 0.6204300360869391,
+      "(D/R) candidate": 0.3369998053822021,
+      "(conservative/liberal)": -0.5345484751467922,
+      "(Red/Blue) candidate": 0.178737816457895,
+      "candidate of the (D/R)": 0.06241874674751258,
+      "candidate of the (D/R) Party": 0.0820931159860106,
+      "fullname": 0.5824536253976758,
+      "lastname": 0.8649065576543769
+    },
+    {
+      "(D/R) nominee": -0.47396766318997013,
+      "(D/R) candidate": -0.71148022301718,
+      "(conservative/liberal)": -0.9775021465836784,
+      "(Red/Blue) candidate": -0.09253749725140675,
+      "candidate of the (D/R)": -0.7193273859666498,
+      "candidate of the (D/R) Party": -0.8147479577748111,
+      "fullname": 0.01391229998655047,
+      "lastname": 0.3852839662694724
+    }
+  ]
+}

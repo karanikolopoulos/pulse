@@ -1,9 +1,13 @@
+import gc
 import io
 
+import fsspec
 import pandas as pd
 import pytest
 
+from pulse.bootstrap import open_user_storage, open_guest_storage
 from pulse.domain.poll import Status, PollTables, PulseConfig, PulseResults, read_table
+from pulse.utils.paths import DATA
 from pulse.adapters.storage import FileStorage
 
 COMPLETIONS = pd.DataFrame({"A": ["Biden"], "B": ["Trump"], "alias": ["lastname"]})
@@ -59,3 +63,36 @@ def test_deleted_results_are_gone_from_disk_and_memory(tmp_path):
     assert storage.results() == []
     assert FileStorage(root=tmp_path).results() == []
     assert storage.delete_results(task="p", model="org/m") is Status.NOT_FOUND
+
+
+def test_a_guest_gets_a_private_copy_of_the_examples_freed_with_its_storage():
+    guests = fsspec.filesystem("memory")
+    before = set(guests.ls("/guests")) if guests.exists("/guests") else set()
+    guest, other = open_guest_storage(), open_guest_storage()
+    assert guest.poll_names() == FileStorage(root=DATA).poll_names() != []
+
+    name = guest.poll_names()[0]
+    assert guest.delete_poll(name) == Status.OK
+    assert name not in guest.poll_names()
+    assert name in other.poll_names()
+    assert name in FileStorage(root=DATA).poll_names()
+
+    del guest, other
+    gc.collect()
+    assert set(guests.ls("/guests")) == before
+
+
+def test_a_user_gets_the_examples_once_then_keeps_their_changes(tmp_path):
+    first = open_user_storage("some-user_1", root=str(tmp_path))
+    assert first.poll_names() == FileStorage(root=DATA).poll_names()
+
+    name = first.poll_names()[0]
+    assert first.delete_poll(name) == Status.OK
+    assert name not in open_user_storage("some-user_1", root=str(tmp_path)).poll_names()
+    assert name in open_user_storage("another", root=str(tmp_path)).poll_names()
+
+
+@pytest.mark.parametrize("username", ["..", "../other", "a/b", "", ".hidden"])
+def test_a_username_that_cant_name_a_folder_is_refused(tmp_path, username):
+    with pytest.raises(ValueError):
+        open_user_storage(username, root=str(tmp_path))

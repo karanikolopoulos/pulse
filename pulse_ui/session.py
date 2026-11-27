@@ -6,6 +6,7 @@
 Pages decide what to do with it, and `app()`, the session's Pulse, does it.
 """
 
+import os
 import inspect
 
 from typing import Any, Literal, ClassVar, TypedDict
@@ -13,9 +14,11 @@ from typing import Any, Literal, ClassVar, TypedDict
 import pandas as pd
 import streamlit as st
 
-from pulse.bootstrap import bootstrap
-from pulse_ui.storage import shared_storage
+from pulse.bootstrap import bootstrap, open_guest_storage
+from pulse_ui.storage import user_storage, shared_storage
 from pulse.application import Pulse
+
+LOCAL = os.environ.get("PULSE_LOCAL") == "1"  # set by `pulse --local`
 
 
 class Binding(TypedDict):
@@ -104,6 +107,10 @@ class Notices(SessionGroup):
     pending: list[str] | None = None  # toasts to show after the next rerun
 
 
+class Account(SessionGroup):
+    mode: Literal["guest", "local"] | None = "local" if LOCAL else None  # None until the storage dialog is answered
+
+
 class ResultsView(SessionGroup):
     task: str | None = None
     columns: list[str] | None = None  # completions multiselect
@@ -115,10 +122,22 @@ analysis = Analysis()
 explorer = Explorer()
 results_view = ResultsView()
 notices = Notices()
+account = Account()
+
+
+def signed_in() -> bool:
+    """Signed in with Hugging Face; False also on servers without [auth], where st.user has no login state."""
+    return bool(st.user.get("is_logged_in", False))
 
 
 def app() -> Pulse:
-    """This browser session's Pulse, built on first use over the server's shared storage."""
+    """This session's Pulse, built on first use: over the data folder, the user's own folder, or a guest copy."""
     if "pulse" not in st.session_state:
-        st.session_state["pulse"] = bootstrap(storage=shared_storage())
+        if account.mode == "local":
+            storage = shared_storage()
+        elif signed_in():
+            storage = user_storage(str(st.user.get("preferred_username")))
+        else:
+            storage = open_guest_storage()
+        st.session_state["pulse"] = bootstrap(storage=storage)
     return st.session_state["pulse"]
