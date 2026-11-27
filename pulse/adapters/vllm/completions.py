@@ -21,6 +21,7 @@ _LOGGER = logging.getLogger(__name__)
 
 SEED = 2025
 DEFAULT_MAX_LOGPROBS = 20  # vLLM's default --max-logprobs
+REQUEST_LOGPROBS = 20  # top logprobs each request asks for, unless it sets its own
 
 TOKENIZING = "Tokenizing inputs"
 REQUESTING = "Requesting API"
@@ -94,7 +95,7 @@ class VLLMCompletions(TemplateAPI):
         self,
         base_url: str,
         tokenize_url: str,
-        api_key: str,
+        api_key: str | None,
         model_card: ModelCard,
         **kwargs,
     ):
@@ -216,7 +217,7 @@ class VLLMCompletions(TemplateAPI):
             "prompt": messages,
             "temperature": 1,
             "max_tokens": 1,
-            "logprobs": DEFAULT_MAX_LOGPROBS,
+            "logprobs": REQUEST_LOGPROBS,
             "seed": seed,
             "echo": True,
             "prompt_logprobs": 1,

@@ -29,7 +29,7 @@ class VLLMModel(ChatModel):
 
     base_url: str
     model_card: ModelCard
-    token: str = field(default="EMPTY", compare=False, hash=False)
+    token: str | None = field(default=None, compare=False, hash=False)
     max_logprobs: int = DEFAULT_MAX_LOGPROBS
     seed: int = SEED
     max_logprobs_known: bool = field(default=True, compare=False)  # False: read failed, using the default
@@ -52,7 +52,7 @@ class VLLMModel(ChatModel):
         return VLLMCompletions(
             base_url=self.completions_endpoint,
             tokenize_url=self.tokenize_endpoint,
-            api_key=self.token,
+            api_key=self.token or "EMPTY",
             model_card=self.model_card,
             seed=self.seed,
         )
@@ -96,7 +96,7 @@ class VLLMConnection(ModelServer):
     """A vLLM server at `base_url`."""
 
     base_url: str
-    token: str | None = "EMPTY"
+    token: str | None = None
     seed: int = SEED
 
     @property
@@ -133,7 +133,7 @@ class VLLMConnection(ModelServer):
         max_logprobs = self.resolve_max_logprobs(model_card=card)
         opened = VLLMModel(
             base_url=self.base_url,
-            token=self.token or "EMPTY",
+            token=self.token,
             model_card=card,
             max_logprobs=max_logprobs or DEFAULT_MAX_LOGPROBS,
             seed=self.seed,
