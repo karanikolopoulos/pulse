@@ -1,5 +1,3 @@
-"""The right panel: rank the poll's completions or sample next tokens, as the view switch says."""
-
 import streamlit as st
 
 from pulse_ui.session import analysis
@@ -24,8 +22,10 @@ def switch() -> None:
 
 @st.fragment(key="inspector")
 def panel(height: int) -> None:
-    """One form holds the persona, the view's inputs and Inspect, so Enter inspects too; Inspect ranks or samples as
-    the view switch says, and reruns only this panel."""
+    """One form holds the persona, the view's inputs and Inspect.
+
+    Inspect ranks or samples as the view switch says, and reruns only this panel.
+    """
     with st.container(border=True, height=height, gap="xsmall"), st.form("inspector_form", border=False):
         with st.container(horizontal=True, vertical_alignment="center"):
             persona.controls()

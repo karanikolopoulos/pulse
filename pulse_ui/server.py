@@ -17,9 +17,14 @@ LOCAL_REDIRECT = "http://localhost:8501/oauth2callback"
 def auth_from_env() -> dict:
     """Sign-in settings for `st.login` from the environment, or none to keep file secrets or guest-only mode.
 
-    A Space with `hf_oauth: true` sets OAUTH_CLIENT_ID, OAUTH_CLIENT_SECRET, OPENID_PROVIDER_URL and SPACE_HOST;
-    elsewhere they come from an env file. COOKIE_SECRET signs the login cookie, else the Space's own
-    SPACE_SIGNING_SECRET.
+    A Space with `hf_oauth: true` sets:
+        1. OAUTH_CLIENT_ID
+        2. OAUTH_CLIENT_SECRET
+        3. OPENID_PROVIDER_URL
+        4. SPACE_HOST
+        5. SPACE_SIGNING_SECRET (or COOKIE_SECRET from .env)
+
+    Elsewhere they come from an env file.
     """
     client_id = os.environ.get("OAUTH_CLIENT_ID")
     if not client_id:
@@ -30,6 +35,7 @@ def auth_from_env() -> dict:
     redirect_uri = f"https://{host}/oauth2callback" if host else os.environ.get("OAUTH_REDIRECT_URI", LOCAL_REDIRECT)
     provider = os.environ.get("OPENID_PROVIDER_URL", "https://huggingface.co").rstrip("/")
     cookie_secret = os.environ.get("COOKIE_SECRET") or os.environ.get("SPACE_SIGNING_SECRET")
+
     if not cookie_secret:
         _LOGGER.warning(
             "Neither COOKIE_SECRET nor SPACE_SIGNING_SECRET is set: sign-ins last until the server restarts"

@@ -1,5 +1,3 @@
-"""The app's pages; Streamlit's own page list is hidden and the sidebar draws the links."""
-
 import streamlit as st
 
 from pulse_ui.utils.tools import Icon

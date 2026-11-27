@@ -1,6 +1,3 @@
-"""Polling page: the poll form on the left, and an inspector on the right that ranks its completions or
-samples the model's next tokens. Each part is a fragment, so interacting with one reruns only that part."""
-
 import streamlit as st
 
 from pulse_ui.components import debug, inspector, poll_form, connection

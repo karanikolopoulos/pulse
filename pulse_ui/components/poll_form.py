@@ -1,5 +1,3 @@
-"""The poll being edited: choose a saved poll, edit its prompts, save, run or delete it."""
-
 from dataclasses import replace
 
 import streamlit as st

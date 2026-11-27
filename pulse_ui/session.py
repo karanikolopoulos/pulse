@@ -1,11 +1,3 @@
-"""What the UI keeps between Streamlit reruns: screen state grouped by concern.
-
-    form.persona = "You are a voter."          # st.session_state["PollForm.persona"]
-    st.text_input("Persona", **form.bind("persona"))
-
-Pages decide what to do with it, and `app()`, the session's Pulse, does it.
-"""
-
 import os
 import inspect
 
@@ -29,10 +21,10 @@ class Binding(TypedDict):
 
 
 class SessionGroup:
-    """Fields declared like a dataclass; each lives in `st.session_state` under "<Group>.<field>".
+    """Fields declared like a dataclass, each lives in `st.session_state` under "<Group>.<field>".
 
-    Reading a field that was never set returns its declared default. A widget's field can only be
-    set before the widget renders in the current run, e.g. in a callback.
+    Reading a field that was never set returns its declared default.
+    A widget's field can only be set before the widget renders in the current run, e.g. in a callback.
     """
 
     _defaults: ClassVar[dict[str, Any]]
@@ -73,11 +65,6 @@ class ConnectionForm(SessionGroup):
 
 
 class PollForm(SessionGroup):
-    """The poll being edited; its fields are widgets shared by the polling and explorer pages.
-
-    The draft poll's fields map to a `PulseConfig` in `poll_form.draft_poll` and back in `poll_form.fill`.
-    """
-
     selected_task: str | None = None  # polls selectbox
     new_poll_name: str | None = None  # save dialog input
     save_error: str | None = None  # why the save dialog's last attempt failed
@@ -126,18 +113,18 @@ account = Account()
 
 
 def signed_in() -> bool:
-    """Signed in with Hugging Face; False also on servers without [auth], where st.user has no login state."""
     return bool(st.user.get("is_logged_in", False))
 
 
 def app() -> Pulse:
-    """This session's Pulse, built on first use: over the data folder, the user's own folder, or a guest copy."""
     if "pulse" not in st.session_state:
-        if account.mode == "local":
+        if account.mode == "local":  # over the data folder
             storage = shared_storage()
-        elif signed_in():
+        elif signed_in():  # the user's own folder
             storage = user_storage(str(st.user.get("preferred_username")))
-        else:
+        else:  # a guest copy
             storage = open_guest_storage()
+
         st.session_state["pulse"] = bootstrap(storage=storage)
+
     return st.session_state["pulse"]

@@ -14,7 +14,7 @@ class Color(StrEnum):
 
 
 def fitted_height(space: int, rows: int) -> int:
-    """A dataframe's height that shows whole rows only: its header and as many of its `rows` as fit in `space` px."""
+    """A dataframe's height that shows whole rows only."""
     shown = min(rows + 1, (space - DATAFRAME_BORDER) // ROW_HEIGHT)
     return shown * ROW_HEIGHT + DATAFRAME_BORDER
 

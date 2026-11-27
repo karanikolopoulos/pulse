@@ -1,5 +1,3 @@
-"""Next-token explorer: the model's likeliest next tokens after the poll's prompt and a prefix."""
-
 import streamlit as st
 
 from pulse_ui.session import app, explorer
@@ -10,8 +8,10 @@ OVERHEAD = 160  # px of the panel taken by the Inspect row, the prefix and token
 
 
 def show(inspect: bool, height: int) -> None:
-    """The prefix and how many tokens; samples when inspected, then shows the latest sample in whole rows that fill the
-    panel's `height`."""
+    """The prefix and how many tokens, samples when inspected.
+
+    Shows the latest sample in whole rows that fill the panel's `height`.
+    """
     model = app().connection.model
     with st.container(horizontal=True, vertical_alignment="bottom"):
         st.text_input(label="Completion prefix", help="Mind the leading whitespace!", key=explorer.key("completion"))

@@ -1,5 +1,3 @@
-"""Personas and completions tables: a picker with create, view/edit and delete dialogs."""
-
 import pandas as pd
 import streamlit as st
 

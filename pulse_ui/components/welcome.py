@@ -30,7 +30,7 @@ def require_mode() -> None:
 
 
 def status() -> None:
-    """Who is using this session: the Hugging Face user, or Guest until the dialog is answered; Switch starts over."""
+    """Who is using this session: the Hugging Face user, or Guest until the dialog is answered, Switch starts over."""
     with st.container(
         border=True, horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", gap="small"
     ):

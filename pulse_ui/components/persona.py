@@ -1,5 +1,3 @@
-"""Which persona the inspectors send: none (the baseline), or the form's persona with its template rendered."""
-
 import streamlit as st
 
 from pulse_ui.session import analysis

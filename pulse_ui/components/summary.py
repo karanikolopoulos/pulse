@@ -8,7 +8,7 @@ from pulse_ui.widgets.forest_plot import forest_plot
 
 @st.fragment
 def show(result: PulseResults) -> None:
-    """Choose the run's completions, then see its predictions and scores; choosing reruns only this summary."""
+    """Choose the run's completions, then see its predictions and scores, choosing reruns only this summary."""
     _completions(result.completions)
 
     if clause := app().results.check_summarize(results_view.columns):

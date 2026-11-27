@@ -1,9 +1,3 @@
-"""Storages shared across browser sessions: the data folder for `pulse --local`, and one per signed-in user.
-
-Both are cached with st.cache_resource, so every session that asks for the same one gets the same instance, and
-with it the same write lock. The data folder is PULSE_DATA_DIR, the users' folders are under PULSE_USERS_DIR.
-"""
-
 import streamlit as st
 
 from pulse.bootstrap import open_storage, open_user_storage

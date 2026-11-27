@@ -1,5 +1,3 @@
-"""The run dialog: preview a saved poll, follow its run stage by stage, then confirm and close."""
-
 import time
 import logging
 

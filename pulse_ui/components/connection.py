@@ -1,5 +1,3 @@
-"""Connection form: connect to a model server and choose a model."""
-
 import streamlit as st
 
 from pulse_ui.session import app, connection
@@ -96,5 +94,4 @@ def _drop_model() -> None:
 
 
 def _plain(text: str) -> str:
-    """`text` with its URLs shown as text, not turned into links by Markdown."""
     return text.replace("://", "\\://")

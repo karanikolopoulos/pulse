@@ -1,5 +1,3 @@
-"""Completion analysis: rank the poll's completions token by token, then show Side A and Side B."""
-
 import time
 
 import pandas as pd
