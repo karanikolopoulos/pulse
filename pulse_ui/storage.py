@@ -26,7 +26,7 @@ def shared_storage() -> Storage:
     return st.connection("pulse_storage", type=StorageConnection).storage
 
 
-@st.cache_resource(show_spinner=False)
+@st.cache_resource(show_spinner="Opening your storage…")
 def user_storage(username: str) -> Storage:
     """One per signed-in user, shared by all of their sessions."""
     return open_user_storage(username)
