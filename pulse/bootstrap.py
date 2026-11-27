@@ -1,10 +1,3 @@
-"""Composition root: the one place that decides which adapters PULSE runs on.
-
-Streamlit opens the shared storage once per server, one storage per signed-in user, a guest storage per guest
-session, and calls `bootstrap()` once per browser session;
-tests call it with fakes in place of the defaults.
-"""
-
 import re
 import uuid
 import logging
@@ -29,6 +22,7 @@ def open_storage(root: str | None = None) -> Storage:
     """The poll library under `root`: a folder or any fsspec URL, by default the data folder."""
     root = root or DATA
     _LOGGER.info("Polls, tables and results under %s", root)
+
     return FileStorage(root=root)
 
 
@@ -39,6 +33,7 @@ def open_guest_storage() -> Storage:
     storage = FileStorage(root=root)
     weakref.finalize(storage, _remove_guest, root)
     _LOGGER.info("Guest storage under %s", root)
+
     return storage
 
 
@@ -47,10 +42,12 @@ def open_user_storage(username: str, root: str | None = None) -> Storage:
     if not _USERNAME.fullmatch(username):
         raise ValueError(f"{username!r} can't name a folder")
     folder = posixpath.join(str(root or USERS), username)
+
     if not exists(folder):
         copy_tree(DATA, folder)
         _LOGGER.info("Created user storage for %s from the examples", username)
     _LOGGER.info("User storage under %s", folder)
+
     return FileStorage(root=folder)
 
 
