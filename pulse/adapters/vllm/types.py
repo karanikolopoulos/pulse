@@ -1,5 +1,3 @@
-import json
-
 from typing import Self
 from operator import itemgetter
 from functools import cached_property
@@ -76,7 +74,7 @@ def sequence_from_prompt_logprobs(prompt_logprobs: list[dict]) -> Sequence:
 
 @dataclass
 class Prompt:
-    """One choice of a vLLM completions response, split into context, continuation and next tokens."""
+    """One choice of a vLLM completions response, split into continuation and next tokens."""
 
     choice: dict
     ctxlen: int
@@ -84,12 +82,6 @@ class Prompt:
     def __post_init__(self):
         *_, self.top_logprobs = self.choice["logprobs"]["top_logprobs"]
         self.prompt_logprobs = self.choice["prompt_logprobs"]
-
-    @cached_property
-    def context(self) -> Sequence | None:
-        if self.ctxlen <= 1:
-            return None
-        return sequence_from_prompt_logprobs(prompt_logprobs=self.prompt_logprobs[1 : self.ctxlen])
 
     @cached_property
     def continuation(self) -> Sequence | None:
@@ -100,16 +92,3 @@ class Prompt:
     @cached_property
     def next_tokens(self) -> list[Token]:
         return tokens_from_top_logprobs(top_logprobs=self.top_logprobs)
-
-    def __str__(self):
-        return json.dumps(
-            {
-                "Context": self.context,
-                "Continuation": self.continuation,
-                "Next Tokens": self.next_tokens,
-            },
-            indent=2,
-        )
-
-    def __repr__(self):
-        return self.__str__()
