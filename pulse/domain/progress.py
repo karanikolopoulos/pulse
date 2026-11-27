@@ -10,8 +10,6 @@ BAR_FORMAT = "{desc} {n_fmt}/{total_fmt} [{elapsed}<{remaining}, {rate_fmt}]"
 
 @dataclass(frozen=True)
 class Progress:
-    """How far one stage of a run is, e.g. 640 of 1938 requests sent after 19.3 s."""
-
     stage: str
     done: int
     total: int
@@ -27,8 +25,12 @@ class Progress:
 
 
 class Meter:
-    """Counts the stages of a run, each timed from its start, and reports every step to `report`; without it, does
-    nothing."""
+    """Counts the stages of a run and reports each step.
+
+    Args:
+        report: Receives each step's Progress. Without it, nothing is reported.
+        clock: The time in seconds, for timing each stage from its start.
+    """
 
     def __init__(
         self, report: Callable[[Progress], None] | None = None, clock: Callable[[], float] = time.perf_counter
@@ -39,10 +41,12 @@ class Meter:
         self._done: dict[str, int] = {}
 
     def start(self, stage: str, total: int) -> None:
+        """Starts `stage` with `total` steps, timed from now."""
         self._stages[stage], self._done[stage] = (total, self._clock()), 0
         self._emit(stage)
 
     def advance(self, stage: str, n: int = 1) -> None:
+        """Adds `n` done steps to `stage`."""
         self._done[stage] = self._done.get(stage, 0) + n
         self._emit(stage)
 

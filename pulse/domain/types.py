@@ -1,5 +1,3 @@
-"""Core PULSE types, independent of the inference server."""
-
 import json
 import math
 
@@ -11,6 +9,8 @@ Chat = list[Message]
 
 
 class SequenceData(TypedDict):
+    """A Sequence as plain data."""
+
     text: str
     logprob: float | None
     avg_logprob: float | None
@@ -21,6 +21,8 @@ class SequenceData(TypedDict):
 
 @dataclass
 class Token:
+    """A token with its log-probability and rank; None where the server gave none."""
+
     token: str
     logprob: float | None
     rank: int | None
@@ -34,6 +36,11 @@ class Token:
 
 @dataclass
 class Sequence:
+    """Tokens in order, with their total and average log-probability and perplexity.
+
+    These are None when no token is ranked.
+    """
+
     tokens: list[Token]
 
     def __post_init__(self):
