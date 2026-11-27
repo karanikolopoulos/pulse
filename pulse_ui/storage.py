@@ -1,29 +1,19 @@
-"""The poll library as a Streamlit connection: one storage per server, shared by every browser session.
+"""Storages shared across browser sessions: the data folder for `pulse --local`, and one per signed-in user.
 
-The root comes from `root` in `[connections.pulse_storage]` of secrets.toml (e.g. an hf://buckets/... URL),
-else the data folder.
+Both are cached with st.cache_resource, so every session that asks for the same one gets the same instance, and
+with it the same write lock. The data folder is PULSE_DATA_DIR, the users' folders are under PULSE_USERS_DIR.
 """
 
 import streamlit as st
-
-from streamlit.connections import BaseConnection
 
 from pulse.bootstrap import open_storage, open_user_storage
 from pulse.application import Storage
 
 
-class StorageConnection(BaseConnection[Storage]):
-    def _connect(self, **kwargs) -> Storage:
-        return open_storage(kwargs.get("root") or self._secrets.get("root"))
-
-    @property
-    def storage(self) -> Storage:
-        return self._instance
-
-
+@st.cache_resource(show_spinner=False)
 def shared_storage() -> Storage:
-    """Cached by `st.connection` (st.cache_resource underneath): every session gets the same instance."""
-    return st.connection("pulse_storage", type=StorageConnection).storage
+    """The data folder, shared by every session of `pulse --local`."""
+    return open_storage()
 
 
 @st.cache_resource(show_spinner="Opening your storage…")
