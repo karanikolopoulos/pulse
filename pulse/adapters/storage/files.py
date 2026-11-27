@@ -1,21 +1,15 @@
 """Files under one root, on any fsspec filesystem: a local folder, a mounted bucket, or hf://buckets/<user>/<bucket>."""
 
-import logging
 import posixpath
 import threading
 
 from pathlib import Path
-from functools import singledispatch
 
 import pandas as pd
 
 from fsspec.core import url_to_fs
-from fsspec.spec import AbstractFileSystem
-from huggingface_hub import HfFileSystem, sync_bucket
 
 from pulse.domain.poll import read_table
-
-_LOGGER = logging.getLogger(__name__)
 
 
 class Files:
@@ -53,24 +47,10 @@ class Files:
         self.write(path, df.to_csv(index=False) if path.endswith(".csv") else df.to_json(orient="records", indent=4))
 
 
-# Seeding a storage with the examples: fsspec uploads the folder, a Hugging Face bucket syncs it in one batch.
-
-
 def copy_tree(source: str | Path, target: str) -> None:
     """Copies the local folder `source` into `target`, a folder or any fsspec URL."""
     fs, root = url_to_fs(target)
-    upload_folder(fs, str(source), root)
-
-
-@singledispatch
-def upload_folder(fs: AbstractFileSystem, folder: str, root: str) -> None:
-    fs.put(f"{folder}/", root, recursive=True)
-
-
-@upload_folder.register
-def upload_folder_to_bucket(fs: HfFileSystem, folder: str, root: str) -> None:
-    sync_bucket(folder, f"hf://{root}", quiet=True, verbose=_LOGGER.isEnabledFor(logging.DEBUG))
-    fs.invalidate_cache(root)  # the sync bypasses `fs`, whose cached listings would miss the new files
+    fs.put(f"{source}/", root, recursive=True)
 
 
 def exists(root: str) -> bool:
