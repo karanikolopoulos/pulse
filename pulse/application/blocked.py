@@ -1,5 +1,5 @@
 from pulse.domain.poll import Status
-from pulse.domain.guards import Clause
+from pulse.domain.guards import Clause, storage_refused
 
 
 class Blocked(Exception):
@@ -16,11 +16,5 @@ def require(failure: Clause | None) -> None:
 
 
 def stored(status: Status) -> None:
-    if status != Status.OK:
-        raise Blocked(
-            Clause(
-                ok=False,
-                code="STORAGE_REFUSED",
-                msg=status.value,
-            )
-        )
+    # raises Blocked when storage refused the write
+    require(storage_refused(status))
