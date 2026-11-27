@@ -16,7 +16,6 @@ def require(failure: Clause | None) -> None:
 
 
 def stored(status: Status) -> None:
-    """Storage refused a write the guards allowed, e.g. a poll with another poll's content."""
     if status != Status.OK:
         raise Blocked(
             Clause(

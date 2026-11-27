@@ -1,4 +1,4 @@
-"""The core's public API: everything a front end can do with PULSE; pages only present it."""
+"""The core's public API, everything a front end can do with PULSE."""
 
 from pulse.ports import Storage
 from pulse.services.ranking import Ranker

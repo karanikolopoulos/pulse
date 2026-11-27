@@ -10,7 +10,7 @@ from pulse.application.inspection import Inspection
 
 
 class Pulse:
-    """One session's use cases, grouped by what they act on."""
+    """Facade over one session's use cases, grouped by what they act on."""
 
     def __init__(self, storage: Storage, connect: Callable[[str, str | None], ModelServer]):
         self.connection = ModelConnection(connect)
