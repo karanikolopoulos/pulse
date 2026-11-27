@@ -1,5 +1,3 @@
-"""vLLM response types and parsers."""
-
 import json
 
 from typing import Self
@@ -12,10 +10,10 @@ from pulse.domain.types import Chat, Token, Sequence
 
 @dataclass(frozen=True)
 class ModelCard:
-    """vLLM /v1/models response"""
+    """A model listed by vLLM's /v1/models, equal to another when loaded from the same model."""
 
-    id: str
-    root: str
+    id: str  # the name it is served under
+    root: str  # the model it was loaded from
 
     def __str__(self):
         return self.id
@@ -78,6 +76,8 @@ def sequence_from_prompt_logprobs(prompt_logprobs: list[dict]) -> Sequence:
 
 @dataclass
 class Prompt:
+    """One choice of a vLLM completions response, split into context, continuation and next tokens."""
+
     choice: dict
     ctxlen: int
 

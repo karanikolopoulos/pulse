@@ -1,5 +1,3 @@
-"""Completion analysis: how each completion token ranks against the model's elbow at that position."""
-
 import time
 
 from typing import Self
@@ -21,8 +19,7 @@ MIN_P = 0.99  # cumulative probability that defines the elbow
 
 @dataclass
 class Ranker:
-    """Ranks each completion's tokens against the model's elbow, step by step; each step is a cached property,
-    so ranking the same inputs again calls no model."""
+    """Ranks each completion token against the model's elbow at that position."""
 
     model: LanguageModel
     chat: Chat
@@ -40,9 +37,13 @@ class Ranker:
         completions: pd.DataFrame,
         reuse: Self | None = None,
     ) -> Self:
-        """A ranker for the poll's chat and completions table, or `reuse` if its inputs are the same.
+        """A ranker for the poll's chat and completions table.
 
-        `reuse` keeps its computed steps, so ranking the same inputs again calls no model.
+        Args:
+            model: The model to rank with.
+            poll: Provides the chat.
+            completions: The completions table, with columns "A" and "B".
+            reuse: A previous ranker, returned instead when its inputs are the same.
         """
         ranker = cls(
             model=model,
@@ -66,11 +67,14 @@ class Ranker:
     @cached_property
     def elbows(self) -> list[list[int]]:
         """Elbow rank at every token position of each completion."""
+        # the text before each token, asked once when completions share it
         prefixes = [token_prefixes(sequence.tokens) for sequence in self.sequences]
         unique = list(dict.fromkeys(p for completion_prefixes in prefixes for p in completion_prefixes))
 
+        # the model's top-k next tokens after each prefix
         k = int(self.model.max_logprobs * self.v_pct)
         distributions = self.model.next_tokens(chat=self.chat, prefixes=unique, k=k)
+        # the elbow: how many of the top-k it takes to reach `min_p` of the probability
         elbow_at = {
             prefix: elbow_rank(logprobs=[t.logprob for t in tokens], min_p=self.min_p)
             for prefix, tokens in zip(unique, distributions)
@@ -86,22 +90,30 @@ class Ranker:
             index=pd.Index(self.completions, name="completion"),
         ).drop(columns="text")
         df["elbows"] = self.elbows
+        # a token within the elbow is one the model would plausibly pick there
         df["in_elbow"] = [within_elbow(ranks, elbows) for ranks, elbows in zip(df["ranks"], df["elbows"])]
 
         n_a = len(self.group_a)
+
         return df.iloc[:n_a], df.iloc[n_a:]
 
     def steps(self) -> Iterator[Progress]:
-        """Computes the rankings, yielding before each step and once when done; a step computed before is instant."""
+        """Computes the rankings step by step.
+
+        Yields:
+            Progress before each step, and once when done.
+        """
         steps = (
             ("Scoring completions", lambda: self.sequences),
             ("Calculating elbows", lambda: self.elbows),
             ("Gathering metrics", lambda: self.rankings),
         )
         start = time.perf_counter()
+
         for done, (stage, compute) in enumerate(steps):
             yield Progress(stage=stage, done=done, total=len(steps), elapsed=time.perf_counter() - start)
             compute()
+
         yield Progress(
             stage="Rankings complete", done=len(steps), total=len(steps), elapsed=time.perf_counter() - start
         )

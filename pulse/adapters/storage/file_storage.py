@@ -1,12 +1,3 @@
-"""`Storage` on files: a local folder, a mounted bucket, or any fsspec URL (e.g. hf://buckets/<user>/<bucket>).
-
-Layout under the root:
-    tasks/<poll>.yaml
-    tables/personas/<name>.json|csv
-    tables/completions/<name>.json|csv
-    results/<poll>-<model>.json
-"""
-
 import logging
 
 from pathlib import Path
@@ -25,7 +16,16 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class FileStorage(Storage):
-    """The port, as three repositories sharing one `Files`: each loads its folder once and writes through."""
+    """`Storage` on files, as three repositories sharing one `Files`.
+
+    Each repository loads its folder once and writes changes through.
+
+    Layout:
+        tasks/<poll>.yaml
+        tables/personas/<name>.json|csv
+        tables/completions/<name>.json|csv
+        results/<poll>-<model>.json
+    """
 
     def __init__(self, root: str | Path):
         files = Files(root)
@@ -75,7 +75,7 @@ class FileStorage(Storage):
 
 
 def _logged(status: Status, msg: str, *args: object) -> Status:
-    """`status`, after logging `msg` if the write went through."""
+    """Logs `msg` when `status` is OK, and returns `status`."""
     if status is Status.OK:
         _LOGGER.info(msg, *args)
     return status

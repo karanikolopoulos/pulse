@@ -1,5 +1,3 @@
-"""Summaries of saved poll runs: per-group means, uncertainty, predictions and real-world comparison."""
-
 from typing import Self
 from dataclasses import dataclass
 
@@ -12,17 +10,20 @@ from pulse.domain.scoring import standard_error, predicted_group, ground_truth_d
 
 @dataclass(frozen=True)
 class PollSummary:
+    """A saved poll run, summarized per persona group."""
+
     scores: pd.DataFrame  # persona group x completion alias: P(A) - P(B)
-    # per group: mean, se, its 95% interval low-high, prediction ("A"/"B"), actual (from vote shares, NaN if unknown)
+    # per group: mean, se, its 95% interval low-high, prediction ("A"/"B"), actual
     groups: pd.DataFrame
     has_personas: bool
 
     @classmethod
     def from_results(cls, results: PulseResults, aliases: list[str] | None = None) -> Self:
-        """Scores of the given completion aliases (all by default), summarized per persona group.
+        """Summarizes a saved run per persona group. The personas table's first column names the groups.
 
-        The personas table's first column labels each group (e.g. "group" or "state"); a poll without
-        personas is a single group named after the poll. Real vote shares come from "A pct"/"B pct".
+        Args:
+            results: The saved run.
+            aliases: The completion aliases to summarize, all by default.
         """
         personas = pd.DataFrame(results.personas) if results.personas else None
         if personas is not None:

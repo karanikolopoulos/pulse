@@ -1,5 +1,3 @@
-"""Files under one root, on any fsspec filesystem: a local folder, a mounted bucket, or hf://buckets/<user>/<bucket>."""
-
 import posixpath
 import threading
 
@@ -13,7 +11,7 @@ from pulse.domain.tables import read_table
 
 
 class Files:
-    """Text and tables under `root`. Writes and removals hold a lock: one instance serves every session."""
+    """Text and tables under `root`: a local folder, a mounted bucket, or any fsspec URL."""
 
     def __init__(self, root: str | Path):
         self.fs, self.root = url_to_fs(str(root))

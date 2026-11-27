@@ -1,16 +1,3 @@
-"""Polls, one YAML file each under tasks/.
-
-The file layout is this adapter's own, mapped to and from `PulseConfig` explicitly:
-
-    name: U.S. demographics
-    persona: You are {{ persona }}.
-    question: Who will you vote for?
-    answer: I will vote for
-    tables:
-      personas: demographics
-      completions: elections
-"""
-
 from copy import copy
 from typing import Any
 
@@ -24,7 +11,17 @@ FOLDER = "tasks"
 
 
 class PollRepository:
-    """Loads every poll at start-up and writes changes through."""
+    """Polls, one YAML file each under tasks/, loaded at start-up and written through.
+
+    e.g.
+        name: U.S. demographics
+        persona: You are {{ persona }}.
+        question: Who will you vote for?
+        answer: I will vote for
+        tables:
+          personas: demographics
+          completions: elections
+    """
 
     def __init__(self, files: Files):
         self.files = files
@@ -40,16 +37,16 @@ class PollRepository:
         return copy(self._polls[name])
 
     def save(self, poll: PulseConfig) -> Status:
-        """Creates or overwrites the poll named `poll.name`; refused if a saved poll has the same content."""
         if not NameGuards(poll.name).passes:
             return Status.INVALID_NAME
         if any(poll == saved for saved in self._polls.values()):
-            return Status.DUPLICATE_POLL
+            return Status.DUPLICATE_POLL  # saved poll has the same content
 
         text = yaml.safe_dump(to_record(poll), sort_keys=False, allow_unicode=True)
         self.files.write(self._path(poll.name), text)
         self._polls[poll.name] = copy(poll)
-        return Status.OK
+
+        return Status.OK  # creates or overwrites
 
     def delete(self, name: str) -> Status:
         if name not in self._polls:
@@ -57,6 +54,7 @@ class PollRepository:
 
         self.files.remove(self._path(name))
         del self._polls[name]
+
         return Status.OK
 
     def _path(self, name: str) -> str:
@@ -69,16 +67,23 @@ def to_record(poll: PulseConfig) -> dict[str, Any]:
         "persona": poll.persona,
         "question": poll.question,
         "answer": poll.answer,
-        "tables": {"personas": poll.tables.personas, "completions": poll.tables.completions},
+        "tables": {
+            "personas": poll.tables.personas,
+            "completions": poll.tables.completions,
+        },
     }
 
 
 def from_record(record: dict[str, Any]) -> PulseConfig:
     tables = record.get("tables") or {}
+
     return PulseConfig(
         name=record.get("name"),
         persona=record.get("persona"),
         question=record.get("question"),
         answer=record.get("answer"),
-        tables=PollTables(personas=tables.get("personas"), completions=tables.get("completions")),
+        tables=PollTables(
+            personas=tables.get("personas"),
+            completions=tables.get("completions"),
+        ),
     )

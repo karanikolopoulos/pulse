@@ -21,6 +21,5 @@ class Results:
         return self._validate.summarize(aliases)
 
     def summarize(self, results: PulseResults, aliases: list[str] | None = None) -> PollSummary:
-        """A saved run, summarized per persona group."""
         require(self.check_summarize(aliases))
         return PollSummary.from_results(results, aliases=aliases)
