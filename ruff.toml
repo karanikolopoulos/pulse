@@ -7,8 +7,7 @@ select = [
   # linting
   "B",    # flake8-bugbear
   "C",    # flake8-comprehensions
-  "D200", # unnecessary-multiline-docstring
-  "D202", # blank-line-after-function
+  "D",    # pydocstyle, the Google convention below
   "E",    # pycodestyle
   "F",    # Pyflakes
   "PL",   # pylint
@@ -19,11 +18,15 @@ select = [
 ]
 ignore = [
   "B905",    # zip-without-explicit-strict
+  "D1",      # undocumented-*: docstrings are written where they help, not everywhere
   "E731",    # lambda-assignment
   "PLR0913", # too-many-arguments
   "PLR0917", # too-many-positional-arguments
   "W191",    # indentation-with-tabs, handled by ruff-format
 ]
+
+[lint.pydocstyle]
+convention = "google"
 
 [lint.per-file-ignores]
 "tests/**" = ["PLR2004"] # magic-value-comparison
