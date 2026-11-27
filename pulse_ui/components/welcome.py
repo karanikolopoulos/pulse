@@ -56,6 +56,7 @@ def status() -> None:
 @st.dialog("Select storage", dismissible=False)
 def _welcome() -> None:
     signs_in = _sign_in_configured()
+    embedded = _embedded()
 
     if st.button("Continue as guest", key="enter_guest", icon=Icon.guest, width="stretch"):
         _enter("guest")
@@ -67,11 +68,32 @@ def _welcome() -> None:
         icon=Icon.sign_in,
         type="primary",
         width="stretch",
-        disabled=not signs_in,
-        help=None if signs_in else "Sign-in isn't set up on this server",
+        disabled=not signs_in or embedded,
+        help=_sign_in_help(signs_in, embedded),
     ):
         st.login(PROVIDER)
-    st.caption(SIGN_IN_ABOUT)
+    if signs_in and embedded:
+        st.caption(f"{SIGN_IN_ABOUT}  \n[Open PULSE in its own tab]({_own_tab_url()}) to sign in.")
+    else:
+        st.caption(SIGN_IN_ABOUT)
+
+
+def _embedded() -> bool:
+    """Shown inside another page: with `?embed=true`, or by a Hugging Face Space page, which adds `?__theme`."""
+    return bool(st.context.is_embedded) or "__theme" in st.query_params
+
+
+def _sign_in_help(signs_in: bool, embedded: bool) -> str | None:
+    if not signs_in:
+        return "Sign-in isn't set up on this server"
+    if embedded:
+        return "Embedded pages can't keep the sign-in cookie: sign in from PULSE's own tab"
+    return None
+
+
+def _own_tab_url() -> str:
+    """This app's address without `?embed=true` and other query parameters."""
+    return str(st.context.url).split("?", 1)[0]
 
 
 def _username() -> str:
