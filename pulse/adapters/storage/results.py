@@ -41,11 +41,7 @@ class ResultRepository:
         }
         self.files.write(
             self._path(key),
-            json.dumps(
-                payload,
-                indent=2,
-                ensure_ascii=False,
-            ),
+            json.dumps(payload, indent=2, ensure_ascii=False),
         )
         self._results[key] = results
 

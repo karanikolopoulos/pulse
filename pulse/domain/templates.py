@@ -14,9 +14,11 @@ def template_error(template: str | None) -> str | None:
 
 
 def template_fields(template: str | None) -> list[str]:
-    if template_error(template):
+    try:
+        parsed = _JINJA.parse(template or "")
+    except TemplateSyntaxError:
         return []
-    return sorted(meta.find_undeclared_variables(_JINJA.parse(template or "")))
+    return sorted(meta.find_undeclared_variables(parsed))
 
 
 def has_placeholder(template: str | None) -> bool:

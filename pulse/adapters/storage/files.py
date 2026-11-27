@@ -7,7 +7,7 @@ import pandas as pd
 
 from fsspec.core import url_to_fs
 
-from pulse.domain.tables import read_table
+from pulse.domain.tables import read_table, table_text
 
 
 class Files:
@@ -42,7 +42,7 @@ class Files:
             return read_table(path, f)
 
     def write_table(self, path: str, df: pd.DataFrame) -> None:
-        self.write(path, df.to_csv(index=False) if path.endswith(".csv") else df.to_json(orient="records", indent=4))
+        self.write(path, table_text(path, df))
 
 
 def copy_tree(source: str | Path, target: str) -> None:

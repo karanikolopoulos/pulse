@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 from pulse.domain.poll import PulseResults
-from pulse.domain.tables import label_column
+from pulse.domain.tables import VOTE_SHARE_COLUMNS, label_column
 from pulse.domain.scoring import standard_error, predicted_group, ground_truth_diff, confidence_interval
 
 
@@ -49,7 +49,8 @@ class PollSummary:
         )
 
         if _has_vote_shares(personas):
-            groups["actual"] = ground_truth_diff(pct_a=personas["A pct"], pct_b=personas["B pct"])
+            pct_a, pct_b = VOTE_SHARE_COLUMNS
+            groups["actual"] = ground_truth_diff(pct_a=personas[pct_a], pct_b=personas[pct_b])
         else:
             groups["actual"] = float("nan")
 
@@ -57,4 +58,4 @@ class PollSummary:
 
 
 def _has_vote_shares(personas: pd.DataFrame | None) -> bool:
-    return personas is not None and {"A pct", "B pct"}.issubset(personas.columns)
+    return personas is not None and set(VOTE_SHARE_COLUMNS).issubset(personas.columns)
