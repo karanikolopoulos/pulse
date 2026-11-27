@@ -40,7 +40,7 @@ class ResultRepository:
             "metrics": results.metrics,
         }
         self.files.write(
-            self.files.path(FOLDER, f"{key}.json"),
+            self._path(key),
             json.dumps(
                 payload,
                 indent=2,
@@ -54,10 +54,13 @@ class ResultRepository:
 
         if key not in self._results:
             return Status.NOT_FOUND
-        self.files.remove(self.files.path(FOLDER, f"{key}.json"))
+        self.files.remove(self._path(key))
         del self._results[key]
 
         return Status.OK
+
+    def _path(self, key: str) -> str:
+        return self.files.path(FOLDER, f"{key}.json")
 
 
 def _key(task: str, model: str) -> str:
