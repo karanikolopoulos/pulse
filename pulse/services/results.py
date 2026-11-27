@@ -48,9 +48,13 @@ class PollSummary:
             }
         )
 
-        if personas is not None and {"A pct", "B pct"}.issubset(personas.columns):
+        if _has_vote_shares(personas):
             groups["actual"] = ground_truth_diff(pct_a=personas["A pct"], pct_b=personas["B pct"])
         else:
             groups["actual"] = float("nan")
 
         return cls(scores=scores, groups=groups, has_personas=personas is not None)
+
+
+def _has_vote_shares(personas: pd.DataFrame | None) -> bool:
+    return personas is not None and {"A pct", "B pct"}.issubset(personas.columns)
