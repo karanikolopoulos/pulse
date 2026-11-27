@@ -34,7 +34,7 @@ def status() -> None:
     with st.container(
         border=True, horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", gap="small"
     ):
-        with st.container(width="content", horizontal=True, wrap=False, vertical_alignment="center", gap="small"):
+        with st.container(width="content", horizontal=True, vertical_alignment="center", gap="small"):
             if signed_in():
                 if picture := st.user.get("picture"):
                     st.image(str(picture), width=24)

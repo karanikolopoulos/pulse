@@ -6,7 +6,9 @@ from pathlib import Path
 
 import streamlit as st
 
-_LOGGER = logging.getLogger(__name__)
+from pulse_ui.utils.logs import setup_logging
+
+_LOGGER = logging.getLogger("pulse_ui.server")  # run as __main__ by streamlit run
 
 SCRIPT = Path(__file__).parent / "streamlit_app.py"
 LOCAL_REDIRECT = "http://localhost:8501/oauth2callback"
@@ -20,6 +22,7 @@ def auth_from_env() -> dict:
     """
     client_id = os.environ.get("OAUTH_CLIENT_ID")
     if not client_id:
+        _LOGGER.info("Sign-in off: OAUTH_CLIENT_ID is not set")
         return {}
 
     host = os.environ.get("SPACE_HOST")
@@ -29,6 +32,7 @@ def auth_from_env() -> dict:
     if not cookie_secret:
         _LOGGER.warning("COOKIE_SECRET is not set: sign-ins last until the server restarts")
         cookie_secret = secrets.token_hex(32)
+    _LOGGER.info("Sign-in with Hugging Face on, returning to %s", redirect_uri)
 
     return {
         "auth": {
@@ -44,4 +48,5 @@ def auth_from_env() -> dict:
     }
 
 
+setup_logging()
 app = st.App(str(SCRIPT), secrets=auth_from_env())
