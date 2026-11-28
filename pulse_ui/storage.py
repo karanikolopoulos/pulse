@@ -6,7 +6,7 @@ from pulse.application import Storage
 
 @st.cache_resource(show_spinner=False)
 def shared_storage() -> Storage:
-    """The data folder, shared by every session of `pulse --local`."""
+    """The examples folder, shared by every session of `pulse --local`."""
     return open_storage()
 
 

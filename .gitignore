@@ -16,7 +16,7 @@ wheels/
 .claude
 
 # Data
-/users/
+/data/users/
 # Local secrets: model server key and sign-in
 pulse_ui/.streamlit/secrets.toml
 

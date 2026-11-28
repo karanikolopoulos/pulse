@@ -118,7 +118,7 @@ def signed_in() -> bool:
 
 def app() -> Pulse:
     if "pulse" not in st.session_state:
-        if account.mode == "local":  # over the data folder
+        if account.mode == "local":  # over the examples folder
             storage = shared_storage()
         elif signed_in():  # the user's own folder
             storage = user_storage(str(st.user.get("preferred_username")))

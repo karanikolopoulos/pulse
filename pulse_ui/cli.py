@@ -15,7 +15,7 @@ def run():
     parser.add_argument(
         "--local",
         action="store_true",
-        help="one user on the data folder (PULSE_DATA_DIR, else data/), without the storage dialog",
+        help="one user on the examples folder (PULSE_EXAMPLES_DIR, else data/examples/), without the storage dialog",
     )
     args, streamlit_args = parser.parse_known_args()
 

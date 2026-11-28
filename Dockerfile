@@ -16,7 +16,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY --chown=pulse pulse ./pulse
 COPY --chown=pulse pulse_ui ./pulse_ui
 COPY --chown=pulse data ./data
-RUN uv sync --frozen --no-dev && install -d -o pulse users
+RUN uv sync --frozen --no-dev && install -d -o pulse data/users
 
 USER pulse
 ENV PATH="/app/.venv/bin:$PATH" \
