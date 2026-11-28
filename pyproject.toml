@@ -62,49 +62,6 @@ tag_format = "v$version"
 major_version_zero = true
 update_changelog_on_bump = false
 
-[tool.ruff]
-line-length = 120
-target-version = "py312"
-exclude = [".git", ".vscode"]
-
-[tool.ruff.lint]
-select = [
-  # linting
-  "B",    # flake8-bugbear
-  "C",    # flake8-comprehensions
-  "D200", # unnecessary-multiline-docstring
-  "D202", # blank-line-after-function
-  "E",    # pycodestyle
-  "F",    # Pyflakes
-  "PL",   # pylint
-  # formatting
-  "I",    # isort
-  "UP",   # pyupgrade
-  "W",    # pycodestyle warnings
-]
-ignore = [
-  "B905",    # zip-without-explicit-strict
-  "E731",    # lambda-assignment
-  "PLR0913", # too-many-arguments
-  "PLR0917", # too-many-positional-arguments
-  "W191",    # indentation-with-tabs, handled by ruff-format
-]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR2004"] # magic-value-comparison
-
-[tool.ruff.lint.isort]
-from-first = false
-force-single-line = false
-length-sort = true
-lines-between-types = 1
-known-first-party = ["pulse", "pulse_ui"]
-combine-as-imports = true
-
-[tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
-
 [tool.pytest.ini_options]
 pythonpath = ["tests"]  # shared test helpers, e.g. `from fakes import FakeServer`
 

@@ -1,6 +1,3 @@
-"""Polling page: the poll form on the left, and an inspector on the right that ranks its completions or
-samples the model's next tokens. Each part is a fragment, so interacting with one reruns only that part."""
-
 import streamlit as st
 
 from pulse_ui.components import debug, inspector, poll_form, connection
@@ -13,7 +10,7 @@ with st.sidebar:
 if debug.enabled():
     debug.panel()
 
-# headers in their own row, bottom-aligned so the title text and the view switch line up
+# the title and the view switch, bottom-aligned
 title_col, switch_col = st.columns(2, vertical_alignment="bottom")
 title_col.subheader("Create a poll")
 with switch_col:

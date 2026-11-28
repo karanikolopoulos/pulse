@@ -13,12 +13,11 @@ _COMPONENT = st.components.v2.component(
 
 
 def forest_plot(rows: list[dict], *, key: str) -> None:
-    """Each group's prediction, mean and SE beside its 95% interval; a click on a group opens its completions' scores
-    beneath it, on the same axis, and a second click closes them.
+    """Each group's mean and 95% interval. Clicking a group shows its completions' scores.
 
-    `rows` hold group, prediction, mean, se, low, high and actual (se and actual may be None), the color of the
-    predicted group, and completions: alias, score, a and b wording, prediction and color
-    (all but the wording may be None).
+    Args:
+        rows: One per group, with its summary and its completions.
+        key: The component's key.
     """
     _COMPONENT(key=key, data={"rows": rows})
     st.caption(

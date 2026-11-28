@@ -6,7 +6,7 @@ from pulse_ui.views.style import Color, align
 
 
 def position_table(rankings: pd.DataFrame) -> Styler:
-    """Each completion's tokens by position, coloured by whether they rank inside the model's elbow, and its logprob."""
+    """Each completion's tokens by position, colored by whether they rank inside the model's elbow, and its logprob."""
 
     def _cell_color(bg: str) -> str:
         color = "color: black"

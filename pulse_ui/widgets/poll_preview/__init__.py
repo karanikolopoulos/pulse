@@ -13,8 +13,15 @@ _TEMPLATE_FIELD = re.compile(r"\{\{.*?\}\}")  # e.g. {{ state }} in a persona te
 
 
 def poll_preview(poll: PulseConfig, *, rows: int, pairs: int, model: str | None, batch_size: int = 1) -> None:
-    """The chat a poll asks, its template fields marked and its answer left open, and what a run of it sends:
-    `rows` personas (1 without a personas table) by `pairs` completion pairs, to `model`, `batch_size` per request."""
+    """The poll's chat, and what a run of it sends.
+
+    Args:
+        poll: The poll to preview.
+        rows: Persona rows, 1 without a personas table.
+        pairs: Completion pairs.
+        model: The model it runs on.
+        batch_size: Prompts per request.
+    """
     st.html(_STYLE)
     with st.container(key="poll_preview", gap="xsmall"):
         if poll.persona:

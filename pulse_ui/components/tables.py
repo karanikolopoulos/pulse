@@ -1,10 +1,8 @@
-"""Personas and completions tables: a picker with create, view/edit and delete dialogs."""
-
 import pandas as pd
 import streamlit as st
 
 from pulse_ui.session import app, form
-from pulse.domain.poll import TABLE_FORMATS, TableKind, read_table
+from pulse.domain.tables import TABLE_FORMATS, TableKind, read_table
 from pulse_ui.utils.tools import Icon
 from pulse_ui.utils.notify import notify, attempt
 

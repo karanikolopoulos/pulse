@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 from collections.abc import Iterator
 
-from pulse.domain.poll import PulseConfig, template_error, has_placeholder
+from pulse.domain.poll import PulseConfig
+from pulse.domain.templates import template_error, has_placeholder
 from pulse.domain.guards.base import Clause, Guards
 from pulse.domain.guards.names import NameGuards
 from pulse.domain.guards.tables import TableGuards, StoredTables

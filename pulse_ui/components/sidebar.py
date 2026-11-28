@@ -1,5 +1,3 @@
-"""Sidebar: conference logo, page links and the session's mode on every page; each page adds its own controls below."""
-
 import streamlit as st
 
 from pulse_ui.components import welcome

@@ -6,8 +6,9 @@ import pandas as pd
 import pytest
 
 from pulse.bootstrap import open_user_storage, open_guest_storage
-from pulse.domain.poll import Status, PollTables, PulseConfig, PulseResults, read_table
-from pulse.utils.paths import DATA
+from pulse.domain.poll import Status, PollTables, PulseConfig, PulseResults
+from pulse.utils.paths import EXAMPLES
+from pulse.domain.tables import read_table
 from pulse.adapters.storage import FileStorage
 
 COMPLETIONS = pd.DataFrame({"A": ["Biden"], "B": ["Trump"], "alias": ["lastname"]})
@@ -69,13 +70,13 @@ def test_a_guest_gets_a_private_copy_of_the_examples_freed_with_its_storage():
     guests = fsspec.filesystem("memory")
     before = set(guests.ls("/guests")) if guests.exists("/guests") else set()
     guest, other = open_guest_storage(), open_guest_storage()
-    assert guest.poll_names() == FileStorage(root=DATA).poll_names() != []
+    assert guest.poll_names() == FileStorage(root=EXAMPLES).poll_names() != []
 
     name = guest.poll_names()[0]
     assert guest.delete_poll(name) == Status.OK
     assert name not in guest.poll_names()
     assert name in other.poll_names()
-    assert name in FileStorage(root=DATA).poll_names()
+    assert name in FileStorage(root=EXAMPLES).poll_names()
 
     del guest, other
     gc.collect()
@@ -84,7 +85,7 @@ def test_a_guest_gets_a_private_copy_of_the_examples_freed_with_its_storage():
 
 def test_a_user_gets_the_examples_once_then_keeps_their_changes(tmp_path):
     first = open_user_storage("some-user_1", root=str(tmp_path))
-    assert first.poll_names() == FileStorage(root=DATA).poll_names()
+    assert first.poll_names() == FileStorage(root=EXAMPLES).poll_names()
 
     name = first.poll_names()[0]
     assert first.delete_poll(name) == Status.OK

@@ -1,7 +1,7 @@
 import pandas as pd
 
 from pulse.ports import Storage
-from pulse.domain.poll import TableKind, PollTables, PulseConfig
+from pulse.domain.poll import PollTables, PulseConfig
 from pulse.domain.guards import (
     Clause,
     RunGuards,
@@ -15,6 +15,7 @@ from pulse.domain.guards import (
     TableDataGuards,
     UnsavedChangesGuards,
 )
+from pulse.domain.tables import TableKind
 from pulse.application.connection import ModelConnection
 
 
@@ -24,11 +25,9 @@ class Validator:
         self._connection = connection
 
     def save(self, poll: PulseConfig) -> Clause | None:
-        """Includes "no changes" when the poll overwrites a saved one with the same content."""
         return SaveGuards(poll, saved=self._saved(poll.name)).first_error
 
     def unsaved_changes(self, name: str, draft: PulseConfig) -> Clause | None:
-        """A warning, not a block: running uses the saved poll, not the form."""
         return UnsavedChangesGuards(draft, saved=self._saved(name)).first_warning
 
     def run(self, name: str | None) -> Clause | None:
@@ -51,13 +50,11 @@ class Validator:
         return TableDataGuards(kind=kind, df=df).first_error
 
     def existing_tables(self, poll: PulseConfig) -> tuple[PollTables, list[Clause]]:
-        """The poll's tables that exist now, and why the others don't: another session may have deleted them."""
         guards = TableGuards(poll, self._stored())
         return guards.found, guards.errors
 
     # the facts the guards check
     def _saved(self, name: str | None) -> PulseConfig | None:
-        """The saved poll with this name, if any."""
         return self._storage.get_poll(name) if name in self._storage.poll_names() else None
 
     def _stored(self) -> StoredTables:

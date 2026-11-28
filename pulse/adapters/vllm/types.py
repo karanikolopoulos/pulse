@@ -1,7 +1,3 @@
-"""vLLM response types and parsers."""
-
-import json
-
 from typing import Self
 from operator import itemgetter
 from functools import cached_property
@@ -12,13 +8,10 @@ from pulse.domain.types import Chat, Token, Sequence
 
 @dataclass(frozen=True)
 class ModelCard:
-    """vLLM /v1/models response"""
+    """A model listed by vLLM's /v1/models, equal to another when loaded from the same model."""
 
-    id: str
-    root: str
-
-    def __str__(self):
-        return self.id
+    id: str  # the name it is served under
+    root: str  # the model it was loaded from
 
     def __eq__(self, other):
         if isinstance(other, ModelCard):
@@ -28,25 +21,13 @@ class ModelCard:
     def __hash__(self):
         return hash(self.root)
 
-    def __getstate__(self):
-        return {"id": self.id, "root": self.root}
-
-    def __setstate__(self, state):
-        object.__setattr__(self, "id", state["id"])
-        object.__setattr__(self, "root", state["root"])
-
     @property
     def payload(self) -> dict:
         return {"model": self.id}
 
     @classmethod
     def from_dict(cls, data: dict) -> Self:
-        return cls(
-            **{
-                "id": data.get("id"),
-                "root": data.get("root") or data.get("id"),
-            }
-        )
+        return cls(id=data.get("id"), root=data.get("root") or data.get("id"))
 
 
 class SampleRequest:
@@ -78,18 +59,14 @@ def sequence_from_prompt_logprobs(prompt_logprobs: list[dict]) -> Sequence:
 
 @dataclass
 class Prompt:
+    """One choice of a vLLM completions response, split into continuation and next tokens."""
+
     choice: dict
     ctxlen: int
 
     def __post_init__(self):
         *_, self.top_logprobs = self.choice["logprobs"]["top_logprobs"]
         self.prompt_logprobs = self.choice["prompt_logprobs"]
-
-    @cached_property
-    def context(self) -> Sequence | None:
-        if self.ctxlen <= 1:
-            return None
-        return sequence_from_prompt_logprobs(prompt_logprobs=self.prompt_logprobs[1 : self.ctxlen])
 
     @cached_property
     def continuation(self) -> Sequence | None:
@@ -100,16 +77,3 @@ class Prompt:
     @cached_property
     def next_tokens(self) -> list[Token]:
         return tokens_from_top_logprobs(top_logprobs=self.top_logprobs)
-
-    def __str__(self):
-        return json.dumps(
-            {
-                "Context": self.context,
-                "Continuation": self.continuation,
-                "Next Tokens": self.next_tokens,
-            },
-            indent=2,
-        )
-
-    def __repr__(self):
-        return self.__str__()

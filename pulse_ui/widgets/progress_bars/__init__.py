@@ -6,8 +6,7 @@ from pulse.domain.progress import Progress
 
 
 class ProgressBars:
-    """One bar per stage of a run, stacked in `container` as the stages start; redrawn at most every `interval`
-    seconds, but always on a stage's first and last step."""
+    """One progress bar per stage of a run, redrawn at most every `interval` seconds."""
 
     def __init__(self, container: DeltaGenerator, interval: float = 0.1):
         self._container = container

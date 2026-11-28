@@ -21,9 +21,9 @@ class Polls:
         return self._storage.poll_names()
 
     def load(self, name: str) -> tuple[PulseConfig, list[Clause]]:
-        """The saved poll, with references to missing tables cleared, and what was missing."""
         poll = self._storage.get_poll(name)
         found, missing = self._validate.existing_tables(poll)
+
         return replace(poll, tables=found), missing
 
     def delete(self, name: str) -> None:
@@ -41,13 +41,24 @@ class Polls:
         return self._validate.run(name)
 
     def unsaved_changes(self, name: str, draft: PulseConfig) -> Clause | None:
-        """A warning before running `name` while the form differs from it."""
         return self._validate.unsaved_changes(name, draft)
 
     def run(self, name: str, progress: Callable[[Progress], None] | None = None, batch_size: int = 1) -> PulseResults:
-        """Runs the saved poll `name` and stores its results; `progress` hears of every step of the run, and
-        `batch_size` prompts share each request."""
+        """Runs the saved poll `name` and stores its results.
+
+        Args:
+            name: The saved poll to run.
+            progress: Receives each step of the run.
+            batch_size: Prompts per request.
+
+        Returns:
+            The stored results.
+
+        Raises:
+            Blocked: The run guards fail.
+        """
         require(self.check_run(name))
+
         return run_poll(
             runner=self._connection.model,
             storage=self._storage,

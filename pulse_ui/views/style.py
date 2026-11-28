@@ -14,13 +14,13 @@ class Color(StrEnum):
 
 
 def fitted_height(space: int, rows: int) -> int:
-    """A dataframe's height that shows whole rows only: its header and as many of its `rows` as fit in `space` px."""
+    """A dataframe's height that shows whole rows only."""
     shown = min(rows + 1, (space - DATAFRAME_BORDER) // ROW_HEIGHT)
     return shown * ROW_HEIGHT + DATAFRAME_BORDER
 
 
 def align(styler: Styler) -> Styler:
-    """Centres headers and cells and left-aligns row labels, all in black."""
+    """Centers headers and cells and left-aligns row labels, all in black."""
     return styler.set_table_styles(
         [
             {"selector": "th, td", "props": [("color", "black")]},

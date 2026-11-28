@@ -1,12 +1,10 @@
-"""Runs PULSE polls with lm-eval's evaluator on a vLLM model."""
-
 from typing import Any
 from collections.abc import Callable
 
 import datasets
 
 from lm_eval.api.task import ConfigurableTask
-from lm_eval.evaluator import evaluate  # not lm_eval.evaluate: lazily exported, invisible to type checkers
+from lm_eval.evaluator import evaluate
 from lm_eval.api.instance import Instance
 
 from pulse.domain.poll import PulseConfig
@@ -27,8 +25,19 @@ def run_poll(
     progress: Callable[[Progress], None] | None = None,
     batch_size: int = 1,
 ) -> list[dict[str, float]]:
-    """P(A) - P(B) per completion alias, one dict per persona (a single one without personas); `progress` hears of
-    every prompt built, every input tokenized and every request answered, and `batch_size` prompts share a request."""
+    """Runs a poll with lm-eval's evaluator.
+
+    Args:
+        lm: The model to run it on.
+        poll: The poll to run.
+        personas: One row per persona, or None to run the poll once without a persona.
+        completions: The completions to score, by alias.
+        progress: Receives each prompt built, input tokenized and request answered.
+        batch_size: Prompts per request.
+
+    Returns:
+        P(A) - P(B) per completion alias, one dict per persona.
+    """
     meter = Meter(progress)
     task = PulseTask(
         config={
@@ -44,8 +53,7 @@ def run_poll(
     )
 
     meter.start(BUILDING, total=len(task.test_docs()))
-    lm.meter, lm._batch_size = meter, batch_size
-    try:
+    with lm.running(meter, batch_size):
         results = evaluate(
             lm=lm,
             task_dict={poll.name: task},
@@ -55,13 +63,13 @@ def run_poll(
             verbosity="INFO",
             confirm_run_unsafe_code=False,
         )
-    finally:
-        lm.meter, lm._batch_size = Meter(), 1
 
     return results["results"][poll.name][f"{METRIC},none"]
 
 
 class PulseTask(ConfigurableTask):
+    """An lm-eval task scoring each persona's completions."""
+
     TEST_SPLIT: str = "test"
 
     def __init__(self, config: dict, meter: Meter | None = None) -> None:

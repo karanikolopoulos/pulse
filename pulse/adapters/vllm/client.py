@@ -2,7 +2,7 @@ import re
 import logging
 
 from http import HTTPStatus
-from typing import Any
+from typing import Any, Self
 from functools import cached_property
 from dataclasses import field, dataclass
 from collections.abc import Callable
@@ -15,15 +15,11 @@ from pulse.domain.types import Chat, Token, Sequence
 from pulse.domain.progress import Progress
 from pulse.adapters.vllm.types import Prompt, ModelCard, SampleRequest
 from pulse.adapters.vllm.polling import run_poll
-from pulse.adapters.vllm.completions import VLLMCompletions
+from pulse.adapters.vllm.completions import SEED, DEFAULT_MAX_LOGPROBS, VLLMCompletions
 
 _LOGGER = logging.getLogger(__name__)
 
-DEFAULT_MAX_LOGPROBS = 20  # vLLM's default --max-logprobs
-
-# larger than any vocabulary, so vLLM always rejects it and reports its limit
-_PROBE_LOGPROBS = 10_000_000
-# e.g. "Requested sample logprobs of 10000000, which is greater than max allowed: 1024 (parameter=logprobs, ...)"
+_PROBE_LOGPROBS = 10_000_000  # vLLM rejects and repots its limit
 _MAX_ALLOWED = re.compile(r"max allowed: (\d+)")
 
 
@@ -33,14 +29,13 @@ class VLLMModel(ChatModel):
 
     base_url: str
     model_card: ModelCard
-    token: str = field(default="EMPTY", compare=False, hash=False)
+    token: str | None = field(default=None, compare=False, hash=False)
     max_logprobs: int = DEFAULT_MAX_LOGPROBS
-    seed: int = 2025
+    seed: int = SEED
     max_logprobs_known: bool = field(default=True, compare=False)  # False: read failed, using the default
 
     @cached_property
     def model(self) -> str:
-        """The loaded model (`root`), whatever name it is served under; requests use the served `id`."""
         return self.model_card.root
 
     @cached_property
@@ -53,11 +48,11 @@ class VLLMModel(ChatModel):
 
     @cached_property
     def lm(self) -> VLLMCompletions:
-        """lm-eval model, also used directly by `lm_eval.evaluate`."""
+        """The lm-eval model that sends the requests."""
         return VLLMCompletions(
             base_url=self.completions_endpoint,
             tokenize_url=self.tokenize_endpoint,
-            api_key=self.token,
+            api_key=self.token or "EMPTY",
             model_card=self.model_card,
             seed=self.seed,
         )
@@ -98,16 +93,22 @@ class VLLMModel(ChatModel):
 
 @dataclass(frozen=True)
 class VLLMConnection(ModelServer):
+    """A vLLM server at `base_url`."""
+
     base_url: str
-    token: str | None = "EMPTY"
-    seed: int = 2025
+    token: str | None = None
+    seed: int = SEED
 
     @property
     def headers(self) -> dict:
         return {"Authorization": f"Bearer {self.token}"} if self.token else {}
 
     def get_models(self) -> tuple[ModelCard]:
-        """Raises ConnectionError if the server doesn't list its models, e.g. a wrong API key."""
+        """The server's model cards.
+
+        Raises:
+            ConnectionError: The server doesn't list its models, e.g. with a wrong API key.
+        """
         try:
             resp = requests.get(f"{self.base_url}/v1/models", headers=self.headers, timeout=10)
             resp.raise_for_status()
@@ -130,11 +131,7 @@ class VLLMConnection(ModelServer):
         """The served model loaded from `model` (its `root`), with the server's max_logprobs."""
         card = next(card for card in self.get_models() if card.root == model)
         max_logprobs = self.resolve_max_logprobs(model_card=card)
-        _LOGGER.info(
-            "Opened %s, served as %s, max_logprobs %s", card.root, card.id, max_logprobs or DEFAULT_MAX_LOGPROBS
-        )
-
-        model = VLLMModel(
+        opened = VLLMModel(
             base_url=self.base_url,
             token=self.token,
             model_card=card,
@@ -142,17 +139,20 @@ class VLLMConnection(ModelServer):
             seed=self.seed,
             max_logprobs_known=max_logprobs is not None,
         )
-        model.has_chat_template  # noqa: B018
-        return model
+        _LOGGER.info(
+            "Opened %s, served as %s, max_logprobs %s, chat template %s",
+            card.root,
+            card.id,
+            opened.max_logprobs,
+            opened.has_chat_template,
+        )
+
+        return opened
 
     def resolve_max_logprobs(self, model_card: ModelCard) -> int | None:
-        """Reads the server's --max-logprobs from vLLM's validation error on an over-limit request.
-
-        vLLM has no endpoint for the limit; it states it only in this error. It resolves `--max-logprobs -1`
-        to the vocabulary size before validating. Returns None if the limit could not be read (e.g. not a
-        vLLM server, or the error message changed).
-        """
+        """Reads the server's --max-logprobs from its error on an over-limit request."""
         payload = {**model_card.payload, "prompt": " ", "max_tokens": 1, "logprobs": _PROBE_LOGPROBS}
+
         try:
             resp = requests.post(
                 f"{self.base_url}/v1/completions",
@@ -160,18 +160,24 @@ class VLLMConnection(ModelServer):
                 headers=self.headers,
                 timeout=10,
             )
-            error = resp.json().get("error")
-        except (requests.RequestException, ValueError, AttributeError):
+            error = resp.json().get("error")  # vLLM rejects it, stating its limit
+        except (requests.RequestException, ValueError, AttributeError):  # unreachable, or not JSON
             error = None
 
+        # None unless the error is vLLM's logprobs rejection
         max_logprobs = parse_max_logprobs(error)
         if max_logprobs is None:
             _LOGGER.warning("Could not read max_logprobs for %s", model_card.id)
+
         return max_logprobs
 
     @classmethod
-    def connect(cls, url: str, token: str | None = None) -> "VLLMConnection":
-        """A connection to a running server; raises ConnectionError saying why if /health doesn't answer OK."""
+    def connect(cls, url: str, token: str | None = None) -> Self:
+        """A connection to the running server at `url`.
+
+        Raises:
+            ConnectionError: /health doesn't answer OK, with the reason.
+        """
         base_url = normalize_url(url)
         try:
             resp = requests.get(f"{base_url}/health", timeout=5)
@@ -186,6 +192,7 @@ class VLLMConnection(ModelServer):
 
         if resp.status_code != HTTPStatus.OK:
             raise ConnectionError(f"{base_url} answered {resp.status_code}: is it a vLLM server?")
+
         return cls(base_url=base_url, token=token)
 
 
@@ -194,6 +201,7 @@ def parse_max_logprobs(error: Any) -> int | None:
     if not isinstance(error, dict) or error.get("param") != "logprobs" or error.get("code") != HTTPStatus.BAD_REQUEST:
         return None
     match = _MAX_ALLOWED.search(str(error.get("message", "")))
+
     return int(match.group(1)) if match else None
 
 

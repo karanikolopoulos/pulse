@@ -8,9 +8,8 @@ GROUP_COLORS = {"A": Color.A, "B": Color.B}
 
 
 def forest_rows(summary: PollSummary, completions: dict[str, list[str]]) -> list[dict]:
-    """Per persona group: prediction, mean, SE, 95% interval and real difference in its predicted group's color,
-    and each completion's score with its group A and group B wording."""
     wording = dict(zip(completions["alias"], zip(completions["A"], completions["B"], strict=True), strict=True))
+
     return [
         {
             "group": str(group),
@@ -38,5 +37,4 @@ def _completion(alias: str, score: float, a: str, b: str) -> dict:
 
 
 def _number(value: float) -> float | None:
-    """JSON has no NaN."""
     return None if pd.isna(value) else float(value)

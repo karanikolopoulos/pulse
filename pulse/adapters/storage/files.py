@@ -1,5 +1,3 @@
-"""Files under one root, on any fsspec filesystem: a local folder, a mounted bucket, or hf://buckets/<user>/<bucket>."""
-
 import posixpath
 import threading
 
@@ -9,11 +7,11 @@ import pandas as pd
 
 from fsspec.core import url_to_fs
 
-from pulse.domain.poll import read_table
+from pulse.domain.tables import read_table, table_text
 
 
 class Files:
-    """Text and tables under `root`. Writes and removals hold a lock: one instance serves every session."""
+    """Text and tables under `root`: a local folder, a mounted bucket, or any fsspec URL."""
 
     def __init__(self, root: str | Path):
         self.fs, self.root = url_to_fs(str(root))
@@ -44,7 +42,7 @@ class Files:
             return read_table(path, f)
 
     def write_table(self, path: str, df: pd.DataFrame) -> None:
-        self.write(path, df.to_csv(index=False) if path.endswith(".csv") else df.to_json(orient="records", indent=4))
+        self.write(path, table_text(path, df))
 
 
 def copy_tree(source: str | Path, target: str) -> None:

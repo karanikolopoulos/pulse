@@ -24,13 +24,13 @@ _MARKDOWN = re.compile(r"([\\`*_{}\[\]()#+\-.!|~:<>])")
 
 
 def require_mode() -> None:
-    """Opens the storage dialog for a session that hasn't chosen yet; the page still renders behind it, as a guest."""
+    """Opens the storage dialog for a session that hasn't chosen yet."""
     if account.mode is None and not signed_in():
         _welcome()
 
 
 def status() -> None:
-    """Who is using this session: the Hugging Face user, or Guest until the dialog is answered; Switch starts over."""
+    """Who uses this session, the Hugging Face user or Guest, and a Switch button back to the storage dialog."""
     with st.container(
         border=True, horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", gap="small"
     ):
@@ -101,7 +101,7 @@ def _username() -> str:
 
 
 def _switch() -> None:
-    """Back to the storage dialog: a signed-in user signs out, which also starts a new session."""
+    """Back to the storage dialog."""
     if signed_in():
         st.logout()
     else:

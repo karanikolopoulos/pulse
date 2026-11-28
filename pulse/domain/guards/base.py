@@ -27,10 +27,10 @@ ClauseCode = Literal[
 
 
 class Clause(NamedTuple):
-    ok: bool
-    code: ClauseCode
-    msg: str
-    severity: Severity = "error"
+    ok: bool  # whether the check passed
+    code: ClauseCode  # which check it is
+    msg: str  # what the UI shows when it fails
+    severity: Severity = "error"  # an error blocks the action, a warning does not
 
 
 class Guards(ABC):
