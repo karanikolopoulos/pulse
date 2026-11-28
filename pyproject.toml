@@ -59,6 +59,7 @@ packages = ["pulse", "pulse_ui"]
 name = "cz_conventional_commits"
 version_provider = "uv"
 tag_format = "v$version"
+annotated_tag = true
 major_version_zero = true
 update_changelog_on_bump = false
 
